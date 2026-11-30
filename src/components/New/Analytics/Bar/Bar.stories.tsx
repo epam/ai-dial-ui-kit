@@ -157,7 +157,7 @@ export const InlineCustomClasses: Story = {
     valueLabel: '82%',
     inline: true,
     titleClassName: 'dial-small-semi-text text-secondary',
-    valueClassName: 'text-accent-primary',
+    valueClassName: 'text-accent',
     className: 'w-[420px]',
   },
 };

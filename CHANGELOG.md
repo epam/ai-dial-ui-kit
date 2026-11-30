@@ -7,6 +7,18 @@ Versions match the git tags on the `development` branch.
 
 ---
 
+## [0.18.0]
+
+### Breaking Changes
+
+- **1.0 (`Dial*`) components removed** — `DialButton` and its wrappers, `DialIconButton` and wrappers, `DialCloseButton`, `DialRemoveButton`, `DialInput`, `DialLabel`, `DialCaptionText`, `DialErrorText`, `DialLabelledText`, `DialAccordion`, `DialBreadcrumb*`, `DialTabs`, `DialTag`, `DialTooltip*`, `DialDropdown`, `DialEllipsisTooltip`, `DialLoader`, `DialNoDataContent`, `DialLoadFileArea*`, with their types, the `.dial-*-button` / `.dial-input` CSS classes and the unused `FlexibleActionsDirection`, `TabView` and `ScreenResolution` exports. Each has a 2.0 replacement; `DialIcon` stays. `FabButton` now uses the 2.0 `Tooltip` (the button is the trigger).
+  See [migration guide](migration-guides/0.18.0/remove-v1-components.md).
+
+- **Deprecated colour tokens removed** — `bg-layer-0…4`, `bg-accent-*`, `bg-controls-*`, `border-accent-*`, `border-hover`, `text-accent-*`, `text-controls-*` and the rest of the `*ToRemove` blocks in `theme.scss`. A class on a removed token now emits no CSS. `Analytics` `Bar`, `BarGroup` and `Card` moved to the 2.0 tokens.
+  See [migration guide](migration-guides/0.18.0/remove-deprecated-color-tokens.md).
+
+---
+
 ## [0.17.0]
 
 ### Breaking Changes

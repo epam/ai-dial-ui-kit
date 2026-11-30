@@ -82,7 +82,7 @@ describe('Dial UI Kit :: AnalyticsCard', () => {
     const card = container.firstChild as HTMLElement;
     expect(card.className).toMatch(/u-test/);
     expect(card.className).toMatch(/w-40/);
-    expect(card.className).toMatch(/bg-layer-3/);
+    expect(card.className).toMatch(/bg-layer-sunken/);
   });
 
   describe('compact variant', () => {
@@ -96,8 +96,8 @@ describe('Dial UI Kit :: AnalyticsCard', () => {
       );
 
       const card = container.firstChild as HTMLElement;
-      expect(card.className).toMatch(/bg-layer-2/);
-      expect(card.className).not.toMatch(/bg-layer-3/);
+      expect(card.className).toMatch(/bg-layer-raised/);
+      expect(card.className).not.toMatch(/bg-layer-sunken/);
 
       expect(screen.getByText('Avg. latency').className).toMatch(
         /dial-tiny-text.*text-secondary/,

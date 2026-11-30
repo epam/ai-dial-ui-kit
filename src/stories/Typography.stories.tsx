@@ -38,7 +38,7 @@ const Section = ({
   children: ReactNode;
 }) => (
   <div className="mb-8">
-    <h3 className="mb-3 border-b-2 border-accent-primary pb-1 text-sm font-semibold uppercase tracking-widest text-secondary">
+    <h3 className="mb-3 border-b-2 border-accent pb-1 text-sm font-semibold uppercase tracking-widest text-secondary">
       {title}
     </h3>
     {children}
@@ -46,7 +46,7 @@ const Section = ({
 );
 
 const TypographyShowcase = () => (
-  <div className="min-h-screen bg-layer-0 p-8 text-primary">
+  <div className="min-h-screen bg-layer-raised p-8 text-primary">
     <h1 className="dial-h1-text mb-8">Typography</h1>
 
     <Section title="Design system compliant classes (dial-*-text)">

@@ -192,14 +192,14 @@ describe('Dial UI Kit :: AnalyticsBarGroup', () => {
         ?.parentElement as HTMLElement;
       expect(progressbars[1].parentElement?.parentElement).toBe(barsContainer);
       expect(barsContainer.className).toMatch(
-        /group-hover:bg-accent-primary-alpha/,
+        /group-hover:bg-control-accent-alpha/,
       );
       expect(barsContainer.className).toMatch(
-        /group-focus-visible:bg-accent-primary-alpha/,
+        /group-focus-visible:bg-control-accent-alpha/,
       );
       for (const bar of progressbars) {
         expect((bar.parentElement as HTMLElement).className).not.toMatch(
-          /group-hover:bg-accent-primary-alpha/,
+          /group-hover:bg-control-accent-alpha/,
         );
       }
     });
@@ -220,7 +220,7 @@ describe('Dial UI Kit :: AnalyticsBarGroup', () => {
       const barsContainer = progressbars[0].parentElement
         ?.parentElement as HTMLElement;
       expect(barsContainer.className).not.toMatch(
-        /group-hover:bg-accent-primary-alpha/,
+        /group-hover:bg-control-accent-alpha/,
       );
     });
 
@@ -231,7 +231,7 @@ describe('Dial UI Kit :: AnalyticsBarGroup', () => {
           data={{ accuracy: 0.82 }}
           compareData={{ accuracy: 0.64 }}
           onBarClick={vi.fn()}
-          barClassName="group-hover:bg-layer-4"
+          barClassName="group-hover:bg-control-neutral-hover-muted"
         />,
       );
 
@@ -239,7 +239,9 @@ describe('Dial UI Kit :: AnalyticsBarGroup', () => {
       const barsContainer = progressbars[0].parentElement
         ?.parentElement as HTMLElement;
       expect(progressbars[1].parentElement?.parentElement).toBe(barsContainer);
-      expect(barsContainer.className).toMatch(/group-hover:bg-layer-4/);
+      expect(barsContainer.className).toMatch(
+        /group-hover:bg-control-neutral-hover-muted/,
+      );
     });
 
     test('in single-bar mode barClassName hover still lands on the bar and the button is not a group', () => {
@@ -248,7 +250,7 @@ describe('Dial UI Kit :: AnalyticsBarGroup', () => {
           title="Relevance"
           data={{ accuracy: 0.82 }}
           onBarClick={vi.fn()}
-          barClassName="hover:bg-layer-4"
+          barClassName="hover:bg-control-neutral-hover-muted"
         />,
       );
 
@@ -257,7 +259,9 @@ describe('Dial UI Kit :: AnalyticsBarGroup', () => {
 
       const barContainer = screen.getByRole('progressbar')
         .parentElement as HTMLElement;
-      expect(barContainer.className).toMatch(/hover:bg-layer-4/);
+      expect(barContainer.className).toMatch(
+        /hover:bg-control-neutral-hover-muted/,
+      );
     });
   });
 

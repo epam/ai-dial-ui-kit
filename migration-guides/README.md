@@ -39,6 +39,8 @@ migration-guides/
 | 0.17.0 | [interactive-tooltip-inverted-panel](0.17.0/interactive-tooltip-inverted-panel.md) | `InteractiveTooltip` panel is inverted (`bg-control-inverted`); links on it move to `ButtonVariant.Inverted` / `LinkVariant.Inverted` |
 | 0.17.0 | [select-single-value-content-slot](0.17.0/select-single-value-content-slot.md) | Single `Select` draws its selected label in the content slot, not the input value; the combobox name includes the selected text |
 | 0.17.0 | [skeleton-classname-precedence](0.17.0/skeleton-classname-precedence.md) | `Skeleton` variant bars and circles: the caller's `className` now wins over the variant's radius, position, background and animation |
+| 0.18.0 | [remove-v1-components](0.18.0/remove-v1-components.md) | 1.0 `Dial*` components, their types and `.dial-*` CSS classes are removed; use the 2.0 components |
+| 0.18.0 | [remove-deprecated-color-tokens](0.18.0/remove-deprecated-color-tokens.md) | Deprecated Tailwind colour tokens (`bg-layer-*`, `text-accent-*`, `bg-controls-*`, …) are removed |
 
 ---
 

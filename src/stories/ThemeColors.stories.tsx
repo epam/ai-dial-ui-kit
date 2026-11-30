@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useMemo, useState } from 'react';
-import { DialLabelledText } from '@/components/LabelledText/LabelledText';
-import { DialLoader } from '@/components/Loader/Loader';
-import { DialNoDataContent } from '@/components/NoDataContent/NoDataContent';
-import { DialTag } from '@/components/Tag/Tag';
-import { DialErrorText } from '../components/CaptionText/CaptionText';
+import { ErrorText } from '@/components/New/CaptionText/CaptionText';
+import { LabelledText } from '@/components/New/LabelledText/LabelledText';
+import { NoDataContent } from '@/components/New/NoDataContent/NoDataContent';
+import { Tag } from '@/components/New/Tag/Tag';
+import { Spinner } from '@/components/Spinner/Spinner';
 
 interface ThemeVariables {
   id?: string;
@@ -65,7 +65,7 @@ const ColorValue = ({ value }: { value: string }) => (
         backgroundColor: value !== 'N/A' ? value : 'transparent',
       }}
     />
-    <DialTag label={value} className="bg-layer-2" />
+    <Tag label={value} />
   </div>
 );
 
@@ -91,17 +91,17 @@ const ColorTable = ({
   lightTokens: Record<string, string>;
 }) => (
   <div className="mb-6 overflow-x-auto rounded border border-primary last:mb-0">
-    <div className="border-b border-primary bg-layer-2 px-3 py-2 text-sm font-semibold">
+    <div className="border-b border-primary bg-layer-raised px-3 py-2 text-sm font-semibold">
       {title}
     </div>
     <div className="grid min-w-[760px] grid-cols-[minmax(280px,1fr)_minmax(220px,1fr)_minmax(220px,1fr)] text-sm">
-      <div className="border-b border-r border-primary bg-layer-2 px-3 py-2 font-semibold">
+      <div className="border-b border-r border-primary bg-layer-raised px-3 py-2 font-semibold">
         Token
       </div>
-      <div className="border-b border-r border-primary bg-layer-2 px-3 py-2 font-semibold">
+      <div className="border-b border-r border-primary bg-layer-raised px-3 py-2 font-semibold">
         Dark
       </div>
-      <div className="border-b border-primary bg-layer-2 px-3 py-2 font-semibold">
+      <div className="border-b border-primary bg-layer-raised px-3 py-2 font-semibold">
         Light
       </div>
       {rows.map((row) => {
@@ -110,13 +110,13 @@ const ColorTable = ({
 
         return (
           <div key={row.token} className="contents">
-            <div className="border-b border-r border-primary bg-layer-1 px-3 py-2">
+            <div className="border-b border-r border-primary bg-layer-base px-3 py-2">
               {row.token}
             </div>
-            <div className="border-b border-r border-primary bg-layer-1 px-3 py-2">
+            <div className="border-b border-r border-primary bg-layer-base px-3 py-2">
               <ColorValue value={darkValue} />
             </div>
-            <div className="border-b border-primary bg-layer-1 px-3 py-2">
+            <div className="border-b border-primary bg-layer-base px-3 py-2">
               <ColorValue value={lightValue} />
             </div>
           </div>
@@ -196,7 +196,7 @@ const ThemeColorsTable = () => {
   if (loading) {
     return (
       <div className="flex h-[180px] items-center justify-center">
-        <DialLoader fullWidth={false} />
+        <Spinner ariaLabel="Loading theme colors" />
       </div>
     );
   }
@@ -204,19 +204,17 @@ const ThemeColorsTable = () => {
   if (error) {
     return (
       <div className="p-4">
-        <DialErrorText
-          text={`Failed to load theme colors from API: ${error}`}
-        />
+        <ErrorText text={`Failed to load theme colors from API: ${error}`} />
       </div>
     );
   }
 
   if (!darkTheme || !lightTheme) {
     return (
-      <DialNoDataContent
+      <NoDataContent
         title="Dark/Light theme data is missing"
         description="Could not resolve both themes from API response."
-        containerClassName="min-h-[180px]"
+        className="min-h-[180px]"
       />
     );
   }
@@ -224,7 +222,7 @@ const ThemeColorsTable = () => {
   return (
     <div className="w-full p-4 text-primary">
       <div className="mb-3">
-        <DialLabelledText
+        <LabelledText
           label="Themes API URL"
           text={THEMES_API_URL}
           className="max-w-none"

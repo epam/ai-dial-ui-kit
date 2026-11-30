@@ -61,14 +61,14 @@ const variantStyles: Record<
   }
 > = {
   [AnalyticsCardVariant.Default]: {
-    container: 'bg-layer-3',
+    container: 'bg-layer-sunken',
     title: 'dial-small-text text-secondary',
     value: 'dial-display2-text text-primary',
     compareDividerCell: 'h-10',
     showDescription: true,
   },
   [AnalyticsCardVariant.Compact]: {
-    container: 'bg-layer-2',
+    container: 'bg-layer-raised',
     title: 'dial-tiny-text text-secondary',
     value: 'dial-body-semi-text text-primary',
     compareDividerCell: 'h-6',
@@ -83,8 +83,8 @@ const variantStyles: Record<
  * Design system 2.0
  *
  * Two visual variants are available via the {@link AnalyticsCardVariant} enum:
- * - `Default` — `bg-layer-3`, large `dial-display2-text` value, supports a description.
- * - `Compact` — denser `bg-layer-2` card with a `dial-body-semi-text` value and no
+ * - `Default` — `bg-layer-sunken`, large `dial-display2-text` value, supports a description.
+ * - `Compact` — denser `bg-layer-raised` card with a `dial-body-semi-text` value and no
  *   description (the `description` prop is ignored in this variant).
  *
  * **Compare mode** — pass `compareValues` to split the value area 50/50 between two
@@ -212,7 +212,7 @@ export const AnalyticsCard: FC<AnalyticsCardProps> = ({
               styles.compareDividerCell,
             )}
           >
-            <div className="h-4 w-px bg-controls-disable-accent" />
+            <div className="h-4 w-px bg-control-disable-secondary" />
           </div>
           <span className={mergeClasses('col-start-3 min-w-0', styles.value)}>
             {compareValues[1].value}

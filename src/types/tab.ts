@@ -8,13 +8,3 @@ export enum TabStatus {
   Error = 'error',
   Warning = 'warning',
 }
-
-export enum TabView {
-  Default = 'default',
-  Inline = 'inline',
-}
-
-export enum ScreenResolution {
-  Mobile = 'mobile',
-  Tablet = 'tablet',
-}

@@ -1,7 +1,7 @@
 import type { ArgTypes } from '@storybook/react';
-import type { DialInputProps } from '@/components/Input/Input';
+import type { InputProps } from '@/components/New/Input/Input';
 
-export const inputBaseArgTypes: Partial<ArgTypes<DialInputProps>> = {
+export const inputBaseArgTypes: Partial<ArgTypes<InputProps>> = {
   type: {
     control: { type: 'select' },
     options: ['text', 'password', 'email', 'number', 'search'],
@@ -53,7 +53,7 @@ export const inputBaseArgTypes: Partial<ArgTypes<DialInputProps>> = {
   },
 };
 
-export const numberInputBaseArgTypes: Partial<ArgTypes<DialInputProps>> & {
+export const numberInputBaseArgTypes: Partial<ArgTypes<InputProps>> & {
   integer?: ArgTypes[string];
 } = {
   min: {

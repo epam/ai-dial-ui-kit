@@ -281,7 +281,7 @@ const LoadingComponent: FC = () => {
     <div className="w-[600px]">
       <Skeleton loading={loading} avatar paragraph={{ rows: 4 }}>
         <div className="flex gap-4">
-          <div className="size-10 rounded-full bg-accent-primary flex items-center justify-center text-white">
+          <div className="size-10 rounded-full bg-control-accent flex items-center justify-center text-white">
             JD
           </div>
           <div className="flex-1">
@@ -412,7 +412,7 @@ export const CustomColorVariants: Story = {
           paragraph={{ rows: 2 }}
         />
       </div>
-      <div className="p-4 rounded bg-accent-primary">
+      <div className="p-4 rounded bg-control-accent">
         <Skeleton
           active
           color="rgba(255,255,255,0.3)"

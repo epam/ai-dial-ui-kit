@@ -28,7 +28,7 @@ type Story = StoryObj<typeof meta>;
 export const OneIcon: Story = {
   args: {
     icon: (
-      <div className="text-accent-secondary">
+      <div className="text-green-2">
         <IconFlame size={40} />
       </div>
     ),
@@ -43,7 +43,7 @@ export const NoIcon: Story = {
 
 export const DifferentSizes: Story = {
   render: () => (
-    <div className="flex gap-4 items-center text-accent-primary">
+    <div className="flex gap-4 items-center text-accent">
       <DialIcon icon={<IconSnowflake size={12} />} />
       <DialIcon icon={<IconSnowflake size={DIAL_ICON_SIZE.SM} />} />
       <DialIcon icon={<IconSnowflake size={22} />} />
