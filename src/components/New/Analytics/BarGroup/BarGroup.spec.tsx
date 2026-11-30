@@ -239,7 +239,9 @@ describe('Dial UI Kit :: AnalyticsBarGroup', () => {
       const barsContainer = progressbars[0].parentElement
         ?.parentElement as HTMLElement;
       expect(progressbars[1].parentElement?.parentElement).toBe(barsContainer);
-      expect(barsContainer.className).toMatch(/group-hover:bg-control-neutral-hover-muted/);
+      expect(barsContainer.className).toMatch(
+        /group-hover:bg-control-neutral-hover-muted/,
+      );
     });
 
     test('in single-bar mode barClassName hover still lands on the bar and the button is not a group', () => {
@@ -257,7 +259,9 @@ describe('Dial UI Kit :: AnalyticsBarGroup', () => {
 
       const barContainer = screen.getByRole('progressbar')
         .parentElement as HTMLElement;
-      expect(barContainer.className).toMatch(/hover:bg-control-neutral-hover-muted/);
+      expect(barContainer.className).toMatch(
+        /hover:bg-control-neutral-hover-muted/,
+      );
     });
   });
 
