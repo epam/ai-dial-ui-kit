@@ -148,7 +148,7 @@ console.log(
  * renders correctly when invoked from inside a React click handler instead
  * of a bare top-level script `await`). That runtime path is already covered
  * by the library's own Vitest suite
- * (`src/components/New/MarkdownEditor/MarkdownEditor.spec.tsx`), which
+ * (`src/components/MarkdownEditor/MarkdownEditor.spec.tsx`), which
  * renders with Testing Library instead of executing a raw production
  * bundle from a standalone script. */
 for (const loaderName of ['LazyMarkdownEditor']) {

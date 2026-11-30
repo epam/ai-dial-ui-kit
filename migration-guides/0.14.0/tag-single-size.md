@@ -116,6 +116,6 @@ from `TagProps`, so each one is a type error rather than a silent no-op.
   size clears the WCAG 2.5.8 minimum of 24×24 on its own, so the pseudo-element
   is no longer needed — and with it goes the target that used to sit over a
   nested remove button. The remove button keeps its own.
-- The class matrix now lives in `src/components/New/Tag/constants.ts`
+- The class matrix now lives in `src/components/Tag/constants.ts`
   (`tagBaseClassName`, `tagStateClassNames`, `tagHoverClassName`). These are
   internal — they are not exported from the package.

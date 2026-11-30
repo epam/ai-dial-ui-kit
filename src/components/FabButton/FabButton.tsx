@@ -8,7 +8,7 @@ import type {
 import {
   Tooltip,
   type TooltipProps as BaseTooltipProps,
-} from '@/components/New/Tooltip/Tooltip';
+} from '@/components/Tooltip/Tooltip';
 import { mergeClasses } from '@/utils/merge-classes';
 import { resolveAccessibleName } from '@/utils/accessible-name';
 import { IconArrowNarrowDown } from '@tabler/icons-react';

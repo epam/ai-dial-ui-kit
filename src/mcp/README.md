@@ -171,14 +171,14 @@ The manifest is **generated at build time** by parsing `src/index.ts` (source of
    - Description: from JSDoc first paragraph
    - Examples: from JSDoc `@example` fenced code blocks
    - Category: from paired `.stories.tsx` file's `title` field
-   - Generation: `2.0` for anything under `src/components/New/`, or whose Storybook category is `Components_2_0` (that covers 2.0 components living outside that folder, e.g. `FabButton`, `Spinner`, `Skeleton`)
+   - Generation: `2.0` for anything under `src/components/`, or whose Storybook category is `Components_2_0` (that covers 2.0 components living outside that folder, e.g. `FabButton`, `Spinner`, `Skeleton`)
 3. **Link generations** — a 1.0 `DialX` gets `supersededBy: "X"` when a 2.0 `X` exists; 2.0 entries are emitted first
 4. **Build manifest** — write `dist/components-manifest.json`
 5. **Compile server** — bundle `src/mcp/server.ts` → `dist/mcp-server.cjs`
 
 ### Adding a 2.0 component
 
-Put it under `src/components/New/<Name>/`, export it from `src/index.ts` **without** the `Dial` prefix, and title its story `Components_2_0/<Name>`. Generation, ranking, and the `supersededBy` link on the 1.0 counterpart are then derived automatically — there is no list to maintain.
+Put it under `src/components/<Name>/`, export it from `src/index.ts` **without** the `Dial` prefix, and title its story `Components_2_0/<Name>`. Generation, ranking, and the `supersededBy` link on the 1.0 counterpart are then derived automatically — there is no list to maintain.
 
 See [Manifest Schema](#manifest-schema) for details.
 
@@ -265,7 +265,7 @@ interface ExportEntry {
 - Add JSDoc `@param` tags on the component declaration for descriptions
 
 **Component reports the wrong generation, or an agent keeps picking the 1.0 one**
-- A 2.0 component must either live under `src/components/New/` or carry a `Components_2_0/...` Storybook title — otherwise it is classified as 1.0
+- A 2.0 component must either live under `src/components/` or carry a `Components_2_0/...` Storybook title — otherwise it is classified as 1.0
 - The `supersededBy` link is derived from names: a 1.0 `DialX` links to a 2.0 `X`. If the 2.0 replacement is named differently, no link is produced
 - Run `npm run build:manifest` and check the summary line — it reports how many components are generation 2.0
 

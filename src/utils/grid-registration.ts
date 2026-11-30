@@ -11,7 +11,7 @@ let registered = false;
  * attribute exactly once, the first time the Grid actually renders - never
  * merely because a module that re-exports `Grid` was imported or evaluated.
  *
- * The Grid (`src/components/New/Grid/Grid.tsx`) calls this at the top of its
+ * The Grid (`src/components/Grid/Grid.tsx`) calls this at the top of its
  * render path instead of running the registration at module scope. That
  * keeps the side effect provably absent from the module body itself: a
  * consumer's bundler that ends up retaining the Grid module in its graph for some

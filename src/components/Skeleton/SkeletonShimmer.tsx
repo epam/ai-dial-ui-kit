@@ -1,7 +1,7 @@
 import { type FC, type HTMLAttributes, type ReactNode } from 'react';
 import { mergeClasses } from '@/utils/merge-classes';
 import { DIAL_KIT_CLASS } from '@/constants/public-class-names';
-import { LiveRegion } from '@/components/New/LiveRegion/LiveRegion';
+import { LiveRegion } from '@/components/LiveRegion/LiveRegion';
 
 export interface SkeletonShimmerProps extends HTMLAttributes<HTMLDivElement> {
   /** Run the shimmer band. `false` leaves a static skeleton. Defaults to `true`. */

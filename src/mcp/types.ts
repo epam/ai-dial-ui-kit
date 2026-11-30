@@ -14,7 +14,7 @@ export interface LazyComponentEntry {
 }
 
 /**
- * Component generation. `2.0` components live under `src/components/New/` and
+ * Component generation. `2.0` components live under `src/components/` and
  * are exported without the `Dial` prefix; everything else is `1.0`.
  */
 export type ComponentGeneration = '1.0' | '2.0';

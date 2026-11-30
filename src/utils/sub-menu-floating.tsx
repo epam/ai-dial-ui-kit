@@ -24,7 +24,7 @@ import {
   type ReactNode,
 } from 'react';
 
-import { useThemeScope } from '@/components/New/ThemeScope/ThemeScope';
+import { useThemeScope } from '@/components/ThemeScope/ThemeScope';
 
 // ---------------------------------------------------------------------------
 // Keyboard helpers

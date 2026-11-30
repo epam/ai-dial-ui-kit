@@ -2,7 +2,7 @@
 
 ## Why this changed
 
-Generation 2.0 has one component for naming a field — [`Label`](../../src/components/New/Label/Label.tsx) — and it carries three things a field label needs: the text, the required marker (`*` plus a visually hidden `(required)`), and a `caption` info button.
+Generation 2.0 has one component for naming a field — [`Label`](../../src/components/Label/Label.tsx) — and it carries three things a field label needs: the text, the required marker (`*` plus a visually hidden `(required)`), and a `caption` info button.
 
 `Input`, `Textarea`, `Select`, `NumberInput`, `PasswordInput` and `TagInput` all take it as a single `labelProps` object. `Calendar`, `Switch` and `ProgressBar` instead took a bare `label` string or node, rendered it themselves, and left no way to reach `required`, `caption` or `size`. Two spellings for the same idea meant a field could be marked required in one component and not in the next.
 

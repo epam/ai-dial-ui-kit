@@ -18,7 +18,7 @@ context: |
   - `package.json#exports` currently exposes only `.` (types/import/require) and `./styles.css`
   - `ag-grid-community` / `ag-grid-react` are bundled `dependencies` (not externalized in
     vite.config.ts, not peers) — both Grid generations
-    (`src/components/Grid/Grid.tsx`, `src/components/New/Grid/Grid.tsx`) call
+    (`src/components/Grid/Grid.tsx`, `src/components/Grid/Grid.tsx`) call
     `ModuleRegistry.registerModules([AllCommunityModule])` at module scope
   - `@monaco-editor/react`, `monaco-editor`, `@uiw/react-md-editor`,
     `@uiw/react-markdown-preview` are `peerDependencies`, externalized in
@@ -40,7 +40,7 @@ context: |
 
   ## Architecture
   - `src/components/` — ~53 React components (both a legacy `Dial*`-prefixed generation and
-    a "2.0" generation under `src/components/New/`)
+    a "2.0" generation under `src/components/`)
   - `src/hooks/`, `src/models/`, `src/types/`, `src/utils/`, `src/constants/`
   - `src/mcp/` — MCP server for AI-agent component discovery (`npm run build:manifest`, `npm run build:mcp`)
   - Public API is the single barrel `src/index.ts`; every export consumers rely on must

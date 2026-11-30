@@ -29,7 +29,7 @@ const DIST = join(ROOT, 'dist');
 const INDEX_PATH = join(SRC, 'index.ts');
 
 /** Every component below this path belongs to generation 2.0. */
-const GENERATION_2_0_DIR = 'components/New/';
+const GENERATION_2_0_DIR = 'components/';
 /** Storybook category that marks a 2.0 component living outside that path. */
 const GENERATION_2_0_CATEGORY = /^components[_ ]?2[._]0/i;
 const COMPONENTS_DIR = 'components/';
@@ -598,7 +598,7 @@ function isComponentExport(rec: IndexExport): boolean {
 }
 
 /**
- * Generation 2.0 components mostly live under `components/New/`, but a few
+ * Generation 2.0 components mostly live under `components/`, but a few
  * (`FabButton`, `Spinner`, `Skeleton`) sit next to the 1.0 set and declare
  * themselves through their Storybook category instead.
  */
