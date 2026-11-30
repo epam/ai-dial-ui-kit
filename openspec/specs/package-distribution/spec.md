@@ -213,7 +213,7 @@ The backward-compatible root entry SHALL preserve its Grid isolation guarantee w
   verified by the library's own component tests
   (`src/components/JsonEditor/JsonEditor.spec.tsx`,
   `src/components/MarkdownEditor/MarkdownEditor.spec.tsx`,
-  `src/components/New/MarkdownEditor/MarkdownEditor.spec.tsx`), not
+  `src/components/MarkdownEditor/MarkdownEditor.spec.tsx`), not
   re-verified by executing the fixture's raw production bundle outside a
   browser
 

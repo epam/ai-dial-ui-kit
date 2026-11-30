@@ -8,7 +8,7 @@ import {
 } from '@testing-library/react';
 import type { FC } from 'react';
 import { NotificationVariant } from '@/types/notification';
-import { FolderCreation as folderCreationStory } from '@/components/New/Grid/Grid.stories';
+import { FolderCreation as folderCreationStory } from '@/components/Grid/Grid.stories';
 import {
   editableIgnoreOutsideProps,
   useEditableItem,

@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useMemo, useState } from 'react';
-import { ErrorText } from '@/components/New/CaptionText/CaptionText';
-import { LabelledText } from '@/components/New/LabelledText/LabelledText';
-import { NoDataContent } from '@/components/New/NoDataContent/NoDataContent';
-import { Tag } from '@/components/New/Tag/Tag';
+import { ErrorText } from '@/components/CaptionText/CaptionText';
+import { LabelledText } from '@/components/LabelledText/LabelledText';
+import { NoDataContent } from '@/components/NoDataContent/NoDataContent';
+import { Tag } from '@/components/Tag/Tag';
 import { Spinner } from '@/components/Spinner/Spinner';
 
 interface ThemeVariables {

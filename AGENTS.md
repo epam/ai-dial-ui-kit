@@ -167,7 +167,7 @@ Conformance target is **WCAG 2.2 Level AA**, plus **2.5.5 Target Size (Enhanced,
 
 - **Icon-only controls must be named.** Resolve the name with `resolveAccessibleName` (`src/utils/accessible-name`), passing candidates in priority order — it returns the first non-empty string. Do not hand-roll the fallback chain.
 - **Never rely on a tooltip alone to name a control.** `DialTooltip` puts its `aria-describedby` on a wrapper `<span>` rather than on the control, and `DialTooltipContent` renders nothing on mobile — so tooltip text never reaches assistive tech. Pass the tooltip to `resolveAccessibleName` as the last candidate.
-- **Only fall back to a tooltip when nothing else names the control.** As an `aria-label` it overrides the element's own content, so a component with a visible label must gate the fallback on that label being absent (see `New/Button`).
+- **Only fall back to a tooltip when nothing else names the control.** As an `aria-label` it overrides the element's own content, so a component with a visible label must gate the fallback on that label being absent (see `Button`).
 - **Never write `aria-label={props['aria-label']}` after spreading `{...props}`** — the spread already applied it, so the line is a no-op. It has been introduced by copy-paste in four button components; delete it rather than propagating it.
 - **Decorative icons get `aria-hidden="true"`.** Tabler icons render a bare `<svg>` with no `role` and no title, so they need it explicitly.
 - **Mount a `LiveRegion` before its text.** Render it unconditionally and change only its content, never `{label && <LiveRegion>…</LiveRegion>}`: a region that mounts together with its message is often read late or not at all (the rule from the `LiveRegion` JSDoc).

@@ -1,5 +1,5 @@
 import type { ArgTypes } from '@storybook/react';
-import type { InputProps } from '@/components/New/Input/Input';
+import type { InputProps } from '@/components/Input/Input';
 
 export const inputBaseArgTypes: Partial<ArgTypes<InputProps>> = {
   type: {

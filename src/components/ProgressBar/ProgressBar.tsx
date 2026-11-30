@@ -1,7 +1,7 @@
 import type { FC, HTMLAttributes, ReactNode } from 'react';
 import { useId } from 'react';
 
-import { Label, type LabelProps } from '@/components/New/Label/Label';
+import { Label, type LabelProps } from '@/components/Label/Label';
 import { ProgressBarRole } from '@/types/progress-bar';
 import { ElementSize } from '@/types/size';
 import { resolveAccessibleName } from '@/utils/accessible-name';
