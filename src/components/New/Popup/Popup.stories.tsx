@@ -4,7 +4,7 @@ import {
 } from '@/components/New/Button/ButtonWrappers';
 import { DIAL_KIT_ICON_STROKE } from '@/components/New/constants/icon';
 import { InfoButton } from '@/components/New/InfoButton/InfoButton';
-import { DialLoader } from '@/components/Loader/Loader';
+import { Spinner } from '@/components/Spinner/Spinner';
 import { DIAL_ICON_SIZE } from '@/constants/icon';
 import { ButtonAppearance, ButtonVariant } from '@/types/button';
 import { PopupSize } from '@/types/popup';
@@ -203,7 +203,7 @@ export const WithoutHeaderAndDismiss: Story = {
     hideClose: true,
     children: (
       <div className="flex items-center flex-col gap-6 p-9">
-        <DialLoader size={120} />
+        <Spinner size={120} ariaLabel="Moving items" />
         <div className="flex flex-col gap-2 text-center text-primary">
           <div className="text-lg font-semibold">Moving items</div>
           <div className="text-sm">8 of 24 items moved...</div>

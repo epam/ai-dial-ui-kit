@@ -6,21 +6,21 @@ import type {
 } from 'react';
 
 import {
-  DialTooltip,
-  type DialTooltipProps,
-} from '@/components/Tooltip/Tooltip';
+  Tooltip,
+  type TooltipProps as BaseTooltipProps,
+} from '@/components/New/Tooltip/Tooltip';
 import { mergeClasses } from '@/utils/merge-classes';
 import { resolveAccessibleName } from '@/utils/accessible-name';
 import { IconArrowNarrowDown } from '@tabler/icons-react';
 
-type TooltipProps = Omit<DialTooltipProps, 'children'>;
+type FabTooltipProps = Omit<BaseTooltipProps, 'children'>;
 
 export interface FabButtonProps extends DetailedHTMLProps<
   ButtonHTMLAttributes<HTMLButtonElement>,
   HTMLButtonElement
 > {
   icon?: ReactNode;
-  tooltipProps?: TooltipProps;
+  tooltipProps?: FabTooltipProps;
 }
 
 /**
@@ -77,7 +77,9 @@ export const FabButton: FC<FabButtonProps> = ({
   );
 
   return tooltipProps ? (
-    <DialTooltip {...tooltipProps}>{button}</DialTooltip>
+    <Tooltip {...tooltipProps} asChild>
+      {button}
+    </Tooltip>
   ) : (
     button
   );

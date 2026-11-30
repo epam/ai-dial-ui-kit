@@ -150,7 +150,7 @@ export const AnalyticsBarGroup: FC<AnalyticsBarGroupProps> = ({
   const compareBarsClassName = mergeClasses(
     'flex flex-col gap-1.5 pl-2',
     onBarClick &&
-      'group-hover:bg-accent-primary-alpha group-focus-visible:bg-accent-primary-alpha',
+      'group-hover:bg-control-accent-alpha group-focus-visible:bg-control-accent-alpha',
     barClassName,
   );
 

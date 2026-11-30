@@ -43,13 +43,3 @@
 @utility dial-mixin-caption-lead-semi-text {
   @apply font-semibold text-[10px]/[12px] tracking-[0.06em] uppercase;
 }
-
-/* Legacy (1.0) button disabled states — `.dial-button-*-disable` in buttons.scss. */
-
-@utility dial-mixin-button-solid-disable {
-  @apply cursor-not-allowed text-controls-accent-disable bg-controls-disable-accent;
-}
-
-@utility dial-mixin-button-outlined-disable {
-  @apply cursor-not-allowed border-transparent text-controls-primary-disable bg-controls-disable;
-}

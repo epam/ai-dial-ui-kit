@@ -112,7 +112,7 @@ export const CustomDescription: Story = {
       {...args}
       description={
         <span className="flex items-center gap-1">
-          <span className="size-2 rounded-full bg-accent-primary" />
+          <span className="size-2 rounded-full bg-control-accent" />
           Updated just now
         </span>
       }
@@ -144,7 +144,7 @@ export const InlineCustomClasses: Story = {
     data: { accuracy: 0.82, recall: 0.64, precision: 0.91, f1: 0.74 },
     inline: true,
     barTitleClassName: 'dial-small-semi-text text-secondary',
-    barValueClassName: 'text-accent-primary',
+    barValueClassName: 'text-accent',
     className: 'w-[420px]',
   },
 };
@@ -185,7 +185,8 @@ export const CompareWithBarClassName: Story = {
     compareData: { accuracy: 0.64, recall: 0.82, precision: 0.78, f1: 0.86 },
     compareLabels: ['Last week', 'This week'],
     onBarClick: (key, value) => alert(`${key}: ${value}`),
-    barClassName: 'rounded p-1 -mx-1 group-hover:bg-layer-4 transition-colors',
+    barClassName:
+      'rounded p-1 -mx-1 group-hover:bg-control-neutral-hover-muted transition-colors',
     className: 'w-[420px]',
   },
   parameters: {
@@ -305,7 +306,8 @@ export const WithBarClassName: Story = {
   args: {
     title: 'Relevance',
     data: { accuracy: 0.82, recall: 0.64, precision: 0.91, f1: 0.74 },
-    barClassName: 'rounded p-1 -mx-1 hover:bg-layer-4 transition-colors',
+    barClassName:
+      'rounded p-1 -mx-1 hover:bg-control-neutral-hover-muted transition-colors',
     className: 'w-[420px]',
   },
 };
@@ -321,7 +323,8 @@ export const WithBarDescriptionsAndBarClassName: Story = {
         'Proportion of positive predictions that are actually positive',
       f1: 'Harmonic mean of precision and recall',
     },
-    barClassName: 'rounded p-1 -mx-1 hover:bg-layer-4 transition-colors',
+    barClassName:
+      'rounded p-1 -mx-1 hover:bg-control-neutral-hover-muted transition-colors',
     className: 'w-[420px]',
     inline: true,
   },

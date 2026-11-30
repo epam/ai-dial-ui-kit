@@ -10,9 +10,9 @@ Use these classes in your components:
 
 ```tsx
 // Backgrounds
-<div className="bg-layer-0" />   // darkest background
-<div className="bg-layer-1" />   // main content area
-<div className="bg-layer-2" />   // elevated panels
+<div className="bg-layer-sunken" />  // recessed areas, field backgrounds
+<div className="bg-layer-base" />    // main content area
+<div className="bg-layer-raised" />  // elevated panels and cards
 
 // Text
 <span className="text-primary" />    // main text color
@@ -28,15 +28,14 @@ Use these classes in your components:
 
 ```css
 :root {
-  --bg-layer-0: #000000;
-  --bg-layer-1: #0c101d;
-  --bg-layer-2: #161b2d;
-  --bg-layer-3: #1d2439;
+  --bg-layer-sunken: #0c101d;
+  --bg-layer-base: #161b2d;
+  --bg-layer-raised: #1d2439;
   --text-primary: #eef1f7;
   --text-secondary: #9fa6bd;
   --text-error: #f76464;
   --stroke-primary: #696e7c;
-  --controls-bg-accent-primary: #3664e2;
+  --bg-control-accent: #3664e2;
   /* ... see src/styles/theme.scss for full list */
 }
 ```

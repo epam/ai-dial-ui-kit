@@ -8,14 +8,6 @@ import {
   useState,
 } from 'react';
 
-import {
-  breadcrumbBaseClassName,
-  breadcrumbCurrentClassName,
-  breadcrumbItemBaseClassName,
-  breadcrumbLinkBaseClassName,
-  breadcrumbListClassName,
-  breadcrumbSeparatorClassName,
-} from '@/components/Breadcrumb/constants';
 import { DialIcon } from '@/components/Icon/Icon';
 import { DIAL_KIT_ICON_STROKE } from '@/components/New/constants/icon';
 import { Tooltip } from '@/components/New/Tooltip/Tooltip';
@@ -34,6 +26,16 @@ export interface FolderPathProps {
   className?: string;
   ariaLabel?: string;
 }
+
+const breadcrumbBaseClassName = 'w-full overflow-hidden';
+const breadcrumbListClassName =
+  'flex flex-nowrap items-center gap-2 min-w-0 px-0 py-0 whitespace-nowrap';
+const breadcrumbItemBaseClassName = 'flex items-center gap-2 dial-small-text';
+const breadcrumbLinkBaseClassName =
+  'flex flex-1 items-center gap-1 min-w-0 transition-colors';
+const breadcrumbCurrentClassName = 'text-primary cursor-default';
+const breadcrumbSeparatorClassName =
+  'flex-none inline-flex items-center leading-none text-secondary';
 
 /** Segments shown in full; a longer path collapses everything between the first and the last two. */
 const MAX_VISIBLE_SEGMENTS = 3;

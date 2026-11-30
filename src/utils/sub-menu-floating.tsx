@@ -275,7 +275,7 @@ interface SubMenuPanelProps {
 }
 
 /** Surface of the 1.0 submenus, kept as the default for their sake. */
-const subMenuSurfaceClassName = 'rounded bg-layer-0 shadow';
+const subMenuSurfaceClassName = 'rounded bg-layer-raised shadow';
 
 /**
  * Shared floating panel wrapper (FloatingPortal → FloatingFocusManager → container div).

@@ -33,7 +33,7 @@ const meta: Meta<typeof AnalyticsCard> = {
       control: 'select',
       options: Object.values(AnalyticsCardVariant),
       description:
-        'Visual style of the card. `compact` is a denser bg-layer-2 card with a smaller value and no description.',
+        'Visual style of the card. `compact` is a denser bg-layer-raised card with a smaller value and no description.',
     },
     error: {
       control: 'boolean',

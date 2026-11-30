@@ -65,7 +65,7 @@ export interface AnalyticsBarProps {
  *
  * The fill color is resolved from `colorMap` based on the normalized ratio
  * (`value / maxValue`), so the bar shifts hue as the value grows. An empty bar
- * (value `0`) shows only the `bg-layer-1` track. A missing value (`null`) shows
+ * (value `0`) shows only the `bg-layer-base` track. A missing value (`null`) shows
  * an em dash and no progress bar.
  *
  * @example
@@ -154,7 +154,7 @@ export const AnalyticsBar: FC<AnalyticsBarProps> = ({
       className={mergeClasses(
         'w-full overflow-hidden rounded-xs',
         inline ? 'h-1' : 'h-2',
-        error ? 'bg-error' : 'bg-layer-1',
+        error ? 'bg-error' : 'bg-layer-base',
       )}
     >
       {!hideFill && (

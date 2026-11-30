@@ -82,44 +82,6 @@
   }
 }
 
-.dial-input {
-  @apply border border-solid border-primary rounded h-[40px];
-  @apply bg-transparent truncate dial-mixin-small-text;
-  @apply w-full outline-0;
-
-  &:not(:disabled):hover {
-    @apply border-accent-primary;
-  }
-
-  &:not(:disabled):focus,
-  &:not(:disabled):active,
-  &:not(:disabled):focus-within {
-    @apply border-focus;
-  }
-
-  &:not(:placeholder-shown) {
-    @apply text-primary;
-  }
-
-  &:disabled {
-    &:not(:placeholder-shown) {
-      @apply placeholder-secondary;
-    }
-  }
-}
-
-/* Listed like `.dial-kit-input:disabled` above. */
-.dial-input-disable,
-.dial-input:disabled,
-.dial-input:disabled:not(:placeholder-shown),
-.dial-input-disable:not(:placeholder-shown) {
-  @apply cursor-not-allowed bg-controls-disable border-transparent text-controls-primary-disable;
-}
-
-.dial-input-error {
-  @apply border-error;
-}
-
 input {
   -webkit-appearance: none;
   -moz-appearance: none;

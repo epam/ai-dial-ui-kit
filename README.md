@@ -72,13 +72,13 @@ npm install @epam/ai-dial-ui-kit
 ### Basic Usage
 
 ```tsx
-import { DialPrimaryButton } from '@epam/ai-dial-ui-kit';
+import { PrimaryButton } from '@epam/ai-dial-ui-kit';
 import '@epam/ai-dial-ui-kit/styles.css';
 
 function App() {
   return (
     <div>
-      <DialPrimaryButton onClick={() => alert('Hello AI DIAL!')} />
+      <PrimaryButton onClick={() => alert('Hello AI DIAL!')} />
     </div>
   );
 }
@@ -416,7 +416,7 @@ takes `overlayClassName`.
 
 ### Naming icon-only controls
 
-`DialFabButton`, `DialIconButton`, and `IconButton` render no text, so they need an
+`FabButton` and `IconButton` render no text, so they need an
 explicit accessible name. Pass `aria-label`; if you pass only a string
 `tooltipProps.tooltip`, it is used as the label instead. Do not rely on the tooltip
 alone to convey the name — a tooltip's `aria-describedby` lands on a wrapper element
@@ -444,8 +444,8 @@ not AAA:
 | --- | --- | --- |
 | `ElementSize.Small` variants | 24×24 | A 44px target overhangs 10px per side and would overlap adjacent controls in dense toolbars |
 | `ButtonAppearance.Link` | content | Exempt under the 2.5.5 *Inline* exception; expanding it would overlap surrounding copy |
-| `DialCloseButton` | icon-sized | Renders `h-auto w-auto`, so its target follows the caller's icon size |
-| `DialInfoButton`, `InfoButton` | 24×24 | Fixed small affordance, same overlap constraint as small variants |
+| `CloseButton` | icon-sized | Renders `h-auto w-auto`, so its target follows the caller's icon size |
+| `InfoButton` | 24×24 | Fixed small affordance, same overlap constraint as small variants |
 | Standard 2.0 fields (`Input`, `Select`, `RadioGroupPopupField`) | 40px tall | The pointer target spans the full field width but stays 4px short of 44 vertically; the height is a shared form design token, not a per-control choice. `.dial-kit-input` clips its overflow, so the pseudo-element cannot grow the target either |
 | `Tag` remove button | 16×16 rendered | Reaches 24×24 through `dial-kit-minimum-target`; a 44px target would overhang 14px per side and swallow the neighbouring tags of a `TagInput` row |
 | Clickable `Tag` | 32px tall | A 44px target would overhang 6px per side and swallow the neighbouring chips of a filter row; the tag is already wider than 24px on both axes |
@@ -544,13 +544,13 @@ import "@epam/ai-dial-ui-kit/styles.css";
 ```tsx
 // app/page.tsx
 "use client";
-import { DialPrimaryButton } from "@epam/ai-dial-ui-kit";
+import { PrimaryButton } from "@epam/ai-dial-ui-kit";
 
 export default function Home() {
   return (
     <div className="w-full h-full flex flex-col gap-3 items-center justify-center">
       <h1>Test library</h1>
-      <DialPrimaryButton onClick={() => alert('Hello AI DIAL!')} />
+      <PrimaryButton onClick={() => alert('Hello AI DIAL!')} />
     </div>
   );
 }
@@ -564,7 +564,7 @@ export default function Home() {
 
 ```tsx
 // ✅ Good - Tree shakable imports
-import { DialPrimaryButton, DialInput } from '@epam/ai-dial-ui-kit';
+import { PrimaryButton, Input } from '@epam/ai-dial-ui-kit';
 import '@epam/ai-dial-ui-kit/styles.css'; // Import styles separately
 
 // ❌ Avoid - Imports entire library
@@ -575,7 +575,7 @@ import * as UIKit from '@epam/ai-dial-ui-kit';
 
 The AI DIAL UI Kit includes a built-in **MCP (Model Context Protocol) server** that enables AI agents to discover components, types, hooks, and utilities programmatically. This allows AI assistants to generate accurate, type-safe component code without hallucination.
 
-Component results are ranked **generation 2.0 first** — the current design system, exported without the `Dial` prefix — and each legacy `Dial*` component points at its 2.0 replacement, so agents land on the right component by default.
+Component results are ranked **generation 2.0 first** — the current design system, exported without the `Dial` prefix — so agents land on the right component by default.
 
 For setup, configuration, and detailed resources, see the [MCP Server Guide](./src/mcp/README.md).
 
