@@ -105,6 +105,35 @@ describe('Dial UI Kit :: MenuItem', () => {
     expect(row.querySelector('[aria-hidden="true"]')).toBeTruthy();
   });
 
+  test('draws a dash in the checkbox box while indeterminate', () => {
+    const { rerender } = render(
+      <MenuItem
+        role="checkbox"
+        aria-checked="mixed"
+        label="Select all"
+        mark={MenuItemMark.Checkbox}
+        indeterminate
+      />,
+    );
+
+    const row = screen.getByRole('checkbox', { name: 'Select all' });
+    expect(row.querySelector('.tabler-icon-minus')).toBeInTheDocument();
+    expect(row.querySelector('.tabler-icon-check')).not.toBeInTheDocument();
+
+    rerender(
+      <MenuItem
+        role="checkbox"
+        aria-checked
+        label="Select all"
+        mark={MenuItemMark.Checkbox}
+        selected
+      />,
+    );
+
+    expect(row.querySelector('.tabler-icon-minus')).not.toBeInTheDocument();
+    expect(row.querySelector('.tabler-icon-check')).toBeInTheDocument();
+  });
+
   test('greys the icon and the label out while disabled, and drops the tint', () => {
     render(
       <MenuItem

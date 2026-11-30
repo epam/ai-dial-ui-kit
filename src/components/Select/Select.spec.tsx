@@ -236,25 +236,42 @@ describe('Dial UI Kit :: Select', () => {
       expect(selectAll).toHaveAttribute('aria-checked', 'mixed');
     });
 
-    test('selectAll sets the native indeterminate property while partial', () => {
-      // `aria-checked="mixed"` alone leaves the box drawn as unchecked: the DOM
-      // property is what the 2.0 `Checkbox` sets, and it has no React prop.
+    test('selectAll is a whole row, like the options, not a checkbox inside one', () => {
+      // A nested `Checkbox` only took clicks on its box and its text, leaving
+      // the rest of the hover-tinted 40px row inert (issue #769). jsdom has no
+      // layout, so assert the structure: the named control *is* the row.
       renderSelect({ multiple: true, selectAll: true });
 
       openSelect();
 
-      const selectAll = screen.getByRole('checkbox', {
-        name: /select all/i,
-      }) as HTMLInputElement;
+      const selectAll = screen.getByRole('checkbox', { name: /select all/i });
+      expect(selectAll.tagName).toBe('BUTTON');
+      expect(selectAll).toHaveClass('w-full', 'h-[40px]');
+      expect(selectAll.querySelector('input')).not.toBeInTheDocument();
+    });
+
+    test('selectAll draws a dash while partial and a check once all are chosen', () => {
+      renderSelect({ multiple: true, selectAll: true });
+
+      openSelect();
+
+      const selectAll = screen.getByRole('checkbox', { name: /select all/i });
 
       fireEvent.click(screen.getByRole('option', { name: 'Option 1' }));
-
-      expect(selectAll.indeterminate).toBe(true);
+      expect(selectAll.querySelector('.tabler-icon-minus')).toBeInTheDocument();
 
       fireEvent.click(selectAll);
+      expect(
+        selectAll.querySelector('.tabler-icon-minus'),
+      ).not.toBeInTheDocument();
+      expect(selectAll.querySelector('.tabler-icon-check')).toBeInTheDocument();
 
-      expect(selectAll.indeterminate).toBe(false);
-      expect(selectAll.checked).toBe(true);
+      fireEvent.click(selectAll);
+      expect(selectAll).toHaveAttribute('aria-checked', 'false');
+      expect(screen.getByRole('option', { name: 'Option 1' })).toHaveAttribute(
+        'aria-selected',
+        'false',
+      );
     });
 
     describe('collapseTagOverflow', () => {

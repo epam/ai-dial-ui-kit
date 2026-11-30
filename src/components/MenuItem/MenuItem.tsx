@@ -28,6 +28,12 @@ export interface MenuItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   mark?: MenuItemMark;
   /** Whether this row is the chosen one; drives whatever `mark` selects. */
   selected?: boolean;
+  /**
+   * Draws a dash in the `MenuItemMark.Checkbox` box — a row that stands for a
+   * partly chosen set, such as "Select all". Takes precedence over `selected`
+   * for the box; the row's tint still follows `selected`.
+   */
+  indeterminate?: boolean;
   /** Paints the row in the error colour — a destructive action. */
   danger?: boolean;
   /** Node pinned to the row's trailing edge, e.g. a submenu caret. */
@@ -73,6 +79,7 @@ export interface MenuItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
  * @param [description] - Secondary text at the row's trailing edge
  * @param [mark=MenuItemMark.None] - How a chosen row is marked
  * @param [selected=false] - Whether this row is the chosen one
+ * @param [indeterminate=false] - Draw a dash in the checkbox box (`MenuItemMark.Checkbox` only)
  * @param [danger=false] - Paints the row in the error colour
  * @param [trailing] - Node pinned to the trailing edge, e.g. a submenu caret
  * @param [rightControl] - A control of its own at the trailing edge, rendered beside the row
@@ -87,6 +94,7 @@ export const MenuItem: FC<MenuItemProps> = ({
   description,
   mark = MenuItemMark.None,
   selected = false,
+  indeterminate = false,
   danger = false,
   trailing,
   rightControl,
@@ -145,7 +153,11 @@ export const MenuItem: FC<MenuItemProps> = ({
       {children ?? (
         <>
           {mark === MenuItemMark.Checkbox && (
-            <CheckboxBox isSelected={selected} disabled={disabled} />
+            <CheckboxBox
+              isSelected={selected}
+              isIndeterminate={indeterminate}
+              disabled={disabled}
+            />
           )}
 
           {icon && <DialIcon icon={icon} className={toneClassName} />}
