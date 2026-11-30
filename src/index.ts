@@ -360,8 +360,6 @@ export { ConditionalResizableContainer } from './components/New/ResizableContain
 export type { ConditionalResizableContainerProps } from './components/New/ResizableContainer/ConditionalResizableContainer';
 export { NoDataContent } from './components/New/NoDataContent/NoDataContent';
 export type { NoDataContentProps } from './components/New/NoDataContent/NoDataContent';
-/** @deprecated Use `NoDataContentProps`. */
-export type { NoDataContentProps as DialNoDataContentProps } from './components/New/NoDataContent/NoDataContent';
 export { StateScreen } from './components/New/StateScreen/StateScreen';
 export type { StateScreenProps } from './components/New/StateScreen/StateScreen';
 export { ErrorBoundary } from './components/New/ErrorBoundary/ErrorBoundary';

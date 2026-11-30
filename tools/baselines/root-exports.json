@@ -340,10 +340,6 @@
     "kind": "type"
   },
   {
-    "name": "DialNoDataContentProps",
-    "kind": "type"
-  },
-  {
     "name": "DialRootFolder",
     "kind": "type"
   },

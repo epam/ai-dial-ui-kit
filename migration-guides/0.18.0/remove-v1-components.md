@@ -26,11 +26,10 @@ them meant keeping a second palette. They are removed together with their legacy
 | `DialDropdown`                                                                                                                       | `Dropdown`                                          |
 | `DialEllipsisTooltip`                                                                                                                | `EllipsisTooltip`                                   |
 | `DialLoader`                                                                                                                         | `Spinner`                                           |
-| `DialNoDataContent`                                                                                                                  | `NoDataContent`                                     |
+| `DialNoDataContent`, `DialNoDataContentProps`                                                                                        | `NoDataContent`                                     |
 | `DialLoadFileArea`, `DialLoadFileAreaField`                                                                                          | `FileDropzone`                                      |
 | `FlexibleActionsDirection`, `TabView`, `ScreenResolution`                                                                            | none — they only served the removed `DialTabs`      |
 
-`DialNoDataContentProps` stays as a deprecated alias of `NoDataContentProps`.
 `DialIcon` stays: 2.0 components still use it.
 
 The `.dial-*-button`, `.dial-icon-button`, `.dial-button-*-disable` and
