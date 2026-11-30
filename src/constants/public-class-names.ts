@@ -16,6 +16,8 @@ export const DIAL_KIT_CLASS = {
    * is a sibling, not a child.
    */
   skeletonShimmer: 'dial-kit-skeleton-shimmer',
+  /** The decorative icon-and-text row of a `SkeletonListRow`. */
+  skeletonListRow: 'dial-kit-skeleton-list-row',
   /**
    * The `Notification` surface. Present on every wrapper too — the toast and
    * section-message variants of error, info, success, warning, loading and

@@ -11,6 +11,7 @@ A skeleton shows the shape of the content while it loads. It replaces **only the
 | Situation                                       | Use                                                                                                                                                                                                           |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Grid on kit 0.17.0 or later                     | `Grid` with `loading`, `loadingAppearance={GridLoadingAppearance.Skeleton}` and a localised `loadingLabel`. Leave the data and selection with the grid; do not swap in placeholder rows.                      |
+| List of icons and labels                        | `SkeletonListRows` with `rowCount`, caller-owned padding and timing when the installed version exports it; otherwise compose the primitives below.                                                            |
 | A reusable skeleton already matches the content | Reuse that composition for the loading state and, where appropriate, the `Suspense` fallback.                                                                                                                 |
 | No suitable built-in state or recipe            | Compose `Skeleton` and `SkeletonShimmer`, driven by `useSkeletonTiming`. Extract a shared composition if multiple consumers need the same structure.                                                          |
 | A column or slot needs a different shape        | Use the owning component's customization point and return kit `Skeleton` primitives, or `null` for a column with no loaded content. Do not replace the component's shimmer, timing or accessibility behavior. |
@@ -33,11 +34,139 @@ import { Grid, GridLoadingAppearance } from '@epam/ai-dial-ui-kit';
 
 `Grid` owns the loading overlay and timing. `renderLoadingCell` is optional for column-specific shapes; return `null` for an actions column rather than drawing a placeholder for its controls. The grid keeps its selection column empty. For a custom row height, supply `additionalGridOptions.rowHeight` so the skeleton follows it.
 
+### Icon-and-label lists
+
+`SkeletonListRows` renders a requested number of circle-and-bar rows with one `SkeletonShimmer`. It does not own timing, padding or translations: pass the timing hook's class and the surface's own padding. Omit `label` when an existing live region already announces loading. Mount the component without a label before adding its message; if an immediately visible skeleton mounts with its message, use an already-mounted external `LiveRegion` instead and leave `label` unset.
+
+**Availability:** `SkeletonListRow` and `SkeletonListRows` are not exported by kit 0.17.0. Check the installed package and upgrade to a release that exports them before using these examples. Until then, use the primitives-based fallback below.
+
+```tsx
+import { SkeletonListRows, useSkeletonTiming } from '@epam/ai-dial-ui-kit';
+
+const ModelListPlaceholder = ({ isLoading }: { isLoading: boolean }) => {
+  const { showPlaceholder, showSkeleton, placeholderClassName } =
+    useSkeletonTiming(isLoading);
+
+  return showPlaceholder ? (
+    <SkeletonListRows
+      rowCount={7}
+      className={`px-4 py-3 ${placeholderClassName}`}
+      label={showSkeleton ? 'Loading models' : undefined}
+    />
+  ) : null;
+};
+```
+
+Use the same component with `rowCount={15}` and `px-2 py-3` for a conversation list, or `rowCount={5}` and `p-3` in a popup. These are examples, not fixed defaults; choose a row count appropriate to the surface. For an already-open `Suspense` fallback, the caller can use `useSkeletonTiming(true, { delay: 0 })`.
+
+For a card that already has a shimmer and other placeholders, use `SkeletonListRow` directly rather than nesting another shimmer. The row is decorative and static on its own; its parent owns the shimmer and announcement.
+
+```tsx
+import {
+  SKELETON_BAR_WIDTHS,
+  SKELETON_CIRCLE_SIZE_CARD,
+  SkeletonListRow,
+  SkeletonShimmer,
+} from '@epam/ai-dial-ui-kit';
+
+const CardPlaceholder = ({ index }: { index: number }) => (
+  <SkeletonShimmer>
+    <SkeletonListRow
+      iconSize={SKELETON_CIRCLE_SIZE_CARD}
+      textWidth={SKELETON_BAR_WIDTHS[index % SKELETON_BAR_WIDTHS.length]}
+      showSecondaryLine
+    />
+    {/* Other card placeholders share the same shimmer. */}
+  </SkeletonShimmer>
+);
+```
+
+The primary bar defaults to `SkeletonTone.Sunken`; the secondary bar uses `SkeletonTone.Base` and `SKELETON_SHORT_BAR_WIDTH`, capped at 80% of the primary bar's width. A percentage `textWidth` is relative to the space remaining after the icon in both layouts. Pass `textTone` when alternating the primary bar in a custom list.
+
+For a list with subtitles, compose multiple `SkeletonListRow` components with `showSecondaryLine` under **one** `SkeletonShimmer`. `SkeletonListRows` is the single-line recipe; the caller still owns timing, padding and the loading announcement.
+
+```tsx
+import {
+  SKELETON_BAR_WIDTHS,
+  SkeletonListRow,
+  SkeletonShimmer,
+} from '@epam/ai-dial-ui-kit';
+
+const RowsWithSubtitles = () => (
+  <SkeletonShimmer className="flex flex-col gap-4 p-3">
+    {Array.from({ length: 5 }, (_, index) => (
+      <SkeletonListRow
+        key={index}
+        textWidth={SKELETON_BAR_WIDTHS[index % SKELETON_BAR_WIDTHS.length]}
+        showSecondaryLine
+      />
+    ))}
+  </SkeletonShimmer>
+);
+```
+
+On kit 0.17.0, compose the same rows from the existing primitives instead:
+
+```tsx
+import {
+  SKELETON_BAR_CLASS_NAME,
+  SKELETON_BAR_HEIGHT,
+  SKELETON_BAR_WIDTHS,
+  SKELETON_CIRCLE_SIZE_LIST,
+  Skeleton,
+  SkeletonShimmer,
+  SkeletonTone,
+  SkeletonVariant,
+  mergeClasses,
+} from '@epam/ai-dial-ui-kit';
+
+const LinesFallback = ({
+  rowCount,
+  className,
+  label,
+}: {
+  rowCount: number;
+  className?: string;
+  label?: string;
+}) => (
+  <SkeletonShimmer
+    label={label}
+    className={mergeClasses('flex flex-col gap-4', className)}
+  >
+    {Array.from({ length: rowCount }, (_, index) => (
+      <div key={index} className="flex items-center gap-3">
+        <Skeleton
+          variant={SkeletonVariant.Circular}
+          width={SKELETON_CIRCLE_SIZE_LIST}
+          height={SKELETON_CIRCLE_SIZE_LIST}
+          tone={SkeletonTone.Sunken}
+          className="shrink-0"
+        />
+        <div className="min-w-0 flex-1">
+          <Skeleton
+            variant={SkeletonVariant.Text}
+            width={SKELETON_BAR_WIDTHS[index % SKELETON_BAR_WIDTHS.length]}
+            height={SKELETON_BAR_HEIGHT}
+            tone={index % 2 === 0 ? SkeletonTone.Sunken : SkeletonTone.Base}
+            className={mergeClasses(
+              SKELETON_BAR_CLASS_NAME,
+              'min-w-0 max-w-full',
+            )}
+          />
+        </div>
+      </div>
+    ))}
+  </SkeletonShimmer>
+);
+```
+
+The caller still owns `useSkeletonTiming`, padding and the conditional `label`, just as with `SkeletonListRows`.
+
 ### Rules for composing a skeleton
 
 - **Use kit primitives for every visible placeholder.** Draw bars and circles with `Skeleton`, and use one `SkeletonShimmer` for the loading region. Do not build shapes from styled `div`s or add application-specific skeleton colors, radii, gradients, keyframes or animation.
 - **Separate layout from appearance.** Flex/grid layout, spacing, clipping and responsive slot sizing belong to the surrounding component. Skeleton tone, standard sizes, radius and motion come from kit props, exported constants and `SkeletonShimmer`. Dynamic measurements needed to match an existing layout, such as actual grid column widths, are layout exceptions—not a reason to recreate placeholder styling.
-- **Prefer shared recipes to copies.** Keep a reusable skeleton composition beside its owning feature when no kit recipe fits, and use it in both ordinary loading and `Suspense`. Reusable kit-level bar, circle and list-row recipes are a possible future addition; they are **not public components today**.
+- **Prefer shared recipes to copies.** Use `SkeletonListRows` for single-line circle-and-bar rows. For rows with subtitles, compose `SkeletonListRow` with `showSecondaryLine` under one `SkeletonShimmer`. Keep a reusable skeleton composition beside its owning feature when no kit recipe fits, and use it in both ordinary loading and `Suspense`. Standalone kit-level bar and circle recipes are possible future additions; they are **not public components today**.
 - **Use the kit's public API.** From 0.17.0 use `SkeletonTone` and the exported `SKELETON_*` constants below. Before 0.17.0, use the documented kit token classes and standard sizes until the consumer upgrades; do not invent app-specific styles.
 
 ## Primitives
@@ -50,7 +179,7 @@ import { Grid, GridLoadingAppearance } from '@epam/ai-dial-ui-kit';
 | Shimmer   | Loading motion         | Built into `SkeletonShimmer`: one band over the whole container.                                                     |
 | Timing    | When to show           | `useSkeletonTiming(isLoading)` — delay, minimum display time, reveal fade.                                           |
 
-Compose circles and bars explicitly with an explicit `variant`, `width` and `height`. Do **not** use the `paragraph` / `showTitle` / `avatar` shortcuts of `Skeleton` for patterns that must match a real layout — their sizes (16 px bars, 32/40/64 px avatars) differ from the design.
+When composing the lower-level primitives, set each circle's or bar's `variant`, `width` and `height` explicitly. Do **not** use the `paragraph` / `showTitle` / `avatar` shortcuts of `Skeleton` for patterns that must match a real layout — their sizes (16 px bars, 32/40/64 px avatars) differ from the design.
 
 Inside a `SkeletonShimmer` the per-element pulse of every `Skeleton` is switched off, so you do not need `active={false}` on each one.
 
