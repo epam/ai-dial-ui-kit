@@ -2,7 +2,6 @@ import { IconChevronRight, IconSearch, IconX } from '@tabler/icons-react';
 
 import {
   overlayGap,
-  overlayItemClassName,
   overlayListClassName,
   overlaySubMenuListClassName,
 } from '@/components/constants/overlay';
@@ -11,12 +10,6 @@ import { DIAL_ICON_SIZE } from '@/constants/icon';
 import { mergeClasses } from '@/utils/merge-classes';
 
 export const selectOverlayBaseClassName = mergeClasses('w-full flex flex-col');
-
-/**
- * A row of the option list. The options themselves are {@link MenuItem}s; this
- * is what the list's own non-option rows — Select All — align to.
- */
-export const selectOptionBaseClassName = overlayItemClassName;
 
 /**
  * Holds the option list to the width of the field.

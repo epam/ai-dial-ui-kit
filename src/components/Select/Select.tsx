@@ -14,7 +14,6 @@ import {
   useState,
 } from 'react';
 
-import { Checkbox } from '@/components/Checkbox/Checkbox';
 import { Dropdown } from '@/components/Dropdown/Dropdown';
 import { EllipsisTooltip } from '@/components/EllipsisTooltip/EllipsisTooltip';
 import { InteractiveTooltip } from '@/components/InteractiveTooltip/InteractiveTooltip';
@@ -41,7 +40,6 @@ import {
   selectCloseIcon,
   selectFieldIconClassName,
   selectListWidthClassName,
-  selectOptionBaseClassName,
   selectOverlayBaseClassName,
   selectSearchIcon,
   selectSearchThreshold,
@@ -548,15 +546,25 @@ export const Select: FC<SelectProps> = ({
         )}
 
       {multiple && selectAll && selectableFiltered.length > 0 && (
-        <div className={mergeClasses(selectOptionBaseClassName, 'mt-2')}>
-          <Checkbox
-            id={`${fieldId}-selectAll`}
-            labelProps={{ label: selectAllLabel }}
-            isSelected={allSelectedInFiltered}
-            isIndeterminate={someSelectedInFiltered}
-            onChange={toggleSelectAll}
-          />
-        </div>
+        /*
+          A row like the options below it, so the whole 40px rectangle toggles
+          — a nested `Checkbox` only took clicks on its box and its text. It
+          stays a `checkbox` rather than an `option`: it picks no value of its
+          own, and `aria-selected` has no partial state to give it.
+        */
+        <MenuItem
+          id={`${fieldId}-selectAll`}
+          role="checkbox"
+          aria-checked={
+            someSelectedInFiltered ? 'mixed' : allSelectedInFiltered
+          }
+          mark={MenuItemMark.Checkbox}
+          selected={allSelectedInFiltered}
+          indeterminate={someSelectedInFiltered}
+          label={selectAllLabel}
+          className="mt-2"
+          onClick={toggleSelectAll}
+        />
       )}
 
       <div role="none" className={selectOptionsScrollClassName}>
