@@ -6,7 +6,7 @@ import { LinkButton } from '../ButtonWrappers';
 import { ButtonAppearance, ButtonVariant } from '@/index';
 import { ElementSize } from '@/types/size';
 
-describe('Dial UI Kit :: DialButton', () => {
+describe('Dial UI Kit :: Button', () => {
   test('Should render with string label and be accessible by role', () => {
     render(<Button label="Click me" />);
     expect(

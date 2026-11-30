@@ -5,7 +5,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { ElementSize } from '@/types/size';
 import { Input } from './Input';
 
-describe('Dial UI Kit :: DialInput', () => {
+describe('Dial UI Kit :: Input', () => {
   test('renders with default props', () => {
     const { getByPlaceholderText } = render(
       <Input id="test-input" placeholder="Enter text" />,

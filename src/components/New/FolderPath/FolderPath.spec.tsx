@@ -56,7 +56,7 @@ describe('Dial UI Kit :: FolderPath', () => {
   test('Should name the landmark as a folder path rather than a breadcrumb', () => {
     render(<FolderPath segments={['Shared', 'Reports']} />);
 
-    // DialBreadcrumb defaults to "Breadcrumb", which misdescribes a path whose
+    // A breadcrumb landmark is named "Breadcrumb", which misdescribes a path whose
     // segments are all disabled and non-navigable.
     expect(
       screen.getByRole('navigation', { name: 'Folder path' }),

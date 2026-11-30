@@ -53,7 +53,7 @@ describe.runIf(existsSync(distEntry))('Dial UI Kit :: SSR safety', () => {
     expect(result.stderr).not.toMatch(SSR_BROWSER_FAILURE);
   });
 
-  test('renderToString of DialButton works in plain Node (SSR)', () => {
+  test('renderToString of Button works in plain Node (SSR)', () => {
     const script = `
       Promise.all([
         import(${JSON.stringify(distEntryUrl)}),
@@ -62,7 +62,7 @@ describe.runIf(existsSync(distEntry))('Dial UI Kit :: SSR safety', () => {
       ])
         .then(([lib, React, server]) => {
           const html = server.renderToString(
-            React.createElement(lib.DialButton, { label: 'SSR-safe button' }),
+            React.createElement(lib.Button, { label: 'SSR-safe button' }),
           );
           process.stdout.write(html);
           process.exit(0);

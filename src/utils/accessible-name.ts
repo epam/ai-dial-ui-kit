@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
  * declare its own naming precedence.
  *
  * A tooltip is a common last resort: a control whose only label is a tooltip
- * would otherwise be unnamed, because `DialTooltip` puts its `aria-describedby`
+ * would otherwise be unnamed, because `Tooltip` without `asChild` puts its `aria-describedby`
  * on a wrapper element rather than on the control itself, and is suppressed on
  * mobile. Pass the tooltip only when nothing else names the control — as an
  * `aria-label` it overrides the element's own content.

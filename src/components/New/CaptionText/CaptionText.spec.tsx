@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { LiveRegionPoliteness } from '@/types/live-region';
 import { CaptionText, ErrorText } from './CaptionText';
 
-describe('Dial UI Kit :: DialCaptionText', () => {
+describe('Dial UI Kit :: CaptionText', () => {
   test('Should render text when provided', () => {
     render(<CaptionText text="This is an text" />);
     expect(screen.getByText('This is an text')).toBeInTheDocument();
