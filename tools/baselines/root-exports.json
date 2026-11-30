@@ -12,16 +12,48 @@
     "kind": "type"
   },
   {
+    "name": "AnalyticsBar",
+    "kind": "value"
+  },
+  {
     "name": "AnalyticsBarColorStop",
     "kind": "type"
+  },
+  {
+    "name": "AnalyticsBarGroup",
+    "kind": "value"
+  },
+  {
+    "name": "AnalyticsBarGroupProps",
+    "kind": "type"
+  },
+  {
+    "name": "AnalyticsBarProps",
+    "kind": "type"
+  },
+  {
+    "name": "AnalyticsCard",
+    "kind": "value"
   },
   {
     "name": "AnalyticsCardCompareItem",
     "kind": "type"
   },
   {
+    "name": "AnalyticsCardProps",
+    "kind": "type"
+  },
+  {
     "name": "AnalyticsCardVariant",
     "kind": "value"
+  },
+  {
+    "name": "AnalyticsHistogram",
+    "kind": "value"
+  },
+  {
+    "name": "AnalyticsHistogramProps",
+    "kind": "type"
   },
   {
     "name": "AutocompleteTagInput",
@@ -145,6 +177,10 @@
   },
   {
     "name": "CalendarProps",
+    "kind": "type"
+  },
+  {
+    "name": "CalendarTimeFieldRenderProps",
     "kind": "type"
   },
   {
@@ -276,62 +312,6 @@
     "kind": "value"
   },
   {
-    "name": "DialAccordion",
-    "kind": "value"
-  },
-  {
-    "name": "DialAccordionProps",
-    "kind": "type"
-  },
-  {
-    "name": "DialBreadcrumb",
-    "kind": "value"
-  },
-  {
-    "name": "DialBreadcrumbItem",
-    "kind": "value"
-  },
-  {
-    "name": "DialBreadcrumbPathItem",
-    "kind": "type"
-  },
-  {
-    "name": "DialBreadcrumbProps",
-    "kind": "type"
-  },
-  {
-    "name": "DialButton",
-    "kind": "value"
-  },
-  {
-    "name": "DialCaptionText",
-    "kind": "value"
-  },
-  {
-    "name": "DialCloseButton",
-    "kind": "value"
-  },
-  {
-    "name": "DialDangerButton",
-    "kind": "value"
-  },
-  {
-    "name": "DialDangerIconButton",
-    "kind": "value"
-  },
-  {
-    "name": "DialDropdown",
-    "kind": "value"
-  },
-  {
-    "name": "DialEllipsisTooltip",
-    "kind": "value"
-  },
-  {
-    "name": "DialErrorText",
-    "kind": "value"
-  },
-  {
     "name": "DialFile",
     "kind": "type"
   },
@@ -348,63 +328,11 @@
     "kind": "value"
   },
   {
-    "name": "DialGhostButton",
-    "kind": "value"
-  },
-  {
-    "name": "DialGhostIconButton",
-    "kind": "value"
-  },
-  {
     "name": "DialIcon",
     "kind": "value"
   },
   {
-    "name": "DialIconButton",
-    "kind": "value"
-  },
-  {
-    "name": "DialIconButtonProps",
-    "kind": "type"
-  },
-  {
-    "name": "DialInput",
-    "kind": "value"
-  },
-  {
-    "name": "DialInputButtonProps",
-    "kind": "type"
-  },
-  {
-    "name": "DialInputProps",
-    "kind": "type"
-  },
-  {
     "name": "DialItemType",
-    "kind": "value"
-  },
-  {
-    "name": "DialLabel",
-    "kind": "value"
-  },
-  {
-    "name": "DialLabelledText",
-    "kind": "value"
-  },
-  {
-    "name": "DialLinkButton",
-    "kind": "value"
-  },
-  {
-    "name": "DialLoader",
-    "kind": "value"
-  },
-  {
-    "name": "DialLoadFileArea",
-    "kind": "value"
-  },
-  {
-    "name": "DialLoadFileAreaField",
     "kind": "value"
   },
   {
@@ -412,80 +340,12 @@
     "kind": "type"
   },
   {
-    "name": "DialNeutralButton",
-    "kind": "value"
-  },
-  {
-    "name": "DialNeutralIconButton",
-    "kind": "value"
-  },
-  {
-    "name": "DialNoDataContent",
-    "kind": "value"
-  },
-  {
     "name": "DialNoDataContentProps",
     "kind": "type"
   },
   {
-    "name": "DialPrimaryButton",
-    "kind": "value"
-  },
-  {
-    "name": "DialPrimaryIconButton",
-    "kind": "value"
-  },
-  {
-    "name": "DialRemoveButton",
-    "kind": "value"
-  },
-  {
     "name": "DialRootFolder",
     "kind": "type"
-  },
-  {
-    "name": "DialSecondaryIconButton",
-    "kind": "value"
-  },
-  {
-    "name": "DialSuccessIconButton",
-    "kind": "value"
-  },
-  {
-    "name": "DialTabs",
-    "kind": "value"
-  },
-  {
-    "name": "DialTag",
-    "kind": "value"
-  },
-  {
-    "name": "DialTertiaryIconButton",
-    "kind": "value"
-  },
-  {
-    "name": "DialTooltip",
-    "kind": "value"
-  },
-  {
-    "name": "DialTooltipContainer",
-    "kind": "value"
-  },
-  {
-    "name": "DialTooltipContainerOptions",
-    "kind": "type"
-  },
-  {
-    "name": "DialTooltipContent",
-    "kind": "value"
-  },
-  {
-    "name": "DialTooltipProps",
-    "kind": "type"
-  },
-  {
-    "name": "DialTooltipTrigger",
-    "kind": "value"
   },
   {
     "name": "Dropdown",
@@ -497,6 +357,10 @@
   },
   {
     "name": "DropdownItemType",
+    "kind": "value"
+  },
+  {
+    "name": "DropdownOverlayRole",
     "kind": "value"
   },
   {
@@ -516,7 +380,15 @@
     "kind": "value"
   },
   {
+    "name": "EDITABLE_IGNORE_OUTSIDE_ATTRIBUTE",
+    "kind": "value"
+  },
+  {
     "name": "editableContainerProps",
+    "kind": "value"
+  },
+  {
+    "name": "editableIgnoreOutsideProps",
     "kind": "value"
   },
   {
@@ -554,6 +426,14 @@
   {
     "name": "EntityType",
     "kind": "value"
+  },
+  {
+    "name": "ErrorBoundary",
+    "kind": "value"
+  },
+  {
+    "name": "ErrorBoundaryProps",
+    "kind": "type"
   },
   {
     "name": "ErrorMessageNotification",
@@ -616,10 +496,6 @@
     "kind": "type"
   },
   {
-    "name": "FlexibleActionsDirection",
-    "kind": "value"
-  },
-  {
     "name": "FolderName",
     "kind": "value"
   },
@@ -634,6 +510,22 @@
   {
     "name": "FolderPathProps",
     "kind": "type"
+  },
+  {
+    "name": "FormSection",
+    "kind": "value"
+  },
+  {
+    "name": "FormSectionHeadingLevel",
+    "kind": "type"
+  },
+  {
+    "name": "FormSectionProps",
+    "kind": "type"
+  },
+  {
+    "name": "FormSectionVariant",
+    "kind": "value"
   },
   {
     "name": "GeneralMessageNotification",
@@ -680,8 +572,20 @@
     "kind": "value"
   },
   {
+    "name": "GridAppearance",
+    "kind": "value"
+  },
+  {
     "name": "GridColorScheme",
     "kind": "value"
+  },
+  {
+    "name": "GridLoadingAppearance",
+    "kind": "value"
+  },
+  {
+    "name": "GridLoadingCellParams",
+    "kind": "type"
   },
   {
     "name": "GridProps",
@@ -772,6 +676,14 @@
     "kind": "value"
   },
   {
+    "name": "LabelledText",
+    "kind": "value"
+  },
+  {
+    "name": "LabelledTextProps",
+    "kind": "type"
+  },
+  {
     "name": "LabelProps",
     "kind": "type"
   },
@@ -780,8 +692,36 @@
     "kind": "value"
   },
   {
+    "name": "Link",
+    "kind": "value"
+  },
+  {
     "name": "LinkButton",
     "kind": "value"
+  },
+  {
+    "name": "LinkProps",
+    "kind": "type"
+  },
+  {
+    "name": "LinkVariant",
+    "kind": "value"
+  },
+  {
+    "name": "LiveRegion",
+    "kind": "value"
+  },
+  {
+    "name": "LiveRegionElement",
+    "kind": "value"
+  },
+  {
+    "name": "LiveRegionPoliteness",
+    "kind": "value"
+  },
+  {
+    "name": "LiveRegionProps",
+    "kind": "type"
   },
   {
     "name": "LoadingMessageNotification",
@@ -872,6 +812,10 @@
     "kind": "value"
   },
   {
+    "name": "NotificationSurface",
+    "kind": "value"
+  },
+  {
     "name": "NotificationType",
     "kind": "value"
   },
@@ -926,6 +870,10 @@
   {
     "name": "ProgressBarProps",
     "kind": "type"
+  },
+  {
+    "name": "ProgressBarRole",
+    "kind": "value"
   },
   {
     "name": "Radio",
@@ -1012,10 +960,6 @@
     "kind": "type"
   },
   {
-    "name": "ScreenResolution",
-    "kind": "value"
-  },
-  {
     "name": "Search",
     "kind": "value"
   },
@@ -1080,11 +1024,59 @@
     "kind": "value"
   },
   {
+    "name": "SKELETON_BAR_CLASS_NAME",
+    "kind": "value"
+  },
+  {
+    "name": "SKELETON_BAR_HEIGHT",
+    "kind": "value"
+  },
+  {
+    "name": "SKELETON_BAR_WIDTHS",
+    "kind": "value"
+  },
+  {
+    "name": "SKELETON_CIRCLE_SIZE_CARD",
+    "kind": "value"
+  },
+  {
+    "name": "SKELETON_CIRCLE_SIZE_LIST",
+    "kind": "value"
+  },
+  {
+    "name": "SKELETON_DELAY_MS",
+    "kind": "value"
+  },
+  {
+    "name": "SKELETON_MIN_DURATION_MS",
+    "kind": "value"
+  },
+  {
+    "name": "SKELETON_SHORT_BAR_WIDTH",
+    "kind": "value"
+  },
+  {
     "name": "SkeletonAvatarShape",
     "kind": "value"
   },
   {
     "name": "SkeletonAvatarSize",
+    "kind": "value"
+  },
+  {
+    "name": "SkeletonProps",
+    "kind": "type"
+  },
+  {
+    "name": "SkeletonShimmer",
+    "kind": "value"
+  },
+  {
+    "name": "SkeletonShimmerProps",
+    "kind": "type"
+  },
+  {
+    "name": "SkeletonTone",
     "kind": "value"
   },
   {
@@ -1128,6 +1120,14 @@
     "kind": "type"
   },
   {
+    "name": "Steps",
+    "kind": "value"
+  },
+  {
+    "name": "StepsProps",
+    "kind": "type"
+  },
+  {
     "name": "StepStatus",
     "kind": "value"
   },
@@ -1168,7 +1168,7 @@
     "kind": "type"
   },
   {
-    "name": "TabView",
+    "name": "TabStatus",
     "kind": "value"
   },
   {
@@ -1213,6 +1213,14 @@
   },
   {
     "name": "TimezoneLabelOptions",
+    "kind": "type"
+  },
+  {
+    "name": "ToggleChip",
+    "kind": "value"
+  },
+  {
+    "name": "ToggleChipProps",
     "kind": "type"
   },
   {
@@ -1285,6 +1293,18 @@
   },
   {
     "name": "UseEditableItemOptions",
+    "kind": "type"
+  },
+  {
+    "name": "useSkeletonTiming",
+    "kind": "value"
+  },
+  {
+    "name": "UseSkeletonTimingOptions",
+    "kind": "type"
+  },
+  {
+    "name": "UseSkeletonTimingResult",
     "kind": "type"
   },
   {
