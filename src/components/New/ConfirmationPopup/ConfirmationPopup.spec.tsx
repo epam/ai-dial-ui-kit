@@ -168,6 +168,7 @@ describe('Dial UI Kit :: ConfirmationPopup', () => {
         cancelLabel="Cancel"
         confirmLabel="Log out"
         confirmClassName="custom-confirm"
+        onConfirm={() => void 0}
       />,
     );
 
