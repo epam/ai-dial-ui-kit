@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { ElementSize } from '@/types/size';
 import { IconButton } from './IconButton';
 
-describe('Dial UI Kit :: DialIconButton', () => {
+describe('Dial UI Kit :: IconButton', () => {
   test('Should render with string label and be accessible by role', () => {
     render(<IconButton icon={<div>icon</div>} />);
     expect(screen.getByRole('button')).toBeInTheDocument();

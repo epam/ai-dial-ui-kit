@@ -52,7 +52,7 @@ export const WithDropdown: Story = {
     docs: {
       description: {
         story:
-          'InlineSelect composes InlineSelectTrigger with DialDropdown to provide a full select control.',
+          'InlineSelect composes InlineSelectTrigger with Dropdown to provide a full select control.',
       },
     },
   },

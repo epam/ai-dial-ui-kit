@@ -190,8 +190,8 @@ describe('Dial UI Kit :: DialButtonDropdown', () => {
   test('Should expose the menu popup on the button itself', () => {
     render(<ButtonDropdown title="Menu" items={items} />);
 
-    // DialDropdown sets these on a wrapper span, which assistive tech never
-    // reaches — they have to be on the focusable button.
+    // On a wrapper span these never reach assistive tech, so they have to be
+    // on the focusable button.
     const button = screen.getByRole('button', { name: 'Menu' });
     expect(button).toHaveAttribute('aria-haspopup', 'menu');
     expect(button).toHaveAttribute('aria-expanded', 'false');

@@ -9,7 +9,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A read-only, non-clickable folder/location path built on top of DialBreadcrumb. Displays a leading folder icon and styles the last segment as the current/leaf item.',
+          'A read-only, non-clickable folder/location path styled like a breadcrumb trail. Displays a leading folder icon and styles the last segment as the current/leaf item.',
       },
     },
   },

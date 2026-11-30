@@ -26,7 +26,7 @@ export interface ComponentEntry {
   generation: ComponentGeneration;
   /**
    * Present on `1.0` components that have a `2.0` replacement — the name of
-   * that replacement (e.g. `DialButton` → `Button`).
+   * that replacement (`DialX` → `X`).
    */
   supersededBy?: string;
   description: string;

@@ -81,7 +81,7 @@ The kit ships two generations of components. **Generation 2.0 is the current des
 - 2.0 components are exported **without** the `Dial` prefix: `Button`, `Input`, `Select`, `Popup`.
 - 1.0 components are the legacy `Dial*` set. Most have a 2.0 replacement.
 - `searchEntity("component", …)` ranks 2.0 above 1.0 and reports a **Use instead** column; `getEntityDetails` states the generation and flags a superseded component.
-- Reach for a 1.0 component **only** when it has no 2.0 replacement (nothing in **Use instead**) — e.g. `DialTabs`, `DialSteps`.
+- Reach for a 1.0 component **only** when it has no 2.0 replacement (nothing in **Use instead**) — e.g. `DialIcon`.
 - Do not mix generations for the same control in one screen.
 
 ## MCP Tools
@@ -143,12 +143,12 @@ Agent:
 ## Example: Migrating After a Breaking Change
 
 ```
-User: "After upgrading @epam/ai-dial-ui-kit the `menu` prop on DialDropdown no longer exists"
+User: "After upgrading @epam/ai-dial-ui-kit the `menu` prop on Dropdown no longer exists"
 
 Agent:
   1. Reads CHANGELOG.md → finds Breaking Changes entry for the new version
   2. Follows link to migration-guides/<version>/dropdown-menu-prop-flatten.md
-  3. Calls getEntityDetails("component", "DialDropdown") → confirms new flat prop names
+  3. Calls getEntityDetails("component", "Dropdown") → confirms new flat prop names
   4. Applies the migration: menu={{ items }} → items={items}, etc.
 ```
 
@@ -206,7 +206,7 @@ interface Manifest {
 }
 
 interface ComponentEntry {
-  name: string;                  // "DialButton"
+  name: string;                  // "Button"
   category: string;              // from stories title
   generation: '1.0' | '2.0';     // 2.0 = current design system, prefer it
   supersededBy?: string;         // on 1.0 only: the 2.0 replacement, e.g. "Button"
@@ -261,7 +261,7 @@ interface ExportEntry {
 - **To improve discoverability**: add search aliases in the JSDoc description. For example, if the component is `DialFileInput`, add "FileUpload|FilePicker" to the description so agents can find it by those terms
 
 **Props table is empty for a component**
-- Component must define a `{ComponentName}Props` interface (e.g., `DialButtonProps`)
+- Component must define a `{ComponentName}Props` interface (e.g., `ButtonProps`)
 - Add JSDoc `@param` tags on the component declaration for descriptions
 
 **Component reports the wrong generation, or an agent keeps picking the 1.0 one**

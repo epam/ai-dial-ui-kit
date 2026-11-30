@@ -39,7 +39,7 @@ export interface IconButtonProps extends DetailedHTMLProps<
  *
  * @example
  * ```tsx
- * <DialIconButton
+ * <IconButton
  *   onClick={handleClick}
  *   icon={<Icon />}
  *   className="custom-button"

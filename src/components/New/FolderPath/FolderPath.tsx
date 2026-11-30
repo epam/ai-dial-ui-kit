@@ -41,7 +41,7 @@ const breadcrumbSeparatorClassName =
 const MAX_VISIBLE_SEGMENTS = 3;
 
 /**
- * A read-only, non-clickable folder/location path styled like `DialBreadcrumb`.
+ * A read-only, non-clickable folder/location path styled like a breadcrumb trail.
  * aliases: FolderBreadcrumb|LocationPath
  * Design system 2.0
  *
