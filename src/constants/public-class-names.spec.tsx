@@ -14,10 +14,7 @@ import { Breadcrumbs } from '@/components/Breadcrumbs/Breadcrumbs';
 import { Button } from '@/components/Button/Button';
 import { ButtonDropdown } from '@/components/ButtonDropdown/ButtonDropdown';
 import { Calendar } from '@/components/Calendar/Calendar';
-import {
-  CaptionText,
-  ErrorText,
-} from '@/components/CaptionText/CaptionText';
+import { CaptionText, ErrorText } from '@/components/CaptionText/CaptionText';
 import { CardShell } from '@/components/CardShell/CardShell';
 import { Checkbox } from '@/components/Checkbox/Checkbox';
 import { CheckboxBox } from '@/components/Checkbox/CheckboxBox';
