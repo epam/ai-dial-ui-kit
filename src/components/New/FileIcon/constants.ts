@@ -5,6 +5,7 @@ export enum FileGlyphKind {
   Audio = 'audio',
   Code = 'code',
   Text = 'text',
+  Document = 'document',
   Pdf = 'pdf',
   Spreadsheet = 'spreadsheet',
   Presentation = 'presentation',
@@ -109,18 +110,10 @@ const EXTENSIONS_BY_KIND: Record<
     'yml',
     'zsh',
   ],
-  // Prose and documents.
-  [FileGlyphKind.Text]: [
-    'doc',
-    'docx',
-    'log',
-    'markdown',
-    'md',
-    'odt',
-    'rtf',
-    'text',
-    'txt',
-  ],
+  // Plain text and markdown.
+  [FileGlyphKind.Text]: ['log', 'markdown', 'md', 'text', 'txt'],
+  // Word-processor documents.
+  [FileGlyphKind.Document]: ['doc', 'docx', 'odt', 'rtf'],
   [FileGlyphKind.Pdf]: ['pdf'],
   [FileGlyphKind.Spreadsheet]: [
     'csv',
