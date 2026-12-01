@@ -37,20 +37,17 @@ describe('Dial UI Kit :: FileIcon', () => {
     expect(screen.getByRole('img', { name: 'Folder' })).toBeInTheDocument();
   });
 
-  test('gives every folder glyph its own gradient id', () => {
+  test('draws the folder flat, with no gradient to reference', () => {
     const { container } = render(
-      <>
-        <FileIcon name="A" type={DialItemType.Folder} />
-        <FileIcon name="B" type={DialItemType.Folder} />
-      </>,
+      <FileIcon name="A" type={DialItemType.Folder} />,
     );
-    const ids = [...container.querySelectorAll('linearGradient')].map(
-      (gradient) => gradient.id,
+    const fills = [...container.querySelectorAll('path')].map((path) =>
+      path.getAttribute('fill'),
     );
 
-    expect(ids).toHaveLength(2);
-    expect(new Set(ids).size).toBe(2);
-    expect(container.querySelector(`[fill="url(#${ids[0]})"]`)).not.toBeNull();
+    expect(container.querySelector('linearGradient')).toBeNull();
+    expect(fills).toHaveLength(2);
+    expect(fills.some((fill) => fill?.startsWith('url('))).toBe(false);
   });
 
   const glyphOf = (name: string) => {
@@ -69,7 +66,8 @@ describe('Dial UI Kit :: FileIcon', () => {
     ['video', 'a.mp4', 'b.MOV'],
     ['audio', 'a.mp3', 'b.wav'],
     ['code', 'a.ts', 'b.PY'],
-    ['text', 'a.txt', 'b.docx'],
+    ['text', 'a.txt', 'b.md'],
+    ['document', 'a.docx', 'b.RTF'],
     ['pdf', 'a.pdf', 'b.PDF'],
     ['spreadsheet', 'a.xlsx', 'b.csv'],
     ['presentation', 'a.pptx', 'b.PPT'],
@@ -111,16 +109,19 @@ describe('Dial UI Kit :: FileIcon', () => {
     expect(markOf('a.txt').stroke).not.toBeNull();
   });
 
-  test('draws the DIAL sheet flat, with no gradient to reference', () => {
-    const { container } = render(
-      <FileIcon name="a.dial" type={DialItemType.File} />,
-    );
+  test.each(KIND_SAMPLES)(
+    'draws the %s tile flat, with no gradient to reference',
+    (_kind, sample) => {
+      const { container } = render(
+        <FileIcon name={sample} type={DialItemType.File} />,
+      );
 
-    expect(container.querySelector('linearGradient')).toBeNull();
-    expect(container.querySelector('path')?.getAttribute('fill')).not.toMatch(
-      /^url\(/,
-    );
-  });
+      expect(container.querySelector('linearGradient')).toBeNull();
+      expect(container.querySelector('path')?.getAttribute('fill')).not.toMatch(
+        /^url\(/,
+      );
+    },
+  );
 
   test('draws the glyph at the given size, hidden from assistive technology', () => {
     const { container } = render(
