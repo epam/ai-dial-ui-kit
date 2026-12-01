@@ -8,11 +8,12 @@ export interface SkeletonShimmerProps extends HTMLAttributes<HTMLDivElement> {
   active?: boolean;
   /**
    * Text announced to assistive technology while loading, e.g. "Loading
-   * plugins". The live region beside the container is always rendered, so it
-   * exists before the text arrives and the announcement is reliable. `invisible`
-   * does not silence it, so while the skeleton is hidden by the timing delay
-   * (`placeholderClassName`) leave `label` empty and pass it only once
-   * `showSkeleton` is `true`.
+   * plugins". Mount without `label` before adding the message so the live region
+   * beside the container exists before its text arrives. `invisible` does not
+   * silence it: during the timing delay (`placeholderClassName`), leave `label`
+   * empty and pass it only once `showSkeleton` is `true`. If the message must be
+   * present immediately on mount, use an already-mounted external `LiveRegion`
+   * and leave `label` unset.
    */
   label?: string;
   /** The skeleton placeholders (`Skeleton` circles and bars). They are `aria-hidden`. */

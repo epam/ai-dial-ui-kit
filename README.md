@@ -283,6 +283,7 @@ breaking change and goes through the migration-guide process.
 | `progressBar`   | `dial-kit-progress-bar`   | The outermost element of a `ProgressBar` — its wrapper, or the track when it has neither label nor readout |
 | `skeleton`      | `dial-kit-skeleton`       | The root of a `Skeleton`                                                                 |
 | `skeletonShimmer` | `dial-kit-skeleton-shimmer` | The `aria-busy` container of a `SkeletonShimmer` (its `label` live region is a sibling) |
+| `skeletonListRow` | `dial-kit-skeleton-list-row` | The decorative icon-and-text row of a `SkeletonListRow` |
 | `notification`  | `dial-kit-notification`   | The `Notification` surface, including every toast and section-message wrapper             |
 | `noDataContent` | `dial-kit-no-data-content` | The empty-state root of `NoDataContent`                                                 |
 | `loginScreen`   | `dial-kit-login-screen`   | The `section` root of a `LoginScreen`                                                    |
@@ -402,6 +403,7 @@ target already carries a stable class:
 | `Slider`                                      | `dial-kit-slider` |
 | `MarkdownEditor`                              | `dial-kit-markdown-editor` |
 | `Grid`                                        | `dial-kit-grid` (exported as `GRID_ROOT_CLASS`) |
+| `SkeletonListRows`                            | `dial-kit-skeleton-shimmer` (its `SkeletonShimmer` container) |
 
 Five more contribute no element of their own, and are addressed through what
 they render: `ThemeScope` (a `display: contents` wrapper), `MultiSelectTags`
