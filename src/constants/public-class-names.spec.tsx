@@ -8,6 +8,8 @@ import { FabButton } from '@/components/FabButton/FabButton';
 import { ProgressBar } from '@/components/ProgressBar/ProgressBar';
 import { Skeleton } from '@/components/Skeleton/Skeleton';
 import { SkeletonShimmer } from '@/components/Skeleton/SkeletonShimmer';
+import { SkeletonListRow } from '@/components/Skeleton/SkeletonListRow';
+import { SkeletonListRows } from '@/components/Skeleton/SkeletonListRows';
 import { Spinner } from '@/components/Spinner/Spinner';
 import { Accordion } from '@/components/New/Accordion/Accordion';
 import { Breadcrumbs } from '@/components/New/Breadcrumbs/Breadcrumbs';
@@ -138,6 +140,7 @@ const cases: Array<[keyof typeof DIAL_KIT_CLASS, () => ReactNode]> = [
   ],
   ['skeleton', () => <Skeleton />],
   ['skeletonShimmer', () => <SkeletonShimmer />],
+  ['skeletonListRow', () => <SkeletonListRow />],
   ['notification', () => <Notification message="Saved" />],
   ['noDataContent', () => <NoDataContent title="Nothing here" />],
   ['loginScreen', () => <LoginScreen title="Welcome" />],
@@ -509,7 +512,7 @@ describe('Dial UI Kit :: public class names', () => {
 
   test('leaves the components that already carry a kit class alone', () => {
     /*
-     * These four are the reason the record has no entry for them: the element a
+     * These are among the components with no separate record entry: the element a
      * host would target already has a stable class, and a second one would be
      * two names for one thing.
      */
@@ -520,6 +523,7 @@ describe('Dial UI Kit :: public class names', () => {
         <FabButton icon={icon} aria-label="Add" />
         <Input value="" onChange={noop} />
         <Textarea value="" onChange={noop} />
+        <SkeletonListRows rowCount={1} />
       </>,
     );
 
@@ -532,5 +536,8 @@ describe('Dial UI Kit :: public class names', () => {
     expect(container.querySelector('.dial-kit-fab-button')).toBeInTheDocument();
     expect(container.querySelector('.dial-kit-input')).toBeInTheDocument();
     expect(container.querySelector('.dial-kit-textarea')).toBeInTheDocument();
+    expect(
+      container.querySelector('.dial-kit-skeleton-shimmer'),
+    ).toBeInTheDocument();
   });
 });

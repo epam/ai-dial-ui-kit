@@ -11,6 +11,7 @@ A skeleton shows the shape of the content while it loads. It replaces **only the
 | Situation                                       | Use                                                                                                                                                                                                           |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Grid on kit 0.17.0 or later                     | `Grid` with `loading`, `loadingAppearance={GridLoadingAppearance.Skeleton}` and a localised `loadingLabel`. Leave the data and selection with the grid; do not swap in placeholder rows.                      |
+| List of icons and labels                        | From kit 0.18.0, `SkeletonListRows` with `rowCount`, caller-owned padding and timing; on earlier versions compose the primitives below.                                                                       |
 | A reusable skeleton already matches the content | Reuse that composition for the loading state and, where appropriate, the `Suspense` fallback.                                                                                                                 |
 | No suitable built-in state or recipe            | Compose `Skeleton` and `SkeletonShimmer`, driven by `useSkeletonTiming`. Extract a shared composition if multiple consumers need the same structure.                                                          |
 | A column or slot needs a different shape        | Use the owning component's customization point and return kit `Skeleton` primitives, or `null` for a column with no loaded content. Do not replace the component's shimmer, timing or accessibility behavior. |
@@ -33,11 +34,139 @@ import { Grid, GridLoadingAppearance } from '@epam/ai-dial-ui-kit';
 
 `Grid` owns the loading overlay and timing. `renderLoadingCell` is optional for column-specific shapes; return `null` for an actions column rather than drawing a placeholder for its controls. The grid keeps its selection column empty. For a custom row height, supply `additionalGridOptions.rowHeight` so the skeleton follows it.
 
+### Icon-and-label lists
+
+`SkeletonListRows` renders a requested number of circle-and-bar rows with one `SkeletonShimmer`. It does not own timing, padding or translations: pass the timing hook's class and the surface's own padding. Follow the [accessibility guidance](#accessibility) for its loading announcement.
+
+**Availability:** `SkeletonListRow` and `SkeletonListRows` are available from kit 0.18.0. On earlier versions, use the primitives-based fallback below.
+
+```tsx
+import { SkeletonListRows, useSkeletonTiming } from '@epam/ai-dial-ui-kit';
+
+const ModelListPlaceholder = ({ isLoading }: { isLoading: boolean }) => {
+  const { showPlaceholder, showSkeleton, placeholderClassName } =
+    useSkeletonTiming(isLoading);
+
+  return showPlaceholder ? (
+    <SkeletonListRows
+      rowCount={7}
+      className={`px-4 py-3 ${placeholderClassName}`}
+      label={showSkeleton ? 'Loading models' : undefined}
+    />
+  ) : null;
+};
+```
+
+Use the same component with `rowCount={15}` and `px-2 py-3` for a conversation list, or `rowCount={5}` and `p-3` in a popup. These are examples, not fixed defaults; choose a row count appropriate to the surface. For an already-open `Suspense` fallback, the caller can use `useSkeletonTiming(true, { delay: 0 })`.
+
+For a card that already has a shimmer and other placeholders, use `SkeletonListRow` directly rather than nesting another shimmer. The row is decorative and static on its own; its parent owns the shimmer and announcement.
+
+```tsx
+import {
+  SKELETON_BAR_WIDTHS,
+  SKELETON_CIRCLE_SIZE_CARD,
+  SkeletonListRow,
+  SkeletonShimmer,
+} from '@epam/ai-dial-ui-kit';
+
+const CardPlaceholder = ({ index }: { index: number }) => (
+  <SkeletonShimmer>
+    <SkeletonListRow
+      iconSize={SKELETON_CIRCLE_SIZE_CARD}
+      textWidth={SKELETON_BAR_WIDTHS[index % SKELETON_BAR_WIDTHS.length]}
+      showSecondaryLine
+    />
+    {/* Other card placeholders share the same shimmer. */}
+  </SkeletonShimmer>
+);
+```
+
+The primary bar defaults to `SkeletonTone.Sunken`; the secondary bar uses `SkeletonTone.Base` and `SKELETON_SHORT_BAR_WIDTH`, capped at 80% of the primary bar's width. A percentage `textWidth` is relative to the space remaining after the icon in both layouts; `0` or an empty string leaves the primary bar full-width. Pass `textTone` when alternating the primary bar in a custom list.
+
+For a list with subtitles, compose multiple `SkeletonListRow` components with `showSecondaryLine` under **one** `SkeletonShimmer`. `SkeletonListRows` is the single-line recipe; the caller still owns timing, padding and the loading announcement.
+
+```tsx
+import {
+  SKELETON_BAR_WIDTHS,
+  SkeletonListRow,
+  SkeletonShimmer,
+} from '@epam/ai-dial-ui-kit';
+
+const RowsWithSubtitles = () => (
+  <SkeletonShimmer className="flex flex-col gap-4 p-3">
+    {Array.from({ length: 5 }, (_, index) => (
+      <SkeletonListRow
+        key={index}
+        textWidth={SKELETON_BAR_WIDTHS[index % SKELETON_BAR_WIDTHS.length]}
+        showSecondaryLine
+      />
+    ))}
+  </SkeletonShimmer>
+);
+```
+
+On kit 0.17.0, compose the same rows from the existing primitives instead:
+
+```tsx
+import {
+  SKELETON_BAR_CLASS_NAME,
+  SKELETON_BAR_HEIGHT,
+  SKELETON_BAR_WIDTHS,
+  SKELETON_CIRCLE_SIZE_LIST,
+  Skeleton,
+  SkeletonShimmer,
+  SkeletonTone,
+  SkeletonVariant,
+  mergeClasses,
+} from '@epam/ai-dial-ui-kit';
+
+const LinesFallback = ({
+  rowCount,
+  className,
+  label,
+}: {
+  rowCount: number;
+  className?: string;
+  label?: string;
+}) => (
+  <SkeletonShimmer
+    label={label}
+    className={mergeClasses('flex flex-col gap-4', className)}
+  >
+    {Array.from({ length: rowCount }, (_, index) => (
+      <div key={index} className="flex items-center gap-3">
+        <Skeleton
+          variant={SkeletonVariant.Circular}
+          width={SKELETON_CIRCLE_SIZE_LIST}
+          height={SKELETON_CIRCLE_SIZE_LIST}
+          tone={SkeletonTone.Sunken}
+          className="shrink-0"
+        />
+        <div className="min-w-0 flex-1">
+          <Skeleton
+            variant={SkeletonVariant.Text}
+            width={SKELETON_BAR_WIDTHS[index % SKELETON_BAR_WIDTHS.length]}
+            height={SKELETON_BAR_HEIGHT}
+            tone={index % 2 === 0 ? SkeletonTone.Sunken : SkeletonTone.Base}
+            className={mergeClasses(
+              SKELETON_BAR_CLASS_NAME,
+              'min-w-0 max-w-full',
+            )}
+          />
+        </div>
+      </div>
+    ))}
+  </SkeletonShimmer>
+);
+```
+
+The caller still owns `useSkeletonTiming`, padding and the conditional `label`, just as with `SkeletonListRows`.
+
 ### Rules for composing a skeleton
 
 - **Use kit primitives for every visible placeholder.** Draw bars and circles with `Skeleton`, and use one `SkeletonShimmer` for the loading region. Do not build shapes from styled `div`s or add application-specific skeleton colors, radii, gradients, keyframes or animation.
 - **Separate layout from appearance.** Flex/grid layout, spacing, clipping and responsive slot sizing belong to the surrounding component. Skeleton tone, standard sizes, radius and motion come from kit props, exported constants and `SkeletonShimmer`. Dynamic measurements needed to match an existing layout, such as actual grid column widths, are layout exceptions—not a reason to recreate placeholder styling.
-- **Prefer shared recipes to copies.** Keep a reusable skeleton composition beside its owning feature when no kit recipe fits, and use it in both ordinary loading and `Suspense`. Reusable kit-level bar, circle and list-row recipes are a possible future addition; they are **not public components today**.
+- **Prefer shared recipes to copies.** Use `SkeletonListRows` for single-line circle-and-bar rows. For rows with subtitles, compose `SkeletonListRow` with `showSecondaryLine` under one `SkeletonShimmer`. Keep a reusable skeleton composition beside its owning feature when no kit recipe fits, and use it in both ordinary loading and `Suspense`. Standalone kit-level bar and circle recipes are possible future additions; they are **not public components today**.
 - **Use the kit's public API.** From 0.17.0 use `SkeletonTone` and the exported `SKELETON_*` constants below. Before 0.17.0, use the documented kit token classes and standard sizes until the consumer upgrades; do not invent app-specific styles.
 
 ## Primitives
@@ -50,7 +179,7 @@ import { Grid, GridLoadingAppearance } from '@epam/ai-dial-ui-kit';
 | Shimmer   | Loading motion         | Built into `SkeletonShimmer`: one band over the whole container.                                                     |
 | Timing    | When to show           | `useSkeletonTiming(isLoading)` — delay, minimum display time, reveal fade.                                           |
 
-Compose circles and bars explicitly with an explicit `variant`, `width` and `height`. Do **not** use the `paragraph` / `showTitle` / `avatar` shortcuts of `Skeleton` for patterns that must match a real layout — their sizes (16 px bars, 32/40/64 px avatars) differ from the design.
+When composing the lower-level primitives, set each circle's or bar's `variant`, `width` and `height` explicitly. Do **not** use the `paragraph` / `showTitle` / `avatar` shortcuts of `Skeleton` for patterns that must match a real layout — their sizes (16 px bars, 32/40/64 px avatars) differ from the design.
 
 Inside a `SkeletonShimmer` the per-element pulse of every `Skeleton` is switched off, so you do not need `active={false}` on each one.
 
@@ -112,7 +241,7 @@ const PluginList = ({ isLoading, plugins }: Props) => {
 };
 ```
 
-`SkeletonShimmer` renders its `label` in a live region **next to** the container, not inside it: an `aria-busy` region does not announce its own changes. The region is rendered whenever `SkeletonShimmer` is mounted, so mount the shimmer with `showPlaceholder` (from the start of the load) and pass `label` only once `showSkeleton` is `true`.
+`SkeletonShimmer` renders its `label` in a live region **next to** the container, not inside it: an `aria-busy` region does not announce its own changes. See [Accessibility](#accessibility) for when to supply its message.
 
 ## Scope: wrap only the loaded content
 
@@ -228,7 +357,7 @@ It returns `showSkeleton` and `showContent`, plus `showPlaceholder` and `placeho
 
 **Do not render nothing during the delay.** A container whose height depends on its content (popup, dropdown, card) would be empty and **0 high** for those 400 ms — and for the whole load if the skeleton is the only thing holding its height. Mount the skeleton from the start with `showPlaceholder` and pass `placeholderClassName` to `SkeletonShimmer`: it is `invisible` during the delay (the rows hold the space, nothing is drawn) and empty once the skeleton is shown. A fast response then still never flashes a placeholder, and the container never collapses. Use `showSkeleton` only where the space is held by something else.
 
-**Pass `label` only while the skeleton is visible:** `label={showSkeleton ? 'Loading…' : undefined}`. `invisible` hides the drawing, not the live region — a `label` set during the delay would announce "Loading" on every load, including fast ones the user never sees a skeleton for. The live region itself is always mounted from the start of the load, so the text that arrives when the skeleton shows is announced reliably (see [Accessibility](#accessibility)).
+**Pass `label` only while the skeleton is visible:** `label={showSkeleton ? 'Loading…' : undefined}`. `invisible` hides the drawing, not the live region — a `label` set during the delay would announce "Loading" on every load, including fast ones the user never sees a skeleton for. See [Accessibility](#accessibility) for the live-region lifecycle.
 
 ## Accessibility
 
@@ -240,7 +369,7 @@ It returns `showSkeleton` and `showContent`, plus `showPlaceholder` and `placeho
 
 You still own:
 
-- Mount the live region before adding its message. With the default delay, mount `SkeletonShimmer` on `showPlaceholder` and add its label only when `showSkeleton` becomes true. If the shimmer cannot remain mounted before the message, keep a separate `LiveRegion` mounted outside the busy subtree and update only its text; do not duplicate the announcement.
+- Mount the live region before adding its message. With the default delay, mount `SkeletonShimmer` (or `SkeletonListRows`) on `showPlaceholder` and add its label only when `showSkeleton` becomes true. If the message must be present immediately on mount, use an already-mounted external `LiveRegion` and leave the skeleton's `label` unset. Also omit `label` when the surrounding component already announces loading; do not duplicate the announcement.
 - Do not put focusable elements (buttons, links, inputs) **inside** a skeleton. If an overlay covers interactive stale content, prevent interaction and remove that covered subtree from keyboard navigation and the accessibility tree while it is covered; `aria-hidden` alone does not remove focus.
 - Cancel and close controls keep working during loading, so the user can abort.
 - Give `label` a short, specific text ("Loading plugins"), and localise it.
