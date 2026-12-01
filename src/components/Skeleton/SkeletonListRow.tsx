@@ -17,7 +17,7 @@ import {
 export interface SkeletonListRowProps {
   /** Diameter of the icon placeholder, in pixels. Defaults to the list size (24). */
   iconSize?: number;
-  /** Width of the primary bar. Percentages use the space after the icon. Defaults to 70%. */
+  /** Width of the primary bar. Percentages use the space after the icon; 0 or an empty string leaves it full-width. Defaults to 70%. */
   textWidth?: string | number;
   /** Tone of the primary text bar. Defaults to `SkeletonTone.Sunken`. */
   textTone?: SkeletonTone;
@@ -94,7 +94,7 @@ export const SkeletonListRow: FC<SkeletonListRowProps> = ({
           /* Keep both bars within the caller's primary width. */
           <div
             className="flex max-w-full flex-col gap-3"
-            style={{ width: textWidth }}
+            style={{ width: textWidth || undefined }}
           >
             {primaryBar}
             <Skeleton

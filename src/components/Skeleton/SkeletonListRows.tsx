@@ -14,16 +14,6 @@ export interface SkeletonListRowsProps extends Omit<
 > {
   /** Number of placeholder rows. Non-finite and negative values render no rows. */
   rowCount: number;
-  /** Extra layout, padding and timing classes for the shimmer container. */
-  className?: string;
-  /**
-   * Localised loading announcement, passed only while the skeleton is visible.
-   * Mount without it before setting it; if the message must be present on the
-   * first render, announce it from an already-mounted external `LiveRegion`.
-   */
-  label?: string;
-  /** Run the shimmer wave. Defaults to `true`. */
-  active?: boolean;
 }
 
 /**
@@ -35,13 +25,12 @@ export interface SkeletonListRowsProps extends Omit<
  * kit scale and the text tones alternate. Use `SkeletonListRow` directly inside
  * an existing shimmer when a card or panel needs additional placeholders.
  *
- * Mount from `showPlaceholder` and pass `placeholderClassName` while the timing
- * hook holds space. Give `label` only when `showSkeleton` is true; omit it when
- * the surrounding component already announces loading. `SkeletonShimmer` keeps
- * its live region beside the busy container and its placeholders hidden and inert.
- * Mount this component with no `label` before adding the message. If it must
- * mount with visible content immediately, omit `label` and use an external
- * `LiveRegion` that was mounted before its message.
+ * Mount from `showPlaceholder` with `placeholderClassName` and add `label` only
+ * when `showSkeleton` is true, so the live region exists before its message.
+ * Omit `label` if the surrounding component already announces loading or use an
+ * already-mounted external `LiveRegion` if the message must be present immediately.
+ * `SkeletonShimmer` keeps its live region beside the busy container and its
+ * placeholders hidden and inert.
  *
  * @example
  * ```tsx
@@ -59,7 +48,7 @@ export interface SkeletonListRowsProps extends Omit<
  *
  * @param rowCount - Number of placeholder rows.
  * @param [className] - Layout, padding and timing classes for the shimmer container.
- * @param [label] - Localised loading announcement; add it after the live region has mounted.
+ * @param [label] - Localised loading announcement.
  * @param [active=true] - Run the shimmer wave; `false` leaves static placeholders.
  */
 export const SkeletonListRows: FC<SkeletonListRowsProps> = ({

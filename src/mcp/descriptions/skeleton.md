@@ -11,7 +11,7 @@ A skeleton shows the shape of the content while it loads. It replaces **only the
 | Situation                                       | Use                                                                                                                                                                                                           |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Grid on kit 0.17.0 or later                     | `Grid` with `loading`, `loadingAppearance={GridLoadingAppearance.Skeleton}` and a localised `loadingLabel`. Leave the data and selection with the grid; do not swap in placeholder rows.                      |
-| List of icons and labels                        | `SkeletonListRows` with `rowCount`, caller-owned padding and timing when the installed version exports it; otherwise compose the primitives below.                                                            |
+| List of icons and labels                        | From kit 0.18.0, `SkeletonListRows` with `rowCount`, caller-owned padding and timing; on earlier versions compose the primitives below.                                                                       |
 | A reusable skeleton already matches the content | Reuse that composition for the loading state and, where appropriate, the `Suspense` fallback.                                                                                                                 |
 | No suitable built-in state or recipe            | Compose `Skeleton` and `SkeletonShimmer`, driven by `useSkeletonTiming`. Extract a shared composition if multiple consumers need the same structure.                                                          |
 | A column or slot needs a different shape        | Use the owning component's customization point and return kit `Skeleton` primitives, or `null` for a column with no loaded content. Do not replace the component's shimmer, timing or accessibility behavior. |
@@ -36,9 +36,9 @@ import { Grid, GridLoadingAppearance } from '@epam/ai-dial-ui-kit';
 
 ### Icon-and-label lists
 
-`SkeletonListRows` renders a requested number of circle-and-bar rows with one `SkeletonShimmer`. It does not own timing, padding or translations: pass the timing hook's class and the surface's own padding. Omit `label` when an existing live region already announces loading. Mount the component without a label before adding its message; if an immediately visible skeleton mounts with its message, use an already-mounted external `LiveRegion` instead and leave `label` unset.
+`SkeletonListRows` renders a requested number of circle-and-bar rows with one `SkeletonShimmer`. It does not own timing, padding or translations: pass the timing hook's class and the surface's own padding. Follow the [accessibility guidance](#accessibility) for its loading announcement.
 
-**Availability:** `SkeletonListRow` and `SkeletonListRows` are not exported by kit 0.17.0. Check the installed package and upgrade to a release that exports them before using these examples. Until then, use the primitives-based fallback below.
+**Availability:** `SkeletonListRow` and `SkeletonListRows` are available from kit 0.18.0. On earlier versions, use the primitives-based fallback below.
 
 ```tsx
 import { SkeletonListRows, useSkeletonTiming } from '@epam/ai-dial-ui-kit';
@@ -81,7 +81,7 @@ const CardPlaceholder = ({ index }: { index: number }) => (
 );
 ```
 
-The primary bar defaults to `SkeletonTone.Sunken`; the secondary bar uses `SkeletonTone.Base` and `SKELETON_SHORT_BAR_WIDTH`, capped at 80% of the primary bar's width. A percentage `textWidth` is relative to the space remaining after the icon in both layouts. Pass `textTone` when alternating the primary bar in a custom list.
+The primary bar defaults to `SkeletonTone.Sunken`; the secondary bar uses `SkeletonTone.Base` and `SKELETON_SHORT_BAR_WIDTH`, capped at 80% of the primary bar's width. A percentage `textWidth` is relative to the space remaining after the icon in both layouts; `0` or an empty string leaves the primary bar full-width. Pass `textTone` when alternating the primary bar in a custom list.
 
 For a list with subtitles, compose multiple `SkeletonListRow` components with `showSecondaryLine` under **one** `SkeletonShimmer`. `SkeletonListRows` is the single-line recipe; the caller still owns timing, padding and the loading announcement.
 
@@ -241,7 +241,7 @@ const PluginList = ({ isLoading, plugins }: Props) => {
 };
 ```
 
-`SkeletonShimmer` renders its `label` in a live region **next to** the container, not inside it: an `aria-busy` region does not announce its own changes. The region is rendered whenever `SkeletonShimmer` is mounted, so mount the shimmer with `showPlaceholder` (from the start of the load) and pass `label` only once `showSkeleton` is `true`.
+`SkeletonShimmer` renders its `label` in a live region **next to** the container, not inside it: an `aria-busy` region does not announce its own changes. See [Accessibility](#accessibility) for when to supply its message.
 
 ## Scope: wrap only the loaded content
 
@@ -357,7 +357,7 @@ It returns `showSkeleton` and `showContent`, plus `showPlaceholder` and `placeho
 
 **Do not render nothing during the delay.** A container whose height depends on its content (popup, dropdown, card) would be empty and **0 high** for those 400 ms — and for the whole load if the skeleton is the only thing holding its height. Mount the skeleton from the start with `showPlaceholder` and pass `placeholderClassName` to `SkeletonShimmer`: it is `invisible` during the delay (the rows hold the space, nothing is drawn) and empty once the skeleton is shown. A fast response then still never flashes a placeholder, and the container never collapses. Use `showSkeleton` only where the space is held by something else.
 
-**Pass `label` only while the skeleton is visible:** `label={showSkeleton ? 'Loading…' : undefined}`. `invisible` hides the drawing, not the live region — a `label` set during the delay would announce "Loading" on every load, including fast ones the user never sees a skeleton for. The live region itself is always mounted from the start of the load, so the text that arrives when the skeleton shows is announced reliably (see [Accessibility](#accessibility)).
+**Pass `label` only while the skeleton is visible:** `label={showSkeleton ? 'Loading…' : undefined}`. `invisible` hides the drawing, not the live region — a `label` set during the delay would announce "Loading" on every load, including fast ones the user never sees a skeleton for. See [Accessibility](#accessibility) for the live-region lifecycle.
 
 ## Accessibility
 
@@ -369,7 +369,7 @@ It returns `showSkeleton` and `showContent`, plus `showPlaceholder` and `placeho
 
 You still own:
 
-- Mount the live region before adding its message. With the default delay, mount `SkeletonShimmer` on `showPlaceholder` and add its label only when `showSkeleton` becomes true. If the shimmer cannot remain mounted before the message, keep a separate `LiveRegion` mounted outside the busy subtree and update only its text; do not duplicate the announcement.
+- Mount the live region before adding its message. With the default delay, mount `SkeletonShimmer` (or `SkeletonListRows`) on `showPlaceholder` and add its label only when `showSkeleton` becomes true. If the message must be present immediately on mount, use an already-mounted external `LiveRegion` and leave the skeleton's `label` unset. Also omit `label` when the surrounding component already announces loading; do not duplicate the announcement.
 - Do not put focusable elements (buttons, links, inputs) **inside** a skeleton. If an overlay covers interactive stale content, prevent interaction and remove that covered subtree from keyboard navigation and the accessibility tree while it is covered; `aria-hidden` alone does not remove focus.
 - Cancel and close controls keep working during loading, so the user can abort.
 - Give `label` a short, specific text ("Loading plugins"), and localise it.

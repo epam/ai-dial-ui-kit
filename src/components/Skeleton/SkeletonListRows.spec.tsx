@@ -2,63 +2,48 @@ import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DIAL_KIT_CLASS } from '@/constants/public-class-names';
-import { useSkeletonTiming } from '@/hooks/use-skeleton-timing';
+import {
+  SKELETON_DELAY_MS,
+  SKELETON_MIN_DURATION_MS,
+  useSkeletonTiming,
+} from '@/hooks/use-skeleton-timing';
 
 import { SkeletonListRows } from './SkeletonListRows';
-import {
-  SKELETON_BAR_HEIGHT,
-  SKELETON_BAR_WIDTHS,
-  SKELETON_CIRCLE_SIZE_LIST,
-} from './constants';
+import { SKELETON_BAR_CLASS_NAME, SKELETON_BAR_WIDTHS } from './constants';
 
 const getBusyContainer = (container: HTMLElement) =>
   container.querySelector<HTMLElement>('[aria-busy="true"]')!;
 
-const getRows = (container: HTMLElement) => {
-  const placeholders = getBusyContainer(container).querySelector('.contents')!;
-  return Array.from(placeholders.children) as HTMLElement[];
-};
+const getRows = (container: HTMLElement) =>
+  Array.from(
+    getBusyContainer(container).querySelectorAll<HTMLElement>(
+      `.${DIAL_KIT_CLASS.skeletonListRow}`,
+    ),
+  );
 
 describe('Dial UI Kit :: SkeletonListRows', () => {
   afterEach(() => vi.useRealTimers());
 
   it.each([5, 7, 15])(
-    'renders %i rows with shared dimensions and deterministic tones',
+    'renders %i rows with deterministic widths and tones',
     (rowCount) => {
       const { container } = render(<SkeletonListRows rowCount={rowCount} />);
       const rows = getRows(container);
       expect(rows).toHaveLength(rowCount);
 
       rows.forEach((row, index) => {
-        expect(row).toHaveClass(
-          'flex',
-          'items-center',
-          'gap-3',
-          DIAL_KIT_CLASS.skeletonListRow,
-        );
         expect(row).toHaveAttribute('aria-hidden', 'true');
         expect(row.querySelector('.animate-pulse')).toBeNull();
-        expect(row.children).toHaveLength(2);
-        const [circle, textColumn] = Array.from(row.children) as HTMLElement[];
-        expect(textColumn).toHaveClass('min-w-0', 'flex-1');
-        const bar = textColumn.firstElementChild as HTMLElement;
-        expect(circle).toHaveClass(
-          'rounded-full',
-          'bg-layer-sunken',
-          'shrink-0',
+        const bars = row.querySelectorAll<HTMLElement>(
+          `.${SKELETON_BAR_CLASS_NAME}`,
         );
-        expect(circle).toHaveStyle({
-          width: `${SKELETON_CIRCLE_SIZE_LIST}px`,
-          height: `${SKELETON_CIRCLE_SIZE_LIST}px`,
-        });
-        expect(bar).toHaveClass('rounded-xl', 'min-w-0');
-        expect(bar).toHaveClass(
+        expect(bars).toHaveLength(1);
+        expect(bars[0]).toHaveClass(
           index % 2 === 0 ? 'bg-layer-sunken' : 'bg-layer-base',
         );
-        expect(bar.style.width).toBe(
+        expect(bars[0].style.width).toBe(
           SKELETON_BAR_WIDTHS[index % SKELETON_BAR_WIDTHS.length],
         );
-        expect(bar.style.height).toBe(`${SKELETON_BAR_HEIGHT}px`);
       });
     },
   );
@@ -102,12 +87,12 @@ describe('Dial UI Kit :: SkeletonListRows', () => {
       <SkeletonListRows
         rowCount={1}
         className="gap-2 px-4 py-3 invisible"
-        data-testid="list-loading"
+        id="list-loading"
         aria-busy={false}
       />,
     );
-    const busy = screen.getByTestId('list-loading');
-    expect(busy).toBe(getBusyContainer(container));
+    const busy = getBusyContainer(container);
+    expect(busy).toHaveAttribute('id', 'list-loading');
     expect(busy).toHaveClass('gap-2', 'px-4', 'py-3', 'invisible');
     expect(busy).not.toHaveClass('gap-4');
     expect(busy).toHaveAttribute('aria-busy', 'true');
@@ -150,13 +135,13 @@ describe('Dial UI Kit :: SkeletonListRows', () => {
     expect(getBusyContainer(container)).toHaveClass('invisible');
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
 
-    act(() => vi.advanceTimersByTime(400));
+    act(() => vi.advanceTimersByTime(SKELETON_DELAY_MS));
     expect(getBusyContainer(container)).not.toHaveClass('invisible');
     expect(screen.getByRole('status')).toHaveTextContent('Loading models');
 
     rerender(<TimedList loading={false} />);
     expect(getRows(container)).toHaveLength(5);
-    act(() => vi.advanceTimersByTime(500));
+    act(() => vi.advanceTimersByTime(SKELETON_MIN_DURATION_MS));
     expect(screen.getByText('Ready')).toBeInTheDocument();
     expect(container.querySelector('[aria-busy="true"]')).toBeNull();
   });

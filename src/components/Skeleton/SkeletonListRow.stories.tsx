@@ -33,6 +33,11 @@ export const TwoLines: Story = {
   args: { iconSize: SKELETON_CIRCLE_SIZE_CARD, showSecondaryLine: true },
 };
 
+/** A zero or empty textWidth leaves the primary bar full-width in either layout. */
+export const FullWidthFallback: Story = {
+  args: { textWidth: 0, showSecondaryLine: true },
+};
+
 /** The secondary bar stays shorter when the primary width is narrow. */
 export const NarrowCard: Story = {
   args: {
