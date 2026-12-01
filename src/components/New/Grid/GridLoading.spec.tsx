@@ -400,17 +400,18 @@ describe('Grid skeleton loading', () => {
     );
 
     rerender(<Grid<Row> {...props} />);
-    await waitFor(
-      () =>
-        expect(
-          screen.getByRole('region', { name: 'Data grid' }),
-        ).toHaveAttribute('aria-busy', 'false'),
-      wait,
-    );
+    // `aria-busy` follows the prop at once; the rows leave `inert` in an
+    // effect once the skeleton is gone, so wait for both.
+    await waitFor(() => {
+      expect(screen.getByRole('region', { name: 'Data grid' })).toHaveAttribute(
+        'aria-busy',
+        'false',
+      );
+      expect(container.querySelector('.ag-body-viewport')).not.toHaveAttribute(
+        'inert',
+      );
+    }, wait);
     expect(grid).toHaveAttribute('aria-rowcount', rowCount);
-    expect(container.querySelector('.ag-body-viewport')).not.toHaveAttribute(
-      'inert',
-    );
     expect(screen.getByText('Alice')).toBeInTheDocument();
   });
 
