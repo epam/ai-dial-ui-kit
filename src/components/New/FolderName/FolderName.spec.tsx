@@ -14,11 +14,9 @@ describe('Dial UI Kit :: FolderName', () => {
   test('draws the folder glyph even for a dotted name', () => {
     const { container } = render(<FolderName name="v1.2.png" />);
 
-    expect(
-      container
-        .querySelector('linearGradient')
-        ?.id.startsWith('dial-kit-folder-gradient-'),
-    ).toBe(true);
+    // The folder is two filled layers; every file glyph strokes its line work.
+    expect(container.querySelectorAll('svg path')).toHaveLength(2);
+    expect(container.querySelector('svg path[stroke]')).toBeNull();
   });
 
   test('keeps the icon out of the accessibility tree', () => {
