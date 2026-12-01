@@ -1088,6 +1088,38 @@
     "kind": "value"
   },
   {
+    "name": "SkeletonListRow",
+    "kind": "value"
+  },
+  {
+    "name": "SkeletonListRowProps",
+    "kind": "type"
+  },
+  {
+    "name": "SkeletonListRows",
+    "kind": "value"
+  },
+  {
+    "name": "SkeletonListRowsProps",
+    "kind": "type"
+  },
+  {
+    "name": "SkeletonProps",
+    "kind": "type"
+  },
+  {
+    "name": "SkeletonShimmer",
+    "kind": "value"
+  },
+  {
+    "name": "SkeletonShimmerProps",
+    "kind": "type"
+  },
+  {
+    "name": "SkeletonTone",
+    "kind": "value"
+  },
+  {
     "name": "SkeletonVariant",
     "kind": "value"
   },
