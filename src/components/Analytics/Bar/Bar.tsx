@@ -7,8 +7,10 @@ import type { AnalyticsBarColorStop } from '@/models/analytics';
 import { BadgeColor, BadgeVariant } from '@/types/badge';
 import { mergeClasses } from '@/utils/merge-classes';
 import {
+  ANALYTICS_BAR_PROJECTION_OPACITY,
   DEFAULT_ANALYTICS_BAR_COLOR_MAP,
   getAnalyticsBarColor,
+  getAnalyticsBarProjection,
   getAnalyticsBarRatio,
 } from './utils';
 
@@ -20,6 +22,15 @@ export interface AnalyticsBarProps {
   value?: number | null;
   /** Upper bound of the scale. Defaults to `1`. */
   maxValue?: number;
+  /**
+   * A lighter segment that extends the fill up to this value, on the same scale
+   * and capped at `maxValue` — for example a forecast, or a reserved or pending
+   * amount. It is drawn in the fill's color at 35% opacity. Nothing is drawn when
+   * it is at or below `value`, when `value` is `null` or at or below `0` (an
+   * empty fill has no color), or in the `error` and `isLoading` states. The segment is decorative and hidden from assistive
+   * technology, so state the projected amount in text as well.
+   */
+  projectedValue?: number | null;
   /**
    * Renders the error state: the bar fills with the error color and an error tag
    * replaces the value label.
@@ -68,9 +79,26 @@ export interface AnalyticsBarProps {
  * (value `0`) shows only the `bg-layer-base` track. A missing value (`null`) shows
  * an em dash and no progress bar.
  *
+ * `projectedValue` adds a lighter segment after the fill, in the fill's color at
+ * 35% opacity, ending at `projectedValue` (capped at `maxValue`). The segment
+ * follows the text direction, is `aria-hidden` and does not change
+ * `aria-valuenow`, so state the projection in text next to the bar: color alone
+ * does not convey it.
+ *
  * @example
  * ```tsx
  * <AnalyticsBar title="Relevance" value={0.82} valueLabel="82%" />
+ * ```
+ *
+ * @example
+ * ```tsx
+ * <AnalyticsBar
+ *   title="Spend"
+ *   value={40}
+ *   maxValue={100}
+ *   projectedValue={75}
+ *   valueLabel="$40 of $100, $75 forecast"
+ * />
  * ```
  *
  * @example
@@ -85,6 +113,7 @@ export interface AnalyticsBarProps {
  *
  * @param [value] - Current value used to size and color the bar. Pass `null` for no data (em dash, no bar). Omit when `error` is set.
  * @param [maxValue=1] - Upper bound of the scale.
+ * @param [projectedValue] - A lighter segment that extends the fill up to this value (fill color at 35% opacity, capped at `maxValue`). Hidden at or below `value`, when `value` is null or <= 0, and in the error and loading states. Decorative: state the projection in text.
  * @param [error] - Renders the error state (error-colored bar + error tag).
  * @param [isLoading] - Renders the loading state (loader + empty track).
  * @param [title] - Optional label rendered above the bar, on the left.
@@ -99,6 +128,7 @@ export interface AnalyticsBarProps {
 export const AnalyticsBar: FC<AnalyticsBarProps> = ({
   value,
   maxValue = 1,
+  projectedValue,
   error,
   isLoading,
   title,
@@ -118,6 +148,10 @@ export const AnalyticsBar: FC<AnalyticsBarProps> = ({
   const resolvedAriaLabel =
     ariaLabel ?? (typeof title === 'string' ? title : undefined);
   const hideFill = error || isLoading;
+  const projection =
+    hideFill || hasNoValue
+      ? null
+      : getAnalyticsBarProjection(value, projectedValue, maxValue);
 
   const valueSlot = error ? (
     <Badge
@@ -155,12 +189,27 @@ export const AnalyticsBar: FC<AnalyticsBarProps> = ({
         'w-full overflow-hidden rounded-xs',
         inline ? 'h-1' : 'h-2',
         error ? 'bg-error' : 'bg-layer-base',
+        projection && 'flex flex-row',
       )}
     >
       {!hideFill && (
         <div
-          className="h-full rounded-xs transition-[width] duration-300"
+          className={mergeClasses(
+            'h-full rounded-xs transition-[width] duration-300',
+            projection && 'shrink-0 rounded-e-none',
+          )}
           style={{ width: `${ratio * 100}%`, backgroundColor: color }}
+        />
+      )}
+      {projection && (
+        <div
+          aria-hidden="true"
+          className="h-full shrink-0 rounded-e-xs transition-[width] duration-300"
+          style={{
+            width: `${projection.width * 100}%`,
+            backgroundColor: color,
+            opacity: ANALYTICS_BAR_PROJECTION_OPACITY,
+          }}
         />
       )}
     </div>

@@ -131,4 +131,230 @@ describe('Dial UI Kit :: AnalyticsBar', () => {
       expect(screen.queryByRole('status')).toBeNull();
     });
   });
+
+  describe('projected segment', () => {
+    const FILL_CLASS = 'h-full rounded-xs transition-[width] duration-300';
+    const getSegments = (track: HTMLElement) =>
+      Array.from(track.children) as HTMLElement[];
+
+    test('renders only the fill and the existing markup without projectedValue', () => {
+      render(<AnalyticsBar title="Spend" value={40} maxValue={100} />);
+
+      const track = screen.getByRole('progressbar');
+      expect(track.className).toBe(
+        'w-full overflow-hidden rounded-xs h-2 bg-layer-base',
+      );
+      const [fill, ...rest] = getSegments(track);
+      expect(rest).toHaveLength(0);
+      expect(fill.className).toBe(FILL_CLASS);
+      expect(fill.getAttribute('style')).toBe(
+        'width: 40%; background-color: rgb(217, 166, 56);',
+      );
+    });
+
+    test('renders only the fill when projectedValue is null', () => {
+      render(
+        <AnalyticsBar
+          title="Spend"
+          value={40}
+          maxValue={100}
+          projectedValue={null}
+        />,
+      );
+
+      expect(getSegments(screen.getByRole('progressbar'))).toHaveLength(1);
+    });
+
+    test('renders no segment at or below the value', () => {
+      const { rerender } = render(
+        <AnalyticsBar
+          title="Spend"
+          value={40}
+          maxValue={100}
+          projectedValue={40}
+        />,
+      );
+      expect(getSegments(screen.getByRole('progressbar'))).toHaveLength(1);
+
+      rerender(
+        <AnalyticsBar
+          title="Spend"
+          value={40}
+          maxValue={100}
+          projectedValue={20}
+        />,
+      );
+      const track = screen.getByRole('progressbar');
+      expect(getSegments(track)).toHaveLength(1);
+      expect(track.className).not.toMatch(/\bflex\b/);
+    });
+
+    test('extends the fill up to a projection inside maxValue', () => {
+      render(
+        <AnalyticsBar
+          title="Spend"
+          value={40}
+          maxValue={100}
+          projectedValue={75}
+        />,
+      );
+
+      const track = screen.getByRole('progressbar');
+      expect(track.className).toMatch(/\bflex flex-row\b/);
+
+      const [fill, segment] = getSegments(track);
+      expect(fill.style.width).toBe('40%');
+      expect(fill.className).toMatch(/rounded-e-none/);
+      expect(segment.style.width).toBe('35%');
+      // same color as the fill (ratio 0.4 -> band (0.3, 0.4]), lighter
+      expect(segment.style.backgroundColor).toBe(fill.style.backgroundColor);
+      expect(segment.style.backgroundColor).toBe('rgb(217, 166, 56)');
+      expect(segment.style.opacity).toBe('0.35');
+      expect(segment.className).toMatch(/transition-\[width] duration-300/);
+    });
+
+    test('caps a projection beyond maxValue at the end of the track', () => {
+      render(
+        <AnalyticsBar
+          title="Spend"
+          value={60}
+          maxValue={100}
+          projectedValue={150}
+        />,
+      );
+
+      const [fill, segment] = getSegments(screen.getByRole('progressbar'));
+      expect(fill.style.width).toBe('60%');
+      expect(segment.style.width).toBe('40%');
+    });
+
+    test('colors the segment from the value, not from the projection', () => {
+      render(
+        <AnalyticsBar
+          title="Spend"
+          value={0.25}
+          projectedValue={1}
+          colorMap={[
+            { from: 0, to: 0.5, color: 'var(--low, red)' },
+            { from: 0.5, to: 1, color: 'green' },
+          ]}
+        />,
+      );
+
+      const [fill, segment] = getSegments(screen.getByRole('progressbar'));
+      expect(fill.style.backgroundColor).toBe('var(--low, red)');
+      expect(segment.style.backgroundColor).toBe('var(--low, red)');
+    });
+
+    test.each([
+      ['error', { error: true }],
+      ['loading', { value: 40, isLoading: true }],
+    ])('renders no segment in the %s state', (_, props) => {
+      render(
+        <AnalyticsBar
+          title="Spend"
+          maxValue={100}
+          projectedValue={75}
+          {...props}
+        />,
+      );
+
+      const track = screen.getByRole('progressbar');
+      expect(track.children).toHaveLength(0);
+      expect(track.querySelector('[style]')).toBeNull();
+    });
+
+    test('renders no segment for an empty fill', () => {
+      render(
+        <AnalyticsBar
+          title="Spend"
+          value={0}
+          maxValue={100}
+          projectedValue={30}
+        />,
+      );
+
+      const track = screen.getByRole('progressbar');
+      const [fill, ...rest] = Array.from(track.children) as HTMLElement[];
+      expect(rest).toHaveLength(0);
+      expect(fill.style.width).toBe('0%');
+      expect(track.className).not.toMatch(/\bflex\b/);
+    });
+
+    test('renders no bar or segment when value is null', () => {
+      const { container } = render(
+        <AnalyticsBar title="Spend" value={null} projectedValue={75} />,
+      );
+
+      expect(screen.queryByRole('progressbar')).toBeNull();
+      expect(container.querySelector('[style]')).toBeNull();
+    });
+
+    test('keeps the progressbar value and name and hides the segment from assistive technology', () => {
+      render(
+        <AnalyticsBar
+          title="Spend"
+          value={40}
+          maxValue={100}
+          projectedValue={75}
+        />,
+      );
+
+      const track = screen.getByRole('progressbar', { name: 'Spend' });
+      expect(track).toHaveAttribute('aria-valuenow', '40');
+      expect(track).toHaveAttribute('aria-valuemin', '0');
+      expect(track).toHaveAttribute('aria-valuemax', '100');
+      expect(track).toHaveAccessibleName('Spend');
+
+      const [fill, segment] = getSegments(track);
+      expect(fill).not.toHaveAttribute('aria-hidden');
+      expect(segment).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    test('places the segment after the fill in a right-to-left container', () => {
+      render(
+        <div dir="rtl">
+          <AnalyticsBar
+            title="Spend"
+            value={40}
+            maxValue={100}
+            projectedValue={75}
+          />
+        </div>,
+      );
+
+      const track = screen.getByRole('progressbar');
+      const [fill, segment] = getSegments(track);
+      // a flex row in document order mirrors with the text direction; no
+      // physical offset pins the segment to the left
+      expect(track.className).toMatch(/\bflex-row\b/);
+      expect(fill.nextElementSibling).toBe(segment);
+      expect(segment.style.left).toBe('');
+      expect(segment.style.right).toBe('');
+      expect(segment.style.marginLeft).toBe('');
+      expect(segment.className).toMatch(/rounded-e-xs/);
+      expect(fill.className).toMatch(/rounded-e-none/);
+    });
+
+    test('draws the segment in the inline layout', () => {
+      render(
+        <AnalyticsBar
+          title="Spend"
+          value={40}
+          maxValue={100}
+          projectedValue={150}
+          inline
+        />,
+      );
+
+      const track = screen.getByRole('progressbar', { name: 'Spend' });
+      expect(track.className).toMatch(/\bh-1\b/);
+      expect(track).toHaveAttribute('aria-valuenow', '40');
+
+      const [fill, segment] = getSegments(track);
+      expect(fill.style.width).toBe('40%');
+      expect(segment.style.width).toBe('60%');
+      expect(segment).toHaveAttribute('aria-hidden', 'true');
+    });
+  });
 });
