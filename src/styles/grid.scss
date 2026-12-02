@@ -96,6 +96,14 @@
         @apply m-0 px-2 py-0 dial-mixin-tiny-text;
         height: 24px !important;
       }
+
+      /*
+       * `filterPlaceholder: true` adds ag-Grid's search icon. Keep ag-Grid's
+       * start padding for it, which the `px-2` reset above would override.
+       */
+      .ag-floating-filter .ag-floating-filter-search-icon input {
+        padding-inline-start: calc(var(--ag-spacing) * 1.5 + 12px);
+      }
     }
   }
 
