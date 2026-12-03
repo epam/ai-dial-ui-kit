@@ -17,6 +17,10 @@ Versions match the git tags on the `development` branch.
 - **Deprecated colour tokens removed** — `bg-layer-0…4`, `bg-accent-*`, `bg-controls-*`, `border-accent-*`, `border-hover`, `text-accent-*`, `text-controls-*` and the rest of the `*ToRemove` blocks in `theme.scss`. A class on a removed token now emits no CSS. `Analytics` `Bar`, `BarGroup` and `Card` moved to the 2.0 tokens.
   See [migration guide](migration-guides/0.18.0/remove-deprecated-color-tokens.md).
 
+### Added
+
+- **`AnalyticsBar` — `projectedValue`** — a meter could show only one value, so a forecast, reserved or pending amount on the same scale needed a second bar or the internal markup. `projectedValue` draws a lighter segment that extends the fill from `value` up to `projectedValue`, capped at `maxValue`, in the fill's color (resolved from `value`) at 35% opacity. It follows the text direction, animates like the fill, and is not drawn at or below `value`, when `value` is `null` or at or below `0` (an empty fill has no color), or in the `error` and `isLoading` states. The segment is `aria-hidden` and leaves `aria-valuenow` and the accessible name unchanged, so consumers state the projection in text. Additive.
+
 ---
 
 ## [0.17.0]

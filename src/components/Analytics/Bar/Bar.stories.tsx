@@ -10,7 +10,7 @@ const meta: Meta<typeof AnalyticsBar> = {
     docs: {
       description: {
         component:
-          'A compact analytics meter: a horizontal bar whose fill width and color reflect a value relative to `maxValue`, with an optional title on the left and value on the right. The fill color is resolved from a `colorMap` keyed by the normalized ratio, so the bar shifts hue as the value grows.',
+          'A compact analytics meter: a horizontal bar whose fill width and color reflect a value relative to `maxValue`, with an optional title on the left and value on the right. The fill color is resolved from a `colorMap` keyed by the normalized ratio, so the bar shifts hue as the value grows. `projectedValue` adds a lighter segment after the fill (the fill color at 35% opacity, capped at `maxValue`), for example a forecast of the value at the end of a period; it is decorative and hidden from assistive technology, so state the projection in text as well.',
       },
     },
   },
@@ -22,6 +22,11 @@ const meta: Meta<typeof AnalyticsBar> = {
     maxValue: {
       control: 'number',
       description: 'Upper bound of the scale (defaults to 1).',
+    },
+    projectedValue: {
+      control: { type: 'number', step: 0.05 },
+      description:
+        'A lighter segment that extends the fill up to this value, capped at `maxValue`. Drawn in the fill color at 35% opacity; hidden at or below `value`, when `value` is null or <= 0, and in the error and loading states. Decorative: state the projection in text.',
     },
     title: { control: 'text', description: 'Label rendered on the left.' },
     valueLabel: {
@@ -160,4 +165,57 @@ export const InlineCustomClasses: Story = {
     valueClassName: 'text-accent',
     className: 'w-[420px]',
   },
+};
+
+/**
+ * A forecast drawn as a lighter segment after the fill: inside the scale,
+ * beyond `maxValue` (capped at the end of the track), inline, and right to
+ * left. The projection is repeated in the value label, because the segment is
+ * hidden from assistive technology.
+ */
+export const WithProjection: Story = {
+  args: {
+    title: 'Spend',
+    value: 40,
+    maxValue: 100,
+    projectedValue: 75,
+    valueLabel: '$40 · $75 forecast',
+  },
+  render: (args) => (
+    <div className="flex w-[420px] flex-col gap-4 text-primary">
+      <AnalyticsBar {...args} />
+      <AnalyticsBar
+        title="Spend"
+        value={60}
+        maxValue={100}
+        projectedValue={150}
+        valueLabel="$60 · $150 forecast"
+      />
+      <AnalyticsBar
+        title="Spend"
+        value={40}
+        maxValue={100}
+        projectedValue={75}
+        valueLabel="$40 · $75"
+        inline
+      />
+      <div dir="rtl" className="flex flex-col gap-4">
+        <AnalyticsBar
+          title="Spend"
+          value={40}
+          maxValue={100}
+          projectedValue={75}
+          valueLabel="$40 · $75"
+        />
+        <AnalyticsBar
+          title="Spend"
+          value={60}
+          maxValue={100}
+          projectedValue={150}
+          valueLabel="$60 · $150"
+          inline
+        />
+      </div>
+    </div>
+  ),
 };
