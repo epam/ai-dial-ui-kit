@@ -31,6 +31,45 @@ export const getAnalyticsBarRatio = (
 };
 
 /**
+ * Opacity of the projected segment. It is applied to the element rather than
+ * mixed into the color because a color-map entry may be a CSS variable.
+ */
+export const ANALYTICS_BAR_PROJECTION_OPACITY = 0.35;
+
+/** Start and width of the projected segment, as ratios of the track (0–1). */
+export interface AnalyticsBarProjection {
+  /** Where the segment starts: the end of the fill. */
+  start: number;
+  /** How far the segment extends past the fill. Always greater than `0`. */
+  width: number;
+}
+
+/**
+ * Resolves the projected segment that extends the fill from `value` up to
+ * `projectedValue` on the same scale, capped at the end of the track.
+ *
+ * Returns `null` when there is nothing to draw: no projection, a projection at
+ * or below `value`, a non-positive `maxValue`, or an empty fill (`value` at or
+ * below `0`). An empty fill has no color (see {@link getAnalyticsBarColor}), so
+ * a segment in its color would be invisible.
+ */
+export const getAnalyticsBarProjection = (
+  value: number,
+  projectedValue: number | null | undefined,
+  maxValue: number,
+): AnalyticsBarProjection | null => {
+  if (projectedValue == null) return null;
+
+  const start = getAnalyticsBarRatio(value, maxValue);
+  if (start <= 0) return null;
+
+  const end = getAnalyticsBarRatio(projectedValue, maxValue);
+  if (end <= start) return null;
+
+  return { start, width: end - start };
+};
+
+/**
  * Resolves the fill color for a normalized ratio (0–1) from a color map.
  *
  * Returns `undefined` for an empty bar (ratio <= 0) so the track shows through.
