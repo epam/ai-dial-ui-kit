@@ -379,6 +379,53 @@ describe('Dial UI Kit :: SchemaRenderer (2.0) controlled fields', () => {
       ).toBeInTheDocument();
     });
 
+    test("a section's error clearing keeps its fields mounted and focused", async () => {
+      const user = userEvent.setup();
+      const schema: JsonSchema = {
+        properties: {
+          config: {
+            title: 'Config',
+            type: 'object',
+            required: ['title'],
+            properties: { title: { title: 'Title', type: 'string' } },
+          },
+        },
+      };
+      /* As a validating host does, the errors belong to the last checked value. */
+      const Form = () => {
+        const [value, setValue] = useState<Record<string, unknown>>({
+          config: {},
+        });
+        const [errors, setErrors] = useState<Record<string, string[]>>({
+          '/config': ['Title is required'],
+        });
+        return (
+          <SchemaRenderer
+            schema={schema}
+            value={value}
+            errors={errors}
+            onChange={(next) => {
+              setValue(next);
+              setErrors({});
+            }}
+          />
+        );
+      };
+      render(<Form />);
+      expect(
+        within(sectionContent('Config')).getByText('Title is required'),
+      ).toBeInTheDocument();
+
+      const input = screen.getByRole('textbox', { name: 'Title' });
+      await user.click(input);
+      await user.keyboard('abcdef');
+
+      expect(screen.queryByText('Title is required')).not.toBeInTheDocument();
+      expect(screen.getByRole('textbox', { name: 'Title' })).toBe(input);
+      expect(input).toHaveValue('abcdef');
+      expect(input).toHaveFocus();
+    });
+
     test('an error with no rendered ancestor shows at the top of the form', () => {
       render(
         <SchemaRenderer
