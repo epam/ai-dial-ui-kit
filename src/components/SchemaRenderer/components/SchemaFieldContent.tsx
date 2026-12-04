@@ -214,17 +214,17 @@ export const SchemaFieldContent: FC<SchemaFieldContentProps> = ({
     ? (renderField(path, resolved, defaultElement, field) as ReactElement)
     : defaultElement;
   // a section shows its external errors at the top of its content; a custom
-  // control receives them in `field.errors` and shows them itself
-  const sectionErrors =
-    !isPrimitive && !suppressInlineError && element === defaultElement
-      ? displayedErrors
-      : [];
+  // control receives them in `field.errors` and shows them itself. The wrapper
+  // stays while the errors come and go, so the section's fields are not
+  // remounted and keep focus when a host clears the errors on an edit.
+  const showsSectionErrors =
+    !isPrimitive && !suppressInlineError && element === defaultElement;
 
   return (
     <SchemaPointerContext.Provider value={pathStr}>
-      {sectionErrors.length > 0 ? (
+      {showsSectionErrors ? (
         <div className="flex flex-col gap-3">
-          <SchemaErrorList messages={sectionErrors} />
+          <SchemaErrorList messages={displayedErrors} />
           {element}
         </div>
       ) : (
