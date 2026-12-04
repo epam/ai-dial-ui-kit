@@ -92,7 +92,10 @@ export const Switch: FC<SwitchProps> = ({
               ? props['aria-label']
               : undefined,
           )}
-          aria-describedby={captionId}
+          aria-describedby={
+            [props['aria-describedby'], captionId].filter(Boolean).join(' ') ||
+            undefined
+          }
           className="peer sr-only"
         />
         <label

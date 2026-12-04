@@ -23,7 +23,8 @@ import {
   resolveRef,
   validateRequired,
 } from '@/utils/json-schema';
-import { isPathTouched, useSchemaContext } from '../context';
+import { countErrorsWithin, useSchemaContext } from '../context';
+import { toPointer } from '../utils/schema-path';
 import { SchemaFieldContent } from './SchemaFieldContent';
 import { SchemaJsonEditor } from './SchemaJsonEditor';
 import { SchemaPrimitiveField } from './SchemaPrimitiveField';
@@ -68,6 +69,9 @@ interface KeyValueRowProps {
   onKeyChange: (key: string) => void;
   onValueChange: (value: unknown) => void;
   onRemove: () => void;
+  /** Whether the key input has been left once; tracked by `pair.id`, since a key being typed has no stable name. */
+  isKeyTouched: boolean;
+  onKeyTouched: () => void;
   path: string[];
   level: number;
 }
@@ -79,6 +83,8 @@ const KeyValueRow: FC<KeyValueRowProps> = ({
   onKeyChange,
   onValueChange,
   onRemove,
+  isKeyTouched,
+  onKeyTouched,
   path,
   level,
 }) => {
@@ -88,14 +94,31 @@ const KeyValueRow: FC<KeyValueRowProps> = ({
     readonly = false,
     inputClassName,
     defaultExpanded = true,
-    touchedPaths,
     markTouched,
     skipUntouched,
+    errors: externalErrors,
   } = useSchemaContext();
   const [keyDraft, setKeyDraft] = useState(pair.key);
   const [entryType, setEntryType] = useState<EntryType>(() =>
     inferEntryType(pair.value),
   );
+
+  // follow a key or value changed from outside; what this row emitted itself
+  // comes back unchanged, so a draft or a chosen entry type is kept
+  const [syncedKey, setSyncedKey] = useState(pair.key);
+  if (pair.key !== syncedKey) {
+    setSyncedKey(pair.key);
+    setKeyDraft(pair.key);
+  }
+  const [syncedValue, setSyncedValue] = useState(pair.value);
+  if (pair.value !== syncedValue) {
+    setSyncedValue(pair.value);
+    setEntryType(inferEntryType(pair.value));
+  }
+  const emitValue = (next: unknown) => {
+    setSyncedValue(next);
+    onValueChange(next);
+  };
 
   const isSchemaComplex = isComplexValueSchema(valueSchema);
   const isJsonMode =
@@ -106,14 +129,11 @@ const KeyValueRow: FC<KeyValueRowProps> = ({
     isUnschematizedValue && entryType === JsonSchemaType.Boolean;
   const isComplex = isSchemaComplex || isJsonMode;
 
-  const keyTouchedPath = [...path, pair.id, 'key'].join('.');
-  const showKeyError =
-    isPathTouched(keyTouchedPath, touchedPaths, skipUntouched) &&
-    pair.key === '';
+  const showKeyError = (!skipUntouched || isKeyTouched) && pair.key === '';
   const valueLabel = pair.key || texts.valueColumnHeader;
 
   const handleChangeType = (next: EntryType) => {
-    onValueChange(getEntryTypeDefault(next));
+    emitValue(getEntryTypeDefault(next));
     setEntryType(next);
   };
 
@@ -147,7 +167,7 @@ const KeyValueRow: FC<KeyValueRowProps> = ({
           disabled={readonly}
           onChange={(next) => {
             const nextValue = toSingleValue(next);
-            if (nextValue) onValueChange(nextValue === 'true');
+            if (nextValue) emitValue(nextValue === 'true');
           }}
         />
       );
@@ -156,7 +176,7 @@ const KeyValueRow: FC<KeyValueRowProps> = ({
       <SchemaPrimitiveField
         schema={isUnschematizedValue ? { type: entryType } : valueSchema}
         value={pair.value}
-        onChange={onValueChange}
+        onChange={emitValue}
         ariaLabel={valueLabel}
       />
     );
@@ -175,7 +195,9 @@ const KeyValueRow: FC<KeyValueRowProps> = ({
           }
           onChange={(v) => setKeyDraft(v ?? '')}
           onBlur={() => {
-            markTouched?.(keyTouchedPath);
+            onKeyTouched();
+            // the map counts as touched, so its section shows its errors
+            markTouched?.(toPointer(path));
             if (keyDraft !== pair.key) onKeyChange(keyDraft);
           }}
           placeholder={texts.keyInputPlaceholder}
@@ -237,7 +259,7 @@ const KeyValueRow: FC<KeyValueRowProps> = ({
         <SchemaJsonEditor
           key={entryType}
           value={pair.value}
-          onChange={onValueChange}
+          onChange={emitValue}
           ariaLabel={valueLabel}
         />
       </div>
@@ -245,11 +267,12 @@ const KeyValueRow: FC<KeyValueRowProps> = ({
   }
 
   const entryPath = [...path, pair.key];
+  const entryPointer = toPointer(entryPath);
   const errors = validateRequired(
     pair.value,
     valueSchema,
     rootSchema,
-    entryPath.join('.'),
+    entryPointer,
   );
 
   return (
@@ -259,13 +282,18 @@ const KeyValueRow: FC<KeyValueRowProps> = ({
         title={pair.key}
         level={level}
         summary={buildSummary(pair.value, valueSchema, rootSchema)}
-        errorCount={errors.length + (showKeyError ? 1 : 0)}
+        errorCount={
+          errors.length +
+          (showKeyError ? 1 : 0) +
+          countErrorsWithin(externalErrors, entryPointer)
+        }
+        pointer={entryPointer}
         defaultExpanded={defaultExpanded}
       >
         <SchemaFieldContent
           schema={valueSchema}
           value={pair.value}
-          onChange={onValueChange}
+          onChange={emitValue}
           path={entryPath}
           level={level + 1}
           ariaLabel={valueLabel}
@@ -335,15 +363,37 @@ export const SchemaKeyValueEditor: FC<SchemaKeyValueEditorProps> = ({
     ),
   );
 
+  // the last map received or emitted; a different incoming map came from
+  // outside and rebuilds the pairs, keeping the ids of keys that still exist
+  // and the rows whose key is still being typed
+  const [syncedValue, setSyncedValue] = useState(value);
+  if (value !== syncedValue) {
+    setSyncedValue(value);
+    const idByKey = new Map(pairs.map((pair) => [pair.key, pair.id]));
+    setPairs([
+      ...Object.entries((value as Record<string, unknown>) ?? {}).map(
+        ([k, v]) => {
+          const pair = createPair(k, v);
+          return { ...pair, id: idByKey.get(k) ?? pair.id };
+        },
+      ),
+      ...pairs.filter((pair) => pair.key === ''),
+    ]);
+  }
+
+  const [touchedKeyIds, setTouchedKeyIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+
   const commit = (updated: KeyValuePair[]) => {
     setPairs(updated);
-    onChange(
-      Object.fromEntries(
-        updated
-          .filter((pair) => pair.key !== '')
-          .map((pair) => [pair.key, pair.value]),
-      ),
+    const next = Object.fromEntries(
+      updated
+        .filter((pair) => pair.key !== '')
+        .map((pair) => [pair.key, pair.value]),
     );
+    setSyncedValue(next);
+    onChange(next);
   };
 
   const updatePair = (idx: number, patch: Partial<KeyValuePair>) =>
@@ -390,6 +440,12 @@ export const SchemaKeyValueEditor: FC<SchemaKeyValueEditorProps> = ({
           onKeyChange={(key) => updatePair(i, { key })}
           onValueChange={(v) => updatePair(i, { value: v })}
           onRemove={() => commit(pairs.filter((_, idx) => idx !== i))}
+          isKeyTouched={touchedKeyIds.has(pair.id)}
+          onKeyTouched={() =>
+            setTouchedKeyIds((prev) =>
+              prev.has(pair.id) ? prev : new Set([...prev, pair.id]),
+            )
+          }
           path={path}
           level={level}
         />

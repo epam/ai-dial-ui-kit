@@ -122,6 +122,8 @@ export { SchemaRenderer } from './components/SchemaRenderer/SchemaRenderer';
 export type {
   SchemaRendererProps,
   SchemaRenderField,
+  SchemaFieldControl,
+  SchemaRendererHandle,
 } from './components/SchemaRenderer/types';
 
 // new Components

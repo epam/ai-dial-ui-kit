@@ -15,7 +15,8 @@ import {
   resolveRef,
   validateRequired,
 } from '@/utils/json-schema';
-import { useSchemaContext } from '../context';
+import { countErrorsWithin, useSchemaContext } from '../context';
+import { toPointer } from '../utils/schema-path';
 import { SchemaFieldContent } from './SchemaFieldContent';
 import { SchemaSection } from './SchemaSection';
 
@@ -30,6 +31,28 @@ const swap = <T,>(list: readonly T[], from: number, to: number): T[] => {
   const next = [...list];
   [next[from], next[to]] = [next[to], next[from]];
   return next;
+};
+
+/**
+ * Keys for `next`: each item takes the key of an unclaimed item of `previous`
+ * that is the same reference (or equal primitive); the rest get new keys.
+ */
+const matchItemKeys = (
+  previous: readonly unknown[],
+  previousKeys: readonly string[],
+  next: readonly unknown[],
+): string[] => {
+  const claimed = new Set<number>();
+  return next.map((item) => {
+    const index = previous.findIndex(
+      (candidate, i) => !claimed.has(i) && Object.is(candidate, item),
+    );
+    if (index < 0 || previousKeys[index] === undefined) {
+      return createItemKeys(1)[0];
+    }
+    claimed.add(index);
+    return previousKeys[index];
+  });
 };
 
 interface MoveButtons {
@@ -88,23 +111,32 @@ export const SchemaArrayEditor: FC<SchemaArrayEditorProps> = ({
     readonly = false,
     defaultExpanded = true,
     reorderableArrays = false,
+    errors: externalErrors,
   } = useSchemaContext();
   const [selectedAddType, setSelectedAddType] = useState<string | undefined>();
   const items = Array.isArray(value) ? (value as unknown[]) : [];
   const itemSchema = schema.items;
 
-  const [storedItemKeys, setStoredItemKeys] = useState(() =>
-    createItemKeys(items.length),
-  );
-  // The value can also change from outside (a new default value); keep one key per item.
-  let itemKeys = storedItemKeys;
-  if (itemKeys.length !== items.length) {
-    itemKeys =
-      itemKeys.length > items.length
-        ? itemKeys.slice(0, items.length)
-        : [...itemKeys, ...createItemKeys(items.length - itemKeys.length)];
-    setStoredItemKeys(itemKeys);
+  // keys and the array they belong to: the last value received or emitted
+  const [tracked, setTracked] = useState(() => ({
+    value,
+    keys: createItemKeys(items.length),
+  }));
+  // A value changed from outside keeps the key of every item passed back by
+  // reference, so its expanded state survives; any other item gets a new key.
+  let itemKeys = tracked.keys;
+  if (tracked.value !== value) {
+    itemKeys = matchItemKeys(
+      Array.isArray(tracked.value) ? (tracked.value as unknown[]) : [],
+      tracked.keys,
+      items,
+    );
+    setTracked({ value, keys: itemKeys });
   }
+  const emit = (next: unknown[], keys: string[]) => {
+    setTracked({ value: next, keys });
+    onChange(next);
+  };
 
   const [announcement, setAnnouncement] = useState({ id: 0, text: '' });
   const moveButtons = useRef(new Map<string, MoveButtons>());
@@ -164,31 +196,34 @@ export const SchemaArrayEditor: FC<SchemaArrayEditorProps> = ({
         getSchemaDefault(resolvedItemSchema);
     }
 
-    setStoredItemKeys([...itemKeys, ...createItemKeys(1)]);
-    onChange([...items, newItem]);
+    emit([...items, newItem], [...itemKeys, ...createItemKeys(1)]);
   };
 
   const handleRemove = (index: number) => {
-    setStoredItemKeys(itemKeys.filter((_, i) => i !== index));
-    onChange(items.filter((_, i) => i !== index));
+    emit(
+      items.filter((_, i) => i !== index),
+      itemKeys.filter((_, i) => i !== index),
+    );
   };
 
   const handleMove = (from: number, to: number) => {
     pendingFocus.current = { key: itemKeys[from], up: to < from };
-    setStoredItemKeys(swap(itemKeys, from, to));
     setAnnouncement((prev) => ({
       id: prev.id + 1,
       text: texts.itemMovedAnnouncement
         .replaceAll('{position}', String(to + 1))
         .replaceAll('{total}', String(items.length)),
     }));
-    onChange(swap(items, from, to));
+    emit(swap(items, from, to), swap(itemKeys, from, to));
   };
 
   const isReorderable = reorderableArrays && !readonly && items.length > 1;
 
   const handleItemChange = (index: number, newVal: unknown) => {
-    onChange(items.map((item, i) => (i === index ? newVal : item)));
+    emit(
+      items.map((item, i) => (i === index ? newVal : item)),
+      itemKeys,
+    );
   };
 
   return (
@@ -200,11 +235,12 @@ export const SchemaArrayEditor: FC<SchemaArrayEditorProps> = ({
       {items.map((item, i) => {
         const itemKey = itemKeys[i];
         const itemTitle = getItemTitle(item, discriminator?.propertyName, i);
+        const itemPointer = toPointer([...path, String(i)]);
         const errors = validateRequired(
           item,
           resolvedItemSchema,
           rootSchema,
-          `${path.join('.')}[${i}]`,
+          itemPointer,
         );
 
         return (
@@ -213,7 +249,10 @@ export const SchemaArrayEditor: FC<SchemaArrayEditorProps> = ({
             title={itemTitle}
             level={level}
             summary={buildSummary(item, resolvedItemSchema, rootSchema)}
-            errorCount={errors.length}
+            errorCount={
+              errors.length + countErrorsWithin(externalErrors, itemPointer)
+            }
+            pointer={itemPointer}
             onRemove={readonly ? undefined : () => handleRemove(i)}
             defaultExpanded={defaultExpanded}
             removeItemAriaLabel={`${texts.removeItemAriaLabel}: ${itemTitle}`}

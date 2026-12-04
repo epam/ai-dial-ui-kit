@@ -11,8 +11,15 @@ import {
   toRequiredMessage,
   validateRequired,
 } from '@/utils/json-schema';
-import { isPathTouched, useSchemaContext } from '../context';
+import {
+  countErrorsWithin,
+  getDisplayedErrors,
+  isPathTouched,
+  useSchemaContext,
+} from '../context';
 import type { SchemaFieldProps } from '../types';
+import { toPointer } from '../utils/schema-path';
+import { SchemaErrorList, toErrorIds } from './SchemaErrorList';
 import { SchemaFieldContent } from './SchemaFieldContent';
 import { SchemaSection } from './SchemaSection';
 
@@ -61,9 +68,11 @@ export const SchemaField: FC<SchemaFieldProps> = ({
     defaultExpanded = true,
     touchedPaths,
     skipUntouched,
+    errors: externalErrors,
+    isRendered,
   } = useSchemaContext();
   const resolved = resolveRef(schema, rootSchema);
-  const pathStr = path.join('.');
+  const pathStr = toPointer(path);
 
   if (isObjectType(resolved) || resolved.type === JsonSchemaType.Array) {
     const errors = validateRequired(value, resolved, rootSchema, pathStr);
@@ -77,10 +86,11 @@ export const SchemaField: FC<SchemaFieldProps> = ({
         summary={buildSummary(value, resolved, rootSchema)}
         errorCount={
           isPathTouched(pathStr, touchedPaths, skipUntouched, true)
-            ? errors.length
-            : 0
+            ? errors.length + countErrorsWithin(externalErrors, pathStr)
+            : countErrorsWithin(externalErrors, pathStr)
         }
         defaultExpanded={defaultExpanded}
+        pointer={pathStr}
       >
         <SchemaFieldContent
           schema={resolved}
@@ -102,6 +112,20 @@ export const SchemaField: FC<SchemaFieldProps> = ({
       ? toRequiredMessage(label ?? 'Field')
       : undefined;
 
+  // external errors at this field, or under it where nothing else is rendered
+  const displayedErrors = getDisplayedErrors(
+    externalErrors,
+    pathStr,
+    isRendered,
+  );
+  const externalErrorIdPrefix = `${fieldId}-external-error`;
+  const describedBy = [
+    error ? `${fieldId}-error` : undefined,
+    ...toErrorIds(externalErrorIdPrefix, displayedErrors),
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
     <div className="flex flex-col gap-2">
       <Label
@@ -121,9 +145,13 @@ export const SchemaField: FC<SchemaFieldProps> = ({
           suppressInlineError
           fieldId={fieldId}
           ariaLabel={label}
-          ariaDescribedBy={error ? `${fieldId}-error` : undefined}
+          ariaDescribedBy={describedBy || undefined}
         />
         <ErrorText id={`${fieldId}-error`} text={error} />
+        <SchemaErrorList
+          messages={displayedErrors}
+          idPrefix={externalErrorIdPrefix}
+        />
       </div>
     </div>
   );

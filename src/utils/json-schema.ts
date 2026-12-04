@@ -1,4 +1,5 @@
 import { JsonSchemaType } from '@/types/json-schema';
+import { appendPointer } from '@/components/SchemaRenderer/utils/schema-path';
 import type {
   JsonSchema,
   JsonSchemaDef,
@@ -178,6 +179,7 @@ export function extractDefaults(
   return undefined;
 }
 
+/** Required-property errors under `value`; each error `path` is an RFC 6901 pointer below `path`. */
 export function validateRequired(
   value: unknown,
   schema: JsonSchemaDef,
@@ -234,7 +236,7 @@ export function validateRequired(
           value[i],
           resolved.items,
           rootSchema,
-          `${path}[${i}]`,
+          appendPointer(path, i),
           depth + 1,
         );
         errors.push(...childErrors);
@@ -254,7 +256,7 @@ export function validateRequired(
       continue;
     }
 
-    const fieldPath = path ? `${path}.${key}` : key;
+    const fieldPath = appendPointer(path, key);
     const v = obj?.[key];
     if (isMissingRequiredValue(v)) {
       const label = propSchema?.title ?? toFieldLabel(key);
@@ -268,7 +270,7 @@ export function validateRequired(
         continue;
       }
 
-      const fieldPath = path ? `${path}.${key}` : key;
+      const fieldPath = appendPointer(path, key);
       const v = obj[key];
       if (v !== undefined && v !== null) {
         const childErrors = validateRequired(
@@ -291,7 +293,7 @@ export function validateRequired(
   ) {
     const entrySchema = resolved.additionalProperties as JsonSchemaDef;
     for (const [key, entryValue] of Object.entries(obj)) {
-      const fieldPath = path ? `${path}.${key}` : key;
+      const fieldPath = appendPointer(path, key);
       const childErrors = validateRequired(
         entryValue,
         entrySchema,

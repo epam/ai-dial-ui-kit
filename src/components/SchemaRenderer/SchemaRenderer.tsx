@@ -1,4 +1,11 @@
-import { type FC, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  type FC,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useState,
+} from 'react';
 
 import { DEFAULT_SCHEMA_TEXTS } from '@/constants/schema-renderer';
 import { DIAL_KIT_CLASS } from '@/constants/public-class-names';
@@ -12,12 +19,20 @@ import {
   validateRequired,
 } from '@/utils/json-schema';
 import { mergeClasses } from '@/utils/merge-classes';
+import { SchemaErrorList } from './components/SchemaErrorList';
 import { SchemaField } from './components/SchemaField';
 import { SchemaFieldContent } from './components/SchemaFieldContent';
 import { SchemaJsonEditor } from './components/SchemaJsonEditor';
 import { SchemaSection } from './components/SchemaSection';
-import { isPathTouched, SchemaRendererContext } from './context';
+import {
+  countErrorsWithin,
+  getDisplayedErrors,
+  isPathTouched,
+  SchemaRendererContext,
+} from './context';
 import type { SchemaRendererProps } from './types';
+import { useSchemaRegistry } from './use-schema-registry';
+import { toPointer } from './utils/schema-path';
 
 const flatHeadingClassName = 'dial-small-semi-text text-primary';
 
@@ -42,7 +57,8 @@ const flatHeadingClassName = 'dial-small-semi-text text-primary';
  * ```
  *
  * @param schema - The root JSON Schema to render
- * @param [defaultValue] - Initial form value; if omitted, defaults are extracted from schema
+ * @param [value] - Controlled form value; when set the form shows it, follows every new value and injects no defaults
+ * @param [defaultValue] - Initial form value; if omitted, defaults are extracted from schema. Ignored when `value` is set
  * @param [texts] - Override any user-visible strings rendered by the component
  * @param [className] - Additional CSS classes for the root container
  * @param [readonly=false] - When true all inputs are disabled; sections remain collapsible
@@ -55,10 +71,13 @@ const flatHeadingClassName = 'dial-small-semi-text text-primary';
  * @param [renderField] - Override the rendered control for any field by path; return `defaultElement` to fall back to built-in rendering
  * @param [onChange] - Called with the full form value on every change
  * @param [onPropertyChange] - Called with `(path, value)` for each individual top-level property change
- * @param [onDefaultValues] - Called once on mount with the resolved default values
+ * @param [onDefaultValues] - Called once on mount with the resolved default values; not called when `value` is set
+ * @param [errors] - External messages keyed by RFC 6901 JSON Pointer, shown at their field or its nearest rendered ancestor
+ * @param [ref] - Handle whose `focusPath(path)` expands the sections on the way, focuses the field and scrolls it into view
  */
 export const SchemaRenderer: FC<SchemaRendererProps> = ({
   schema,
+  value: controlledValue,
   defaultValue,
   texts,
   className,
@@ -73,22 +92,41 @@ export const SchemaRenderer: FC<SchemaRendererProps> = ({
   skipUntouched = false,
   reorderableArrays = false,
   acceptableResourceTypes,
+  errors: externalErrors,
+  ref,
 }) => {
   const mergedTexts = useMemo(
     () => ({ ...DEFAULT_SCHEMA_TEXTS, ...texts }),
     [texts],
   );
 
-  // computed once: the provided defaultValue, or the defaults the schema declares
+  const isControlled = controlledValue !== undefined;
+
+  // computed once: the controlled value, the provided defaultValue, or the defaults the schema declares
   const initialValue = useMemo<Record<string, unknown>>(() => {
+    if (controlledValue) return controlledValue;
     if (defaultValue) return defaultValue;
     return (extractDefaults(schema, schema) as Record<string, unknown>) ?? {};
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [value, setValue] = useState<Record<string, unknown>>(initialValue);
+  // the last value received from `value` or emitted through `onChange`; a
+  // controlled `value` that differs from it came from outside and replaces the state
+  const [syncedValue, setSyncedValue] = useState(controlledValue);
   const [touchedPaths, setTouchedPaths] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
+  const [touchedSchema, setTouchedSchema] = useState(schema);
+
+  if (isControlled && controlledValue !== syncedValue) {
+    setSyncedValue(controlledValue);
+    setValue(controlledValue);
+  }
+  // a controlled form starts over when the consumer passes another schema
+  if (isControlled && schema !== touchedSchema) {
+    setTouchedSchema(schema);
+    setTouchedPaths(new Set());
+  }
 
   const markTouched = useCallback((path: string) => {
     setTouchedPaths((prev) =>
@@ -96,14 +134,20 @@ export const SchemaRenderer: FC<SchemaRendererProps> = ({
     );
   }, []);
 
-  // fired once on mount to hand the default values to the parent
+  // fired once on mount to hand the default values to the parent; a controlled
+  // consumer owns its defaults, so none are injected
   useEffect(() => {
-    onDefaultValues?.(initialValue);
+    if (!isControlled) onDefaultValues?.(initialValue);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const { registerField, registerSection, isRendered, focusPath } =
+    useSchemaRegistry(Object.keys(externalErrors ?? {}).length > 0);
+  useImperativeHandle(ref, () => ({ focusPath }), [focusPath]);
 
   const handlePropertyChange = (key: string, newVal: unknown) => {
     const updated = { ...value, [key]: newVal };
     setValue(updated);
+    if (isControlled) setSyncedValue(updated);
     onChange?.(updated);
     onPropertyChange?.(key, newVal);
   };
@@ -135,6 +179,10 @@ export const SchemaRenderer: FC<SchemaRendererProps> = ({
         markTouched,
         skipUntouched,
         reorderableArrays,
+        errors: externalErrors,
+        registerField,
+        registerSection,
+        isRendered,
       }}
     >
       <div
@@ -144,6 +192,9 @@ export const SchemaRenderer: FC<SchemaRendererProps> = ({
           DIAL_KIT_CLASS.schemaRenderer,
         )}
       >
+        <SchemaErrorList
+          messages={getDisplayedErrors(externalErrors, '', isRendered)}
+        />
         {topLevelProperties.map(([key, propSchema]) => {
           const resolved = resolveRef(propSchema, schema);
           const propLabel =
@@ -184,7 +235,8 @@ export const SchemaRenderer: FC<SchemaRendererProps> = ({
             );
           }
 
-          const errors = validateRequired(propValue, resolved, schema, key);
+          const pointer = toPointer([key]);
+          const errors = validateRequired(propValue, resolved, schema, pointer);
           const errorCount =
             isRequired && isMissingRequiredValue(propValue)
               ? Math.max(errors.length, 1)
@@ -198,10 +250,11 @@ export const SchemaRenderer: FC<SchemaRendererProps> = ({
               level={0}
               defaultExpanded={defaultExpanded}
               errorCount={
-                isPathTouched(key, touchedPaths, skipUntouched, true)
+                (isPathTouched(pointer, touchedPaths, skipUntouched, true)
                   ? errorCount
-                  : 0
+                  : 0) + countErrorsWithin(externalErrors, pointer)
               }
+              pointer={pointer}
             >
               <SchemaFieldContent
                 schema={propSchema}
@@ -218,12 +271,22 @@ export const SchemaRenderer: FC<SchemaRendererProps> = ({
 
         {additionalPropertyKeys.map((key) => {
           const propLabel = toFieldLabel(key);
+          const pointer = toPointer([key]);
           const editor = (
-            <SchemaJsonEditor
-              value={value[key]}
-              onChange={(v) => handlePropertyChange(key, v)}
-              ariaLabel={propLabel}
-            />
+            <>
+              <SchemaErrorList
+                messages={getDisplayedErrors(
+                  externalErrors,
+                  pointer,
+                  isRendered,
+                )}
+              />
+              <SchemaJsonEditor
+                value={value[key]}
+                onChange={(v) => handlePropertyChange(key, v)}
+                ariaLabel={propLabel}
+              />
+            </>
           );
 
           if (variant === SchemaRendererVariant.Sections) {
@@ -233,6 +296,8 @@ export const SchemaRenderer: FC<SchemaRendererProps> = ({
                 title={propLabel}
                 level={0}
                 defaultExpanded={defaultExpanded}
+                errorCount={countErrorsWithin(externalErrors, pointer)}
+                pointer={pointer}
               >
                 {editor}
               </SchemaSection>

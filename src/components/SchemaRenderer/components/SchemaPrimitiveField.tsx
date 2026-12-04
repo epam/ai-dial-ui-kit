@@ -60,7 +60,7 @@ const toNumber = (next?: number | string): number | undefined =>
  * @param [invalid] - Whether the field has a validation error (applies error styling)
  * @param [id] - Id of the control, for a visible label to point at
  * @param [ariaLabel] - Accessible name of the control
- * @param [ariaDescribedBy] - Id of the field's validation error, linked to text, number and select controls
+ * @param [ariaDescribedBy] - Ids of the field's errors, linked to every control
  */
 export const SchemaPrimitiveField: FC<SchemaPrimitiveFieldProps> = ({
   schema,
@@ -123,7 +123,9 @@ export const SchemaPrimitiveField: FC<SchemaPrimitiveFieldProps> = ({
       <Input
         id={id}
         aria-label={ariaLabel}
+        aria-describedby={ariaDescribedBy}
         value={String(schema.const ?? '')}
+        invalid={invalid}
         disabled
         containerClassName={inputClassName}
       />
@@ -135,6 +137,8 @@ export const SchemaPrimitiveField: FC<SchemaPrimitiveFieldProps> = ({
       <RadioGroup
         id={id}
         ariaLabel={ariaLabel}
+        ariaDescribedBy={ariaDescribedBy}
+        invalid={invalid}
         items={enumValues.map((v) => ({ value: String(v), label: String(v) }))}
         value={value != null ? String(value) : undefined}
         orientation={
@@ -174,6 +178,8 @@ export const SchemaPrimitiveField: FC<SchemaPrimitiveFieldProps> = ({
         <Switch
           id={id}
           aria-label={ariaLabel}
+          aria-describedby={ariaDescribedBy}
+          aria-invalid={invalid || undefined}
           isOn={Boolean(value)}
           disabled={readonly}
           onChange={(v) => onChange(v)}

@@ -50,11 +50,24 @@ export const SchemaJsonEditor: FC<SchemaJsonEditorProps> = ({
   const [text, setText] = useState<string>(
     () => JSON.stringify(value, null, 2) ?? '',
   );
+  // the last valid value, received or emitted; a different incoming value
+  // came from outside and replaces the text, unless it is equal as JSON
+  const [syncedValue, setSyncedValue] = useState(value);
+  if (value !== syncedValue) {
+    setSyncedValue(value);
+    if (JSON.stringify(value) !== JSON.stringify(syncedValue)) {
+      setText(JSON.stringify(value, null, 2) ?? '');
+    }
+  }
   const hasParseError = !isValidJson(text);
 
   const handleChange = (nextText: string) => {
     setText(nextText);
-    if (isValidJson(nextText)) onChange(JSON.parse(nextText));
+    if (isValidJson(nextText)) {
+      const parsed: unknown = JSON.parse(nextText);
+      setSyncedValue(parsed);
+      onChange(parsed);
+    }
   };
 
   return (

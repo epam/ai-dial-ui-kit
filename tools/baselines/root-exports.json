@@ -932,12 +932,20 @@
     "kind": "value"
   },
   {
+    "name": "SchemaFieldControl",
+    "kind": "type"
+  },
+  {
     "name": "SchemaOrientation",
     "kind": "value"
   },
   {
     "name": "SchemaRenderer",
     "kind": "value"
+  },
+  {
+    "name": "SchemaRendererHandle",
+    "kind": "type"
   },
   {
     "name": "SchemaRendererProps",

@@ -1,4 +1,10 @@
-import { useId, type FC, type ReactElement } from 'react';
+import {
+  useContext,
+  useId,
+  useLayoutEffect,
+  type FC,
+  type ReactElement,
+} from 'react';
 
 import { ErrorText } from '@/components/CaptionText/CaptionText';
 import { JsonSchemaType } from '@/types/json-schema';
@@ -8,15 +14,34 @@ import {
   resolveRef,
   toRequiredMessage,
 } from '@/utils/json-schema';
-import { isPathTouched, useSchemaContext } from '../context';
-import type { SchemaFieldContentProps } from '../types';
+import {
+  getDisplayedErrors,
+  getExactErrors,
+  isPathTouched,
+  SchemaPointerContext,
+  useSchemaContext,
+} from '../context';
+import type { SchemaFieldContentProps, SchemaFieldControl } from '../types';
+import { toPointer } from '../utils/schema-path';
 import { SchemaAnyOfEditor } from './SchemaAnyOfEditor';
 import { SchemaArrayEditor } from './SchemaArrayEditor';
+import { SchemaErrorList, toErrorIds } from './SchemaErrorList';
 import { SchemaJsonEditor } from './SchemaJsonEditor';
 import { SchemaKeyValueEditor } from './SchemaKeyValueEditor';
 import { SchemaObjectEditor } from './SchemaObjectEditor';
 import { SchemaOneOfEditor } from './SchemaOneOfEditor';
 import { SchemaPrimitiveField } from './SchemaPrimitiveField';
+
+/**
+ * The control with `id`, or for a radio group, which names its radios after
+ * its id, the checked radio or else the first one.
+ */
+const findControl = (id: string): HTMLElement | null => {
+  const element = document.getElementById(id);
+  if (element) return element;
+  const radios = [...document.getElementsByName(id)] as HTMLInputElement[];
+  return radios.find((radio) => radio.checked) ?? radios[0] ?? null;
+};
 
 /**
  * Routes a resolved schema to the editor that renders it.
@@ -42,7 +67,7 @@ import { SchemaPrimitiveField } from './SchemaPrimitiveField';
  * @param level - Nesting depth passed to child editor components
  * @param [required] - Whether the field is required (passed to primitive fields for error styling)
  * @param [suppressInlineError=false] - Leaves the required error to the caller, which renders it under its own label
- * @param [fieldId] - Id given to a primitive control, for a visible label to point at
+ * @param [fieldId] - Id given to the control, for a visible label to point at; generated when omitted
  * @param [ariaLabel] - Accessible name of the control
  * @param [ariaDescribedBy] - Id of an error the caller renders outside the control, linked to a primitive control
  */
@@ -59,15 +84,44 @@ export const SchemaFieldContent: FC<SchemaFieldContentProps> = ({
   ariaDescribedBy,
 }) => {
   const inlineErrorId = useId();
-  const { rootSchema, renderField, markTouched, touchedPaths, skipUntouched } =
-    useSchemaContext();
+  const generatedFieldId = useId();
+  const {
+    rootSchema,
+    renderField,
+    markTouched,
+    touchedPaths,
+    skipUntouched,
+    readonly = false,
+    errors,
+    registerField,
+    isRendered,
+  } = useSchemaContext();
   const resolved = resolveRef(schema, rootSchema);
-  const pathStr = path.join('.');
+  const pathStr = toPointer(path);
+  // a oneOf or anyOf variant repeats its parent's path; the outer one owns it
+  const isPathOwner = useContext(SchemaPointerContext) !== pathStr;
+  const controlId = fieldId ?? generatedFieldId;
+
+  useLayoutEffect(() => {
+    if (!isPathOwner || !registerField) return undefined;
+    return registerField(pathStr, {
+      getFocusTarget: () => findControl(controlId),
+    });
+  }, [isPathOwner, registerField, pathStr, controlId]);
 
   const handleChange = (v: unknown) => {
     markTouched?.(pathStr);
     onChange(v);
   };
+
+  const exactErrors = getExactErrors(errors, pathStr);
+  const displayedErrors = isPathOwner
+    ? getDisplayedErrors(errors, pathStr, isRendered)
+    : [];
+  const isRequiredInvalid =
+    isPathTouched(pathStr, touchedPaths, skipUntouched) &&
+    Boolean(required) &&
+    isMissingRequiredValue(value);
 
   const editorProps = {
     schema: resolved,
@@ -78,6 +132,7 @@ export const SchemaFieldContent: FC<SchemaFieldContentProps> = ({
   };
 
   let defaultElement: ReactElement;
+  let isPrimitive = false;
 
   if (resolved.oneOf) {
     defaultElement = (
@@ -101,7 +156,7 @@ export const SchemaFieldContent: FC<SchemaFieldContentProps> = ({
         <SchemaJsonEditor
           value={value}
           onChange={handleChange}
-          id={fieldId}
+          id={controlId}
           ariaLabel={ariaLabel}
         />
       );
@@ -111,14 +166,20 @@ export const SchemaFieldContent: FC<SchemaFieldContentProps> = ({
   } else if (resolved.type === JsonSchemaType.Array) {
     defaultElement = <SchemaArrayEditor {...editorProps} />;
   } else {
-    const isPrimitiveInvalid =
-      isPathTouched(pathStr, touchedPaths, skipUntouched) &&
-      Boolean(required) &&
-      isMissingRequiredValue(value);
+    isPrimitive = true;
     const primitiveErrorMessage =
-      !suppressInlineError && isPrimitiveInvalid
+      !suppressInlineError && isRequiredInvalid
         ? toRequiredMessage(resolved.title ?? ariaLabel ?? 'Field')
         : undefined;
+    // a labelled field draws its external errors under its own label
+    const inlineExternalErrors = suppressInlineError ? [] : displayedErrors;
+    const externalErrorIdPrefix = `${inlineErrorId}-external`;
+    const inlineDescribedBy = [
+      primitiveErrorMessage ? inlineErrorId : undefined,
+      ...toErrorIds(externalErrorIdPrefix, inlineExternalErrors),
+    ]
+      .filter(Boolean)
+      .join(' ');
 
     defaultElement = (
       <div className="flex flex-col gap-1">
@@ -126,19 +187,49 @@ export const SchemaFieldContent: FC<SchemaFieldContentProps> = ({
           schema={resolved}
           value={value}
           onChange={handleChange}
-          invalid={isPrimitiveInvalid}
-          id={fieldId}
+          invalid={isRequiredInvalid || displayedErrors.length > 0}
+          id={controlId}
           ariaLabel={ariaLabel}
-          ariaDescribedBy={
-            primitiveErrorMessage ? inlineErrorId : ariaDescribedBy
-          }
+          ariaDescribedBy={inlineDescribedBy || ariaDescribedBy}
         />
         <ErrorText id={inlineErrorId} text={primitiveErrorMessage} />
+        <SchemaErrorList
+          messages={inlineExternalErrors}
+          idPrefix={externalErrorIdPrefix}
+        />
       </div>
     );
   }
 
-  return renderField
-    ? (renderField(path, resolved, defaultElement) as ReactElement)
+  const field: SchemaFieldControl = {
+    value,
+    onChange: handleChange,
+    fieldId: controlId,
+    ariaInvalid: isRequiredInvalid || exactErrors.length > 0,
+    ariaDescribedBy: ariaDescribedBy ?? '',
+    readonly,
+    errors: exactErrors,
+  };
+  const element = renderField
+    ? (renderField(path, resolved, defaultElement, field) as ReactElement)
     : defaultElement;
+  // a section shows its external errors at the top of its content; a custom
+  // control receives them in `field.errors` and shows them itself
+  const sectionErrors =
+    !isPrimitive && !suppressInlineError && element === defaultElement
+      ? displayedErrors
+      : [];
+
+  return (
+    <SchemaPointerContext.Provider value={pathStr}>
+      {sectionErrors.length > 0 ? (
+        <div className="flex flex-col gap-3">
+          <SchemaErrorList messages={sectionErrors} />
+          {element}
+        </div>
+      ) : (
+        element
+      )}
+    </SchemaPointerContext.Provider>
+  );
 };
