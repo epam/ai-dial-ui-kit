@@ -1,4 +1,13 @@
-import { type FC, type ReactNode, type Ref, useId, useState } from 'react';
+import {
+  type FC,
+  type ReactNode,
+  type Ref,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   IconAlertTriangle,
   IconArrowDown,
@@ -18,6 +27,7 @@ import { DIAL_ICON_SIZE } from '@/constants/icon';
 import { DIAL_KIT_CLASS } from '@/constants/public-class-names';
 import { ElementSize } from '@/types/size';
 import { mergeClasses } from '@/utils/merge-classes';
+import { SchemaRendererContext } from '../context';
 
 export interface SchemaSectionProps {
   title: string;
@@ -35,6 +45,8 @@ export interface SchemaSectionProps {
   moveDownAriaLabel?: string;
   moveUpButtonRef?: Ref<HTMLButtonElement>;
   moveDownButtonRef?: Ref<HTMLButtonElement>;
+  /** RFC 6901 pointer of the value the section holds; registers it for errors and `focusPath`. */
+  pointer?: string;
 }
 
 /**
@@ -71,6 +83,7 @@ export interface SchemaSectionProps {
  * @param [moveDownAriaLabel='Move down'] - Accessible name of the move-down button
  * @param [moveUpButtonRef] - Ref to the move-up button, used to keep focus on a moved item
  * @param [moveDownButtonRef] - Ref to the move-down button, used to keep focus on a moved item
+ * @param [pointer] - Pointer of the value the section holds, so `focusPath` can expand and focus it
  */
 export const SchemaSection: FC<SchemaSectionProps> = ({
   title,
@@ -88,11 +101,23 @@ export const SchemaSection: FC<SchemaSectionProps> = ({
   moveDownAriaLabel = 'Move down',
   moveUpButtonRef,
   moveDownButtonRef,
+  pointer,
 }) => {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const contentId = useId();
   const isTopLevel = level === 0;
   const isMovable = onMoveUp !== undefined || onMoveDown !== undefined;
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const registerSection = useContext(SchemaRendererContext)?.registerSection;
+
+  useLayoutEffect(() => {
+    if (pointer === undefined || !registerSection) return undefined;
+    return registerSection(pointer, {
+      isExpanded: () => isExpanded,
+      expand: () => setIsExpanded(true),
+      getFocusTarget: () => toggleRef.current,
+    });
+  }, [pointer, registerSection, isExpanded]);
 
   return (
     <div
@@ -110,6 +135,7 @@ export const SchemaSection: FC<SchemaSectionProps> = ({
       >
         <button
           type="button"
+          ref={toggleRef}
           aria-expanded={isExpanded}
           aria-controls={isExpanded ? contentId : undefined}
           onClick={() => setIsExpanded((v) => !v)}

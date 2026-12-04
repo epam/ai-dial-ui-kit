@@ -39,6 +39,10 @@ export interface RadioGroupProps {
   error?: string;
   caption?: string;
   ariaLabel?: string;
+  /** Ids of elements outside the group that describe it, such as an error shown elsewhere. */
+  ariaDescribedBy?: string;
+  /** Marks the group `aria-invalid`, for an error shown outside it. */
+  invalid?: boolean;
   className?: string;
   optionsClassName?: string;
   radioClassName?: string;
@@ -86,6 +90,8 @@ export interface RadioGroupProps {
  * @param [error] - Error message rendered below the options
  * @param [caption] - Helper text rendered below the options when there is no `error`
  * @param [ariaLabel] - Names the group when there is no string `labelProps.label`
+ * @param [ariaDescribedBy] - Ids of elements outside the group that describe it
+ * @param [invalid] - Marks the group `aria-invalid`, for an error shown outside it
  * @param [className] - Additional classes for the outer container
  * @param [optionsClassName] - Additional classes for the options wrapper
  * @param [radioClassName] - Additional classes for every option's control row
@@ -103,6 +109,8 @@ export const RadioGroup: FC<RadioGroupProps> = ({
   error,
   caption,
   ariaLabel,
+  ariaDescribedBy,
+  invalid,
   className,
   optionsClassName,
   radioClassName,
@@ -134,8 +142,10 @@ export const RadioGroup: FC<RadioGroupProps> = ({
         aria-labelledby={labelText ? labelId : undefined}
         aria-label={labelText ? undefined : resolveAccessibleName(ariaLabel)}
         aria-describedby={
-          [errorId, captionId].filter(Boolean).join(' ') || undefined
+          [ariaDescribedBy, errorId, captionId].filter(Boolean).join(' ') ||
+          undefined
         }
+        aria-invalid={invalid || undefined}
         aria-disabled={disabled || undefined}
         className={mergeClasses(
           optionsWrapperBaseClassName,

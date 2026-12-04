@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test, vi } from 'vitest';
@@ -1108,13 +1109,99 @@ describe('Dial UI Kit :: SchemaRenderer (2.0)', () => {
   });
 
   describe('renderField', () => {
-    test('replaces the control but keeps the label', () => {
-      const renderField = vi.fn((path: string[], _schema, defaultElement) =>
-        path.join('.') === 'name' ? (
-          <span>custom control</span>
-        ) : (
-          defaultElement
-        ),
+    const settingsSchema: JsonSchema = {
+      properties: {
+        settings: {
+          title: 'Settings',
+          type: 'object',
+          required: ['name'],
+          properties: { name: { title: 'Name', type: 'string' } },
+        },
+      },
+    };
+
+    const isSettingsName = (path: string[]) =>
+      path.length === 2 && path[0] === 'settings' && path[1] === 'name';
+
+    const customControl: SchemaRendererProps['renderField'] = (
+      path,
+      _schema,
+      defaultElement,
+      field,
+    ) =>
+      isSettingsName(path) ? (
+        <input
+          data-custom="true"
+          id={field.fieldId}
+          aria-describedby={field.ariaDescribedBy || undefined}
+          aria-invalid={field.ariaInvalid}
+          value={typeof field.value === 'string' ? field.value : ''}
+          readOnly={field.readonly}
+          onChange={(event) => field.onChange(event.target.value)}
+        />
+      ) : (
+        defaultElement
+      );
+
+    test('custom control writes through the renderer', async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      const onPropertyChange = vi.fn();
+      render(
+        <SchemaRenderer
+          schema={settingsSchema}
+          skipUntouched
+          renderField={customControl}
+          onChange={onChange}
+          onPropertyChange={onPropertyChange}
+        />,
+      );
+
+      const input = screen.getByRole('textbox', { name: /^Name/ });
+      expect(input).toHaveAttribute('data-custom', 'true');
+      expect(screen.queryByText('1 error')).not.toBeInTheDocument();
+
+      await user.type(input, 'abc');
+
+      expect(input).toHaveValue('abc');
+      expect(onChange).toHaveBeenLastCalledWith({ settings: { name: 'abc' } });
+      expect(onPropertyChange).toHaveBeenLastCalledWith('settings', {
+        name: 'abc',
+      });
+
+      // the path counts as touched: clearing it shows the required error
+      await user.clear(input);
+      expect(input).toHaveAccessibleDescription('"Name" is required');
+    });
+
+    test('accessible custom control', async () => {
+      const user = userEvent.setup();
+      render(
+        <SchemaRenderer
+          schema={settingsSchema}
+          skipUntouched
+          renderField={customControl}
+        />,
+      );
+
+      const input = screen.getByRole('textbox', { name: /^Name/ });
+      expect(input).not.toHaveAttribute('aria-invalid', 'true');
+      await user.type(input, 'a');
+      await user.clear(input);
+
+      expect(input).toHaveAccessibleName(/^Name/);
+      expect(input).toHaveAccessibleDescription('"Name" is required');
+      expect(input).toHaveAttribute('aria-invalid', 'true');
+    });
+
+    test('existing three-argument override still replaces the control and keeps the label', () => {
+      const renderField = vi.fn(
+        (path: string[], _schema: unknown, defaultElement: ReactElement) =>
+          path.join('.') === 'name' ? (
+            <span>custom control</span>
+          ) : (
+            defaultElement
+          ),
       );
       renderFlat({ renderField });
 
@@ -1126,6 +1213,23 @@ describe('Dial UI Kit :: SchemaRenderer (2.0)', () => {
       expect(
         screen.getByRole('spinbutton', { name: 'Count' }),
       ).toBeInTheDocument();
+    });
+
+    test('an override returning the default element changes nothing', async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      renderFlat({
+        renderField: (_path, _schema, element) => element,
+        onChange,
+      });
+
+      const name = screen.getByRole('textbox', { name: /^Name/ });
+      await user.type(name, 'x');
+      expect(name).toHaveValue('x');
+      expect(onChange).toHaveBeenLastCalledWith(
+        expect.objectContaining({ name: 'x' }),
+      );
+      expect(screen.getByRole('switch', { name: 'Enabled' })).toBeChecked();
     });
   });
 

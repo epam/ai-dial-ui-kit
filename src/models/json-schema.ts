@@ -40,6 +40,7 @@ export interface JsonSchema extends JsonSchemaDef {
 }
 
 export interface ValidationError {
+  /** RFC 6901 JSON Pointer of the field, from the root value (`/items/0/name`). */
   path: string;
   message: string;
 }

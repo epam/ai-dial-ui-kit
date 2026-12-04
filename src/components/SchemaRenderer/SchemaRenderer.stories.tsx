@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
+import { NeutralButton } from '@/components/Button/ButtonWrappers';
+import { Input } from '@/components/Input/Input';
 import type { JsonSchema } from '@/models/json-schema';
 import {
   SchemaDisplayMode,
@@ -8,7 +10,7 @@ import {
   SchemaRendererVariant,
 } from '@/types/json-schema';
 import { SchemaRenderer } from './SchemaRenderer';
-import type { SchemaRendererProps } from './types';
+import type { SchemaRendererHandle, SchemaRendererProps } from './types';
 
 const primitivesSchema: JsonSchema = {
   properties: {
@@ -288,6 +290,10 @@ const meta = {
     },
     defaultValue: { control: 'object', description: 'Initial form value' },
     texts: { control: 'object', description: 'Overrides for visible strings' },
+    errors: {
+      control: 'object',
+      description: 'External messages keyed by JSON Pointer',
+    },
   },
   args: {
     schema: primitivesSchema,
@@ -398,17 +404,182 @@ export const ReadOnly: Story = {
 export const CustomRenderField: Story = {
   args: {
     variant: SchemaRendererVariant.Flat,
-    renderField: (path, _schema, defaultElement) =>
-      path.join('.') === 'name' ? (
-        <div className="flex flex-col gap-1">
-          {defaultElement}
-          <span className="dial-tiny-text text-secondary">
-            Rendered through `renderField`: the label and error stay, the
-            control can be wrapped or replaced.
-          </span>
+    skipUntouched: true,
+    renderField: (path, _schema, defaultElement, field) =>
+      path.length === 1 && path[0] === 'name' ? (
+        <div className="flex items-center gap-2">
+          <Input
+            id={field.fieldId}
+            aria-describedby={field.ariaDescribedBy || undefined}
+            aria-invalid={field.ariaInvalid}
+            invalid={field.ariaInvalid}
+            disabled={field.readonly}
+            value={typeof field.value === 'string' ? field.value : ''}
+            onChange={(next) => field.onChange(next || undefined)}
+            containerClassName="flex-1"
+          />
+          <NeutralButton
+            label="Suggest"
+            disabled={field.readonly}
+            onClick={() => field.onChange('assistant-prod')}
+          />
         </div>
       ) : (
         defaultElement
       ),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The fourth `renderField` argument, `field`, binds a custom control to the form: `value` and `onChange` write through the renderer like a built-in control (the value panel updates, the field counts as touched), and `fieldId`, `ariaDescribedBy` and `ariaInvalid` link it to the label and the required error the renderer keeps drawing. Clear the name to see the error.',
+      },
+    },
+  },
+};
+
+const publishedConfig = { name: 'Published name', count: 3, enabled: true };
+
+const ControlledSchemaRenderer = (args: SchemaRendererProps) => {
+  const [value, setValue] = useState<Record<string, unknown>>(publishedConfig);
+
+  return (
+    <div className="flex w-[640px] max-w-full flex-col gap-4">
+      <div>
+        <NeutralButton
+          label="Reset to published"
+          onClick={() => setValue(publishedConfig)}
+        />
+      </div>
+      <SchemaRenderer {...args} value={value} onChange={setValue} />
+      <pre className="dial-code-text overflow-auto rounded-lg border border-tertiary bg-layer-sunken p-3 text-secondary">
+        {JSON.stringify(value, null, 2)}
+      </pre>
+    </div>
+  );
+};
+
+export const ControlledValue: Story = {
+  args: { variant: SchemaRendererVariant.Flat },
+  render: (args) => <ControlledSchemaRenderer {...args} />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With `value`, the consumer owns the form value: edit a field, then reset it from outside without remounting. A controlled form injects no schema defaults and does not call `onDefaultValues`, so fields without a value stay empty.',
+      },
+    },
+  },
+};
+
+export const ExternalErrors: Story = {
+  args: {
+    schema: nestedSchema,
+    variant: SchemaRendererVariant.Flat,
+    defaultValue: {
+      service: { name: 'Billing', connection: { host: 'billing' } },
+      tags: ['internal', ''],
+    },
+    errors: {
+      '/service/name': ['Name is already taken.'],
+      '/service/connection/host': ['Host must be a fully qualified name.'],
+      '/service/connection/proxy': ['Proxy settings are no longer supported.'],
+      '/tags/1': ['A tag cannot be empty.'],
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`errors` maps RFC 6901 JSON Pointers to messages the consumer already localized, for example from a server. Each shows under its field, is linked to the control as its description, and counts in the badge of every section above it, collapsed or not. `/service/connection/proxy` has no field, so it shows at the nearest rendered ancestor, the connection section.',
+      },
+    },
+  },
+};
+
+const FocusPathSchemaRenderer = (args: SchemaRendererProps) => {
+  const ref = useRef<SchemaRendererHandle>(null);
+  const targets: { label: string; path: string[] }[] = [
+    { label: 'Focus host', path: ['service', 'connection', 'host'] },
+    { label: 'Focus TLS', path: ['service', 'connection', 'secure'] },
+    { label: 'Focus tag 2', path: ['tags', '1'] },
+  ];
+
+  return (
+    <div className="flex w-[640px] max-w-full flex-col gap-4">
+      <div className="flex flex-wrap gap-2">
+        {targets.map(({ label, path }) => (
+          <NeutralButton
+            key={label}
+            label={label}
+            onClick={() => void ref.current?.focusPath(path)}
+          />
+        ))}
+      </div>
+      <SchemaRenderer {...args} ref={ref} />
+    </div>
+  );
+};
+
+export const FocusPath: Story = {
+  args: {
+    schema: nestedSchema,
+    defaultExpanded: false,
+    defaultValue: {
+      service: { name: 'Billing', connection: { host: 'billing.internal' } },
+      tags: ['internal', 'pci'],
+    },
+  },
+  render: (args) => <FocusPathSchemaRenderer {...args} />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The `ref` handle's `focusPath(path)` expands every collapsed section on the way, focuses the field and scrolls it into view, without animation under reduced motion. It resolves `false` when nothing on the path is rendered. Use it to jump from an issue list to the field.",
+      },
+    },
+  },
+};
+
+export const DottedPropertyNames: Story = {
+  args: {
+    variant: SchemaRendererVariant.Flat,
+    skipUntouched: true,
+    schema: {
+      properties: {
+        config: {
+          title: 'Config',
+          type: 'object',
+          required: ['announcement.title'],
+          properties: {
+            'announcement.title': {
+              title: 'Announcement title (key "announcement.title")',
+              type: 'string',
+            },
+            announcement: {
+              title: 'Announcement',
+              type: 'object',
+              required: ['title'],
+              properties: {
+                title: {
+                  title: 'Title (key "announcement" → "title")',
+                  type: 'string',
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    defaultValue: { config: { announcement: {} } },
+    errors: { '/config/announcement.title': ['Too long'] },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Paths are segment arrays, encoded as JSON Pointers, so a property named `announcement.title` and the nested `announcement` → `title` never share touched state, required errors or external errors. Type in either field and clear it: only that field shows its required error.',
+      },
+    },
   },
 };
