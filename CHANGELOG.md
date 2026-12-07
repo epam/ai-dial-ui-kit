@@ -31,6 +31,12 @@ Versions match the git tags on the `development` branch.
 
 - **`RadioGroup` (2.0) — `ariaDescribedBy` and `invalid`** — an error drawn outside the group could not be linked to it. `ariaDescribedBy` adds ids to the group's description and `invalid` sets `aria-invalid` on it. Additive.
 
+- **`useSkeletonTiming` — `crossfade` option, `SKELETON_REVEAL_DURATION_MS` exported** — the design asks for a crossfade from the skeleton to its content, but the skeleton was removed the moment the content mounted and only the content faded in. With `crossfade: true` a shown skeleton stays mounted for `SKELETON_REVEAL_DURATION_MS` (180 ms), laid over the content with `absolute inset-0`, letting clicks through, and fades out while the content fades in; under reduced motion it is removed at once, and a new load ends the fade-out immediately. The element that holds both the skeleton and the content must be `relative`. `SKELETON_REVEAL_DURATION_MS` replaces copies of the 180 ms in consumers that drop the reveal class from items that remount. Without `crossfade`, nothing changes. Additive.
+
+### Changed
+
+- **`SKELETON_BAR_WIDTHS` — the design's 40% / 70% / 100% rhythm** — the widths were `70%, 45%, 60%, 85%, 50%`, which did not follow the design's "about 40% / 70% / 100%". They are now `70%, 40%, 100%, 70%, 40%`: the same five entries, so code that indexes the tuple still compiles, ordered so neighbouring rows never share a width, including where the cycle wraps. The first entry, and with it the default `SkeletonListRow` `textWidth`, stays `70%`. Skeletons that cycle the constant, including `SkeletonListRows` and the `Grid` loading skeleton, change width; nothing else changes. Visual only.
+
 ### Fixed
 
 - **`SchemaRenderer` (2.0) — dotted property names no longer share state with nested ones** — touched and required-error state was keyed by dot-joined paths, so a property named `announcement.title` and the nested `announcement` → `title` were the same field to the form, and array items used two spellings (`a.0`, `a[0]`). Paths are now segment arrays encoded as RFC 6901 pointers, so names containing `.`, `/`, `~`, or nothing never collide. The internal `ValidationError.path` is now a pointer; the renderer never emitted it. Requested in [#1028](https://github.com/epam/ai-dial-ui-kit/issues/1028).

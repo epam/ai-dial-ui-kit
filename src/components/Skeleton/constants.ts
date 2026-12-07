@@ -20,8 +20,16 @@ export const SKELETON_CIRCLE_SIZE_CARD = 48;
 export const SKELETON_SHORT_BAR_WIDTH = 120;
 
 /**
- * Bar widths to cycle through, so the result reads like real text. Fixed, not
+ * Bar widths to cycle through, so the result reads like real text. They follow
+ * the design's rhythm of about 40% / 70% / 100%, ordered so that neighbouring
+ * rows never share a width, including where the cycle wraps. Fixed, not
  * random: `Math.random()` gives a different look on every render and a
  * hydration mismatch on the server. Index with `(row + column) % length`.
  */
-export const SKELETON_BAR_WIDTHS = ['70%', '45%', '60%', '85%', '50%'] as const;
+export const SKELETON_BAR_WIDTHS = [
+  '70%',
+  '40%',
+  '100%',
+  '70%',
+  '40%',
+] as const;
