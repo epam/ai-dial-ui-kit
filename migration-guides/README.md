@@ -42,6 +42,7 @@ migration-guides/
 | 0.18.0 | [remove-v1-components](0.18.0/remove-v1-components.md) | 1.0 `Dial*` components, their types and `.dial-*` CSS classes are removed; use the 2.0 components |
 | 0.18.0 | [remove-deprecated-color-tokens](0.18.0/remove-deprecated-color-tokens.md) | Deprecated Tailwind colour tokens (`bg-layer-*`, `text-accent-*`, `bg-controls-*`, …) are removed |
 | 0.18.0 | [skeleton-bar-widths-design-rhythm](0.18.0/skeleton-bar-widths-design-rhythm.md) | `SKELETON_BAR_WIDTHS` is the design's `40%, 70%, 100%`; reading `[3]` or `[4]` no longer compiles |
+| 0.18.0 | [analytics-loading-skeleton](0.18.0/analytics-loading-skeleton.md) | `AnalyticsCard`, `AnalyticsBar`, `AnalyticsBarGroup` and `AnalyticsHistogram` draw a timed skeleton instead of a `Spinner` while `isLoading`; new `loadingLabel` |
 
 ---
 

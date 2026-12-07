@@ -1,10 +1,14 @@
 import type { FC, ReactNode } from 'react';
 
 import { DEFAULT_ANALYTICS_BAR_COLOR_MAP } from '@/components/Analytics/Bar/utils';
+import { Skeleton } from '@/components/Skeleton/Skeleton';
+import { SkeletonShimmer } from '@/components/Skeleton/SkeletonShimmer';
+import { SKELETON_BAR_WIDTHS } from '@/components/Skeleton/constants';
 import { Tooltip } from '@/components/Tooltip/Tooltip';
-import { Spinner } from '@/components/Spinner/Spinner';
 import { DIAL_KIT_CLASS } from '@/constants/public-class-names';
+import { useSkeletonTiming } from '@/hooks/use-skeleton-timing';
 import type { AnalyticsBarColorStop } from '@/models/analytics';
+import { SkeletonTone, SkeletonVariant } from '@/types/skeleton';
 import { TooltipPlacement } from '@/types/tooltip';
 import { mergeClasses } from '@/utils/merge-classes';
 import {
@@ -36,8 +40,17 @@ export interface AnalyticsHistogramProps {
   valueTitle?: string;
   /** When `true`, renders each column's count inside its bar. */
   showCount?: boolean;
-  /** Renders a loader in place of the histogram while the data is being fetched. */
+  /**
+   * Renders a skeleton in place of the columns while the data is being
+   * fetched: one column per band of `colorMap`. The title and the interval
+   * labels, which come from `colorMap`, stay.
+   */
   isLoading?: boolean;
+  /**
+   * Announced while the skeleton is shown. Defaults to `'Loading'`; pass `''`
+   * when the page announces the load once for all its charts.
+   */
+  loadingLabel?: string;
   /** Additional CSS classes for the outer container. */
   className?: string;
   /** Second set of values to overlay in compare mode. Primary bars are striped; compare bars are solid. */
@@ -94,7 +107,8 @@ const buildCompareTooltip = (
  * @param [colorMap=DEFAULT_ANALYTICS_BAR_COLOR_MAP] - Color bands defining the columns.
  * @param [valueTitle='values'] - Noun used in the hover tooltip.
  * @param [showCount] - When `true`, renders each column's count inside its bar.
- * @param [isLoading] - Renders a loader in place of the histogram while the data is being fetched.
+ * @param [isLoading] - Renders a skeleton in place of the columns while the data is being fetched, timed by `useSkeletonTiming`.
+ * @param [loadingLabel='Loading'] - Announced while the skeleton is shown; `''` announces nothing.
  * @param [className] - Additional CSS classes for the outer container.
  * @param [compareValues] - Second set of values; enables compare mode (primary striped, compare solid).
  * @param [valueSetLabel] - Label for the primary values set (compare mode tooltip).
@@ -107,11 +121,18 @@ export const AnalyticsHistogram: FC<AnalyticsHistogramProps> = ({
   valueTitle = 'values',
   showCount,
   isLoading,
+  loadingLabel = 'Loading',
   className,
   compareValues,
   valueSetLabel,
   compareValueSetLabel,
 }) => {
+  const {
+    showPlaceholder: showChartSkeleton,
+    showSkeleton,
+    placeholderClassName,
+    contentClassName,
+  } = useSkeletonTiming(Boolean(isLoading));
   const rawPrimaryColumns = buildHistogramColumns(values, colorMap);
   const rawCompareColumns = compareValues
     ? buildHistogramColumns(compareValues, colorMap)
@@ -185,6 +206,20 @@ export const AnalyticsHistogram: FC<AnalyticsHistogramProps> = ({
     );
   };
 
+  // The interval labels come from `colorMap`, not from the loaded values, so they stay while loading.
+  const xAxis = (
+    <div data-histogram-x-axis className="flex gap-1">
+      {columns.map((column, index) => (
+        <span
+          key={index}
+          className="dial-caption-text flex-1 text-center text-secondary"
+        >
+          {formatHistogramColumnLabel(column.from, column.to)}
+        </span>
+      ))}
+    </div>
+  );
+
   return (
     <div
       className={mergeClasses(
@@ -195,15 +230,38 @@ export const AnalyticsHistogram: FC<AnalyticsHistogramProps> = ({
     >
       <span className="dial-small-text text-primary">{title}</span>
 
-      {isLoading ? (
-        <div
-          className="flex items-center justify-center"
-          style={{ height: HISTOGRAM_HEIGHT_PX }}
-        >
-          <Spinner size={18} fullWidth={false} />
+      {showChartSkeleton ? (
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1">
+          <div />
+          {/* One column per band, heights in the 40 / 70 / 100% rhythm of the bar widths. */}
+          <SkeletonShimmer
+            label={showSkeleton ? loadingLabel : undefined}
+            className={mergeClasses(
+              'flex items-end gap-1',
+              placeholderClassName,
+            )}
+            style={{ height: HISTOGRAM_HEIGHT_PX }}
+          >
+            {columns.map((_, index) => (
+              <Skeleton
+                key={index}
+                variant={SkeletonVariant.Rectangular}
+                height={SKELETON_BAR_WIDTHS[index % SKELETON_BAR_WIDTHS.length]}
+                tone={index % 2 === 0 ? SkeletonTone.Sunken : SkeletonTone.Base}
+                className="min-w-0 flex-1 rounded-xs"
+              />
+            ))}
+          </SkeletonShimmer>
+          <div />
+          {xAxis}
         </div>
       ) : (
-        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1">
+        <div
+          className={mergeClasses(
+            'grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1',
+            contentClassName,
+          )}
+        >
           <div
             data-histogram-y-axis
             aria-hidden="true"
@@ -324,16 +382,7 @@ export const AnalyticsHistogram: FC<AnalyticsHistogramProps> = ({
           </div>
 
           <div />
-          <div data-histogram-x-axis className="flex gap-1">
-            {columns.map((column, index) => (
-              <span
-                key={index}
-                className="dial-caption-text flex-1 text-center text-secondary"
-              >
-                {formatHistogramColumnLabel(column.from, column.to)}
-              </span>
-            ))}
-          </div>
+          {xAxis}
         </div>
       )}
     </div>
