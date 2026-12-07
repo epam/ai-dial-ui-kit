@@ -98,6 +98,19 @@ this file; do not duplicate the rubric there.
    - `dangerouslySetInnerHTML`, `eval`, dynamic `Function`, or unsanitized HTML
      paths are explicitly justified; markdown/JSON viewers stay sandboxed.
 
+9. **Loading states** (AGENTS.md "Loading states")
+   - Data that loads is replaced by a skeleton, not a `Spinner`; a spinner is
+     only for an action in progress, and never runs at full strength beside a
+     shimmer.
+   - The skeleton is built from `SkeletonShimmer` (one per region), `Skeleton`
+     with a `SkeletonTone` and the `SKELETON_*` sizes: flag custom skeleton
+     colours, radii, keyframes or `animate-pulse`.
+   - Titles, labels and controls stay real outside the shimmer; the skeleton
+     holds the content's height.
+   - Timing comes from `useSkeletonTiming`, never a component `setTimeout`;
+     the announcement is a localised `loadingLabel` / `labels.loading`, passed
+     only while `showSkeleton` is `true`.
+
 ## Output format
 
 Produce exactly three sections, in this order:
