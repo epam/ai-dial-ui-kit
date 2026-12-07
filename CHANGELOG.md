@@ -36,6 +36,10 @@ Versions match the git tags on the `development` branch.
 
 - **`useSkeletonTiming` — `crossfade` option, `SKELETON_REVEAL_DURATION_MS` exported** — the design asks for a crossfade from the skeleton to its content, but the skeleton was removed the moment the content mounted and only the content faded in. With `crossfade: true` a shown skeleton stays mounted for `SKELETON_REVEAL_DURATION_MS` (180 ms), laid over the content with `absolute inset-0`, letting clicks through, and fades out while the content fades in; under reduced motion it is removed at once, and a new load ends the fade-out immediately. The element that holds both the skeleton and the content must be `relative`. `SKELETON_REVEAL_DURATION_MS` replaces copies of the 180 ms in consumers that drop the reveal class from items that remount. Without `crossfade`, nothing changes. Additive.
 
+### Changed
+
+- **`SelectedEntityCard` — the loading skeleton follows the kit's skeleton rules** — the skeleton had its own `bg-control-neutral-active` fill and 12 / 16 px bars, and no shimmer, timing or announcement. It is now a `SkeletonShimmer` with `SkeletonTone` tones, 20 px bars and an icon circle the size of the icon, timed by `useSkeletonTiming`: drawn only when loading outlasts `SKELETON_DELAY_MS`, kept at least `SKELETON_MIN_DURATION_MS`, then the identity fades in. The new `labels.loading` (default `'Loading'`, `''` for none) is announced while it is drawn. Additive.
+
 ### Fixed
 
 - **`SchemaRenderer` (2.0) — dotted property names no longer share state with nested ones** — touched and required-error state was keyed by dot-joined paths, so a property named `announcement.title` and the nested `announcement` → `title` were the same field to the form, and array items used two spellings (`a.0`, `a[0]`). Paths are now segment arrays encoded as RFC 6901 pointers, so names containing `.`, `/`, `~`, or nothing never collide. The internal `ValidationError.path` is now a pointer; the renderer never emitted it. Requested in [#1028](https://github.com/epam/ai-dial-ui-kit/issues/1028).
