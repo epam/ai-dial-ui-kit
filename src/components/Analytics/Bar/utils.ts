@@ -36,6 +36,12 @@ export const getAnalyticsBarRatio = (
  */
 export const ANALYTICS_BAR_PROJECTION_OPACITY = 0.35;
 
+/**
+ * Width of the value skeleton: the value label's minimum width in the inline
+ * layout, so the skeleton takes the place of a short value such as `82%`.
+ */
+export const ANALYTICS_BAR_VALUE_SKELETON_WIDTH = '5ch';
+
 /** Start and width of the projected segment, as ratios of the track (0–1). */
 export interface AnalyticsBarProjection {
   /** Where the segment starts: the end of the fill. */

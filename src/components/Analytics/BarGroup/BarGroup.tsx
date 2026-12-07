@@ -2,11 +2,87 @@ import { Fragment, type FC, type ReactNode } from 'react';
 
 import { Accordion } from '@/components/Accordion/Accordion';
 import { AnalyticsBar } from '@/components/Analytics/Bar/Bar';
+import { ANALYTICS_BAR_VALUE_SKELETON_WIDTH } from '@/components/Analytics/Bar/utils';
+import { Skeleton } from '@/components/Skeleton/Skeleton';
+import { SkeletonShimmer } from '@/components/Skeleton/SkeletonShimmer';
+import {
+  SKELETON_BAR_CLASS_NAME,
+  SKELETON_BAR_HEIGHT,
+  SKELETON_BAR_WIDTHS,
+  SKELETON_SHORT_BAR_WIDTH,
+} from '@/components/Skeleton/constants';
 import { Tooltip } from '@/components/Tooltip/Tooltip';
-import { Spinner } from '@/components/Spinner/Spinner';
 import { DIAL_KIT_CLASS } from '@/constants/public-class-names';
+import { useSkeletonTiming } from '@/hooks/use-skeleton-timing';
 import type { AnalyticsBarColorStop } from '@/models/analytics';
+import { SkeletonTone, SkeletonVariant } from '@/types/skeleton';
 import { mergeClasses } from '@/utils/merge-classes';
+
+/** Entries drawn while loading when `data` has none to mirror yet. */
+const SKELETON_ENTRY_COUNT = 3;
+
+const toneAt = (index: number): SkeletonTone =>
+  index % 2 === 0 ? SkeletonTone.Sunken : SkeletonTone.Base;
+
+const TextBar: FC<{ width: string | number; tone: SkeletonTone }> = ({
+  width,
+  tone,
+}) => (
+  <Skeleton
+    variant={SkeletonVariant.Text}
+    width={width}
+    height={SKELETON_BAR_HEIGHT}
+    tone={tone}
+    className={mergeClasses(SKELETON_BAR_CLASS_NAME, 'min-w-0 max-w-full')}
+  />
+);
+
+/**
+ * One `AnalyticsBar` in outline: its title, its value and its track, laid out
+ * like the bar (stacked or inline). `titleWidth` `null` leaves the title out.
+ */
+const BarSkeleton: FC<{
+  titleWidth: string | number | null;
+  tone: SkeletonTone;
+  inline?: boolean;
+}> = ({ titleWidth, tone, inline }) => {
+  const titleBar =
+    titleWidth == null ? null : <TextBar width={titleWidth} tone={tone} />;
+  const valueBar = (
+    <div className="shrink-0">
+      <TextBar width={ANALYTICS_BAR_VALUE_SKELETON_WIDTH} tone={tone} />
+    </div>
+  );
+  const track = (
+    <Skeleton
+      variant={SkeletonVariant.Rectangular}
+      tone={SkeletonTone.Base}
+      className={mergeClasses('w-full rounded-xs', inline ? 'h-1' : 'h-2')}
+    />
+  );
+
+  if (inline) {
+    return (
+      <div className="flex flex-row items-center gap-2">
+        <div className="w-1/2 min-w-0">{titleBar}</div>
+        <div className="flex w-1/2 flex-row items-center gap-2">
+          <div className="min-w-0 flex-1">{track}</div>
+          {valueBar}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex flex-row items-center justify-between gap-2">
+        <div className="min-w-0 flex-1">{titleBar}</div>
+        {valueBar}
+      </div>
+      {track}
+    </div>
+  );
+};
 
 export interface AnalyticsBarGroupProps {
   /** Title passed to the accordion header. */
@@ -45,8 +121,17 @@ export interface AnalyticsBarGroupProps {
    * the accordion header has no toggle or chevron icon.
    */
   nonCollapsible?: boolean;
-  /** Renders a loader in place of the bars while the data is being fetched. */
+  /**
+   * Renders a skeleton in place of the bars while the data is being fetched:
+   * one outline per entry of `data` (three when it has none yet). The
+   * accordion header stays.
+   */
   isLoading?: boolean;
+  /**
+   * Announced while the skeleton is shown. Defaults to `'Loading'`; pass `''`
+   * when the page announces the load once for all its groups.
+   */
+  loadingLabel?: string;
   /**
    * Invoked with the entry key and value when a bar is clicked. When set, each
    * bar becomes an interactive button. In compare mode the whole entry (label,
@@ -100,7 +185,8 @@ export interface AnalyticsBarGroupProps {
  * @param [colorMap] - Color map passed to every bar.
  * @param [defaultExpanded=true] - Whether the accordion is expanded initially.
  * @param [nonCollapsible] - Renders the group permanently expanded without a toggle or chevron.
- * @param [isLoading] - Renders a loader in place of the bars while the data is being fetched.
+ * @param [isLoading] - Renders a skeleton in place of the bars while the data is being fetched, timed by `useSkeletonTiming`.
+ * @param [loadingLabel='Loading'] - Announced while the skeleton is shown; `''` announces nothing.
  * @param [onBarClick] - Invoked with the entry key and value when a bar (or, in compare mode, the whole entry) is clicked.
  * @param [inline] - Renders every bar on a single row (50% title, 50% bar + value).
  * @param [barTitleClassName] - Additional CSS classes for each bar's title label.
@@ -121,6 +207,7 @@ export const AnalyticsBarGroup: FC<AnalyticsBarGroupProps> = ({
   defaultExpanded = true,
   nonCollapsible,
   isLoading,
+  loadingLabel = 'Loading',
   onBarClick,
   inline,
   barTitleClassName,
@@ -153,6 +240,54 @@ export const AnalyticsBarGroup: FC<AnalyticsBarGroupProps> = ({
       'group-hover:bg-control-accent-alpha group-focus-visible:bg-control-accent-alpha',
     barClassName,
   );
+  const listClassName = mergeClasses(
+    'flex flex-col',
+    compareData ? 'gap-4' : inline ? 'gap-2' : 'gap-3',
+  );
+  const {
+    showPlaceholder: showBarsSkeleton,
+    showSkeleton,
+    placeholderClassName,
+    contentClassName,
+  } = useSkeletonTiming(Boolean(isLoading));
+  const skeletonEntryCount =
+    (compareData ? compareKeys : entries).length || SKELETON_ENTRY_COUNT;
+  const compareLabelWidth = compareLabels ? SKELETON_SHORT_BAR_WIDTH : null;
+
+  const skeleton = (
+    <SkeletonShimmer
+      label={showSkeleton ? loadingLabel : undefined}
+      className={mergeClasses(listClassName, placeholderClassName)}
+    >
+      {Array.from({ length: skeletonEntryCount }, (_, index) => {
+        const width = SKELETON_BAR_WIDTHS[index % SKELETON_BAR_WIDTHS.length];
+        return compareData ? (
+          <div key={index} className={compareEntryClassName}>
+            <TextBar width={width} tone={toneAt(index)} />
+            <div className="flex flex-col gap-1.5 pl-2">
+              <BarSkeleton
+                titleWidth={compareLabelWidth}
+                tone={SkeletonTone.Base}
+                inline={inline}
+              />
+              <BarSkeleton
+                titleWidth={compareLabelWidth}
+                tone={SkeletonTone.Base}
+                inline={inline}
+              />
+            </div>
+          </div>
+        ) : (
+          <BarSkeleton
+            key={index}
+            titleWidth={width}
+            tone={toneAt(index)}
+            inline={inline}
+          />
+        );
+      })}
+    </SkeletonShimmer>
+  );
 
   return (
     <Accordion
@@ -162,147 +297,143 @@ export const AnalyticsBarGroup: FC<AnalyticsBarGroupProps> = ({
       nonCollapsible={nonCollapsible}
       className={mergeClasses(className, DIAL_KIT_CLASS.analyticsBarGroup)}
     >
-      <div
-        className={mergeClasses(
-          'flex flex-col',
-          compareData ? 'gap-4' : inline ? 'gap-2' : 'gap-3',
-        )}
-      >
-        {isLoading ? (
-          <Spinner size={18} fullWidth={false} className="self-center" />
-        ) : compareData ? (
-          compareKeys.map((key) => {
-            const value = key in data ? data[key] : null;
-            const compareValue = key in compareData ? compareData[key] : null;
-            const canComputeDelta =
-              typeof value === 'number' && typeof compareValue === 'number';
-            const delta = canComputeDelta
-              ? parseFloat((compareValue - value).toFixed(3))
-              : null;
-            const showDelta = delta != null && delta !== 0;
-            const isPositive = showDelta && delta > 0;
-            const deltaLabel = !showDelta
-              ? null
-              : isPositive
-                ? `+${delta}`
-                : String(delta);
+      {showBarsSkeleton ? (
+        skeleton
+      ) : (
+        <div className={mergeClasses(listClassName, contentClassName)}>
+          {compareData
+            ? compareKeys.map((key) => {
+                const value = key in data ? data[key] : null;
+                const compareValue =
+                  key in compareData ? compareData[key] : null;
+                const canComputeDelta =
+                  typeof value === 'number' && typeof compareValue === 'number';
+                const delta = canComputeDelta
+                  ? parseFloat((compareValue - value).toFixed(3))
+                  : null;
+                const showDelta = delta != null && delta !== 0;
+                const isPositive = showDelta && delta > 0;
+                const deltaLabel = !showDelta
+                  ? null
+                  : isPositive
+                    ? `+${delta}`
+                    : String(delta);
 
-            const barDescription = barDescriptions?.[key];
-            const barLabel = (
-              <span className="dial-small-text text-secondary">{key}</span>
-            );
+                const barDescription = barDescriptions?.[key];
+                const barLabel = (
+                  <span className="dial-small-text text-secondary">{key}</span>
+                );
 
-            const entryContent = (
-              <>
-                <div className="flex items-center gap-2">
-                  {barDescription ? (
-                    <Tooltip tooltip={barDescription}>{barLabel}</Tooltip>
-                  ) : (
-                    barLabel
-                  )}
-                  {deltaLabel != null && (
-                    <span
+                const entryContent = (
+                  <>
+                    <div className="flex items-center gap-2">
+                      {barDescription ? (
+                        <Tooltip tooltip={barDescription}>{barLabel}</Tooltip>
+                      ) : (
+                        barLabel
+                      )}
+                      {deltaLabel != null && (
+                        <span
+                          className={mergeClasses(
+                            'dial-tiny-semi-text rounded-[120px] border border-transparent px-2',
+                            isPositive
+                              ? 'bg-success text-success'
+                              : 'bg-error text-error',
+                          )}
+                        >
+                          {deltaLabel}
+                        </span>
+                      )}
+                    </div>
+                    <div className={compareBarsClassName}>
+                      <AnalyticsBar
+                        title={compareLabels?.[0]}
+                        value={value}
+                        maxValue={maxValue}
+                        colorMap={colorMap}
+                        inline={inline}
+                        titleClassName={compareLabelClass}
+                        ariaLabel={key}
+                      />
+                      <AnalyticsBar
+                        title={compareLabels?.[1]}
+                        value={compareValue}
+                        maxValue={maxValue}
+                        colorMap={colorMap}
+                        inline={inline}
+                        titleClassName={compareLabelClass}
+                        ariaLabel={`${key} compare`}
+                      />
+                    </div>
+                  </>
+                );
+
+                if (onBarClick) {
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => onBarClick(key, value)}
                       className={mergeClasses(
-                        'dial-tiny-semi-text rounded-[120px] border border-transparent px-2',
-                        isPositive
-                          ? 'bg-success text-success'
-                          : 'bg-error text-error',
+                        compareEntryClassName,
+                        barClickClassName,
                       )}
                     >
-                      {deltaLabel}
-                    </span>
-                  )}
-                </div>
-                <div className={compareBarsClassName}>
+                      {entryContent}
+                    </button>
+                  );
+                }
+
+                return (
+                  <div key={key} className={compareEntryClassName}>
+                    {entryContent}
+                  </div>
+                );
+              })
+            : entries.map(([key, value]) => {
+                const bar = (
                   <AnalyticsBar
-                    title={compareLabels?.[0]}
+                    title={key}
                     value={value}
                     maxValue={maxValue}
                     colorMap={colorMap}
                     inline={inline}
-                    titleClassName={compareLabelClass}
-                    ariaLabel={key}
+                    titleClassName={effectiveTitleClass}
+                    valueClassName={barValueClassName}
+                    className={barClassName}
                   />
-                  <AnalyticsBar
-                    title={compareLabels?.[1]}
-                    value={compareValue}
-                    maxValue={maxValue}
-                    colorMap={colorMap}
-                    inline={inline}
-                    titleClassName={compareLabelClass}
-                    ariaLabel={`${key} compare`}
-                  />
-                </div>
-              </>
-            );
+                );
 
-            if (onBarClick) {
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => onBarClick(key, value)}
-                  className={mergeClasses(
-                    compareEntryClassName,
-                    barClickClassName,
-                  )}
-                >
-                  {entryContent}
-                </button>
-              );
-            }
+                const inner = onBarClick ? (
+                  <button
+                    type="button"
+                    onClick={() => onBarClick(key, value)}
+                    className={barClickClassName}
+                  >
+                    {bar}
+                  </button>
+                ) : (
+                  bar
+                );
 
-            return (
-              <div key={key} className={compareEntryClassName}>
-                {entryContent}
-              </div>
-            );
-          })
-        ) : (
-          entries.map(([key, value]) => {
-            const bar = (
-              <AnalyticsBar
-                title={key}
-                value={value}
-                maxValue={maxValue}
-                colorMap={colorMap}
-                inline={inline}
-                titleClassName={effectiveTitleClass}
-                valueClassName={barValueClassName}
-                className={barClassName}
-              />
-            );
+                const barTooltip = barDescriptions?.[key];
 
-            const inner = onBarClick ? (
-              <button
-                type="button"
-                onClick={() => onBarClick(key, value)}
-                className={barClickClassName}
-              >
-                {bar}
-              </button>
-            ) : (
-              bar
-            );
+                if (!barTooltip) {
+                  return <Fragment key={key}>{inner}</Fragment>;
+                }
 
-            const barTooltip = barDescriptions?.[key];
-
-            if (!barTooltip) {
-              return <Fragment key={key}>{inner}</Fragment>;
-            }
-
-            return (
-              <Tooltip
-                key={key}
-                tooltip={barTooltip}
-                triggerClassName="flex flex-col"
-              >
-                {inner}
-              </Tooltip>
-            );
-          })
-        )}
-      </div>
+                return (
+                  <Tooltip
+                    key={key}
+                    tooltip={barTooltip}
+                    triggerClassName="flex flex-col"
+                  >
+                    {inner}
+                  </Tooltip>
+                );
+              })}
+        </div>
+      )}
     </Accordion>
   );
 };

@@ -1,13 +1,21 @@
 import type { FC, ReactNode } from 'react';
 
 import { Badge } from '@/components/Badge/Badge';
-import { Spinner } from '@/components/Spinner/Spinner';
+import { Skeleton } from '@/components/Skeleton/Skeleton';
+import { SkeletonShimmer } from '@/components/Skeleton/SkeletonShimmer';
+import {
+  SKELETON_BAR_CLASS_NAME,
+  SKELETON_BAR_HEIGHT,
+} from '@/components/Skeleton/constants';
 import { DIAL_KIT_CLASS } from '@/constants/public-class-names';
+import { useSkeletonTiming } from '@/hooks/use-skeleton-timing';
 import type { AnalyticsBarColorStop } from '@/models/analytics';
 import { BadgeColor, BadgeVariant } from '@/types/badge';
+import { SkeletonTone, SkeletonVariant } from '@/types/skeleton';
 import { mergeClasses } from '@/utils/merge-classes';
 import {
   ANALYTICS_BAR_PROJECTION_OPACITY,
+  ANALYTICS_BAR_VALUE_SKELETON_WIDTH,
   DEFAULT_ANALYTICS_BAR_COLOR_MAP,
   getAnalyticsBarColor,
   getAnalyticsBarProjection,
@@ -37,10 +45,15 @@ export interface AnalyticsBarProps {
    */
   error?: boolean;
   /**
-   * Renders the loading state: a loader replaces the value label and the bar shows
-   * an empty track while the value is being fetched.
+   * Renders the loading state: a skeleton replaces the value label and the bar
+   * shows an empty track while the value is being fetched. The title stays.
    */
   isLoading?: boolean;
+  /**
+   * Announced while the skeleton is shown. Defaults to `'Loading'`; pass `''`
+   * when the page announces the load once for all its bars.
+   */
+  loadingLabel?: string;
   /** Optional label rendered above the bar, on the left. */
   title?: ReactNode;
   /**
@@ -114,8 +127,9 @@ export interface AnalyticsBarProps {
  * @param [value] - Current value used to size and color the bar. Pass `null` for no data (em dash, no bar). Omit when `error` is set.
  * @param [maxValue=1] - Upper bound of the scale.
  * @param [projectedValue] - A lighter segment that extends the fill up to this value (fill color at 35% opacity, capped at `maxValue`). Hidden at or below `value`, when `value` is null or <= 0, and in the error and loading states. Decorative: state the projection in text.
- * @param [error] - Renders the error state (error-colored bar + error tag).
- * @param [isLoading] - Renders the loading state (loader + empty track).
+ * @param [error] - Renders the error state (error-colored bar + error tag). Wins over `isLoading`.
+ * @param [isLoading] - Renders the loading state (value skeleton + empty track), timed by `useSkeletonTiming`.
+ * @param [loadingLabel='Loading'] - Announced while the skeleton is shown; `''` announces nothing.
  * @param [title] - Optional label rendered above the bar, on the left.
  * @param [valueLabel] - Text rendered above the bar, on the right. Defaults to `value` or `—` when null.
  * @param [colorMap=DEFAULT_ANALYTICS_BAR_COLOR_MAP] - Color bands keyed by ratio.
@@ -131,6 +145,7 @@ export const AnalyticsBar: FC<AnalyticsBarProps> = ({
   projectedValue,
   error,
   isLoading,
+  loadingLabel = 'Loading',
   title,
   valueLabel,
   colorMap = DEFAULT_ANALYTICS_BAR_COLOR_MAP,
@@ -140,14 +155,20 @@ export const AnalyticsBar: FC<AnalyticsBarProps> = ({
   inline,
   ariaLabel,
 }) => {
+  const {
+    showPlaceholder: showValueSkeleton,
+    showSkeleton,
+    placeholderClassName,
+    contentClassName,
+  } = useSkeletonTiming(Boolean(isLoading) && !error);
   const hasNoValue = value == null;
-  const showBar = Boolean(error || isLoading || !hasNoValue);
+  const showBar = Boolean(error || showValueSkeleton || !hasNoValue);
   const ratio = getAnalyticsBarRatio(hasNoValue ? 0 : value, maxValue);
   const color = getAnalyticsBarColor(ratio, colorMap);
   const displayValue = valueLabel ?? (hasNoValue ? '—' : value);
   const resolvedAriaLabel =
     ariaLabel ?? (typeof title === 'string' ? title : undefined);
-  const hideFill = error || isLoading;
+  const hideFill = error || showValueSkeleton;
   const projection =
     hideFill || hasNoValue
       ? null
@@ -160,8 +181,19 @@ export const AnalyticsBar: FC<AnalyticsBarProps> = ({
       color={BadgeColor.Red}
       textClassName="dial-tiny-semi-text"
     />
-  ) : isLoading ? (
-    <Spinner size={18} fullWidth={false} />
+  ) : showValueSkeleton ? (
+    <SkeletonShimmer
+      label={showSkeleton ? loadingLabel : undefined}
+      className={mergeClasses('shrink-0', placeholderClassName)}
+    >
+      <Skeleton
+        variant={SkeletonVariant.Text}
+        width={ANALYTICS_BAR_VALUE_SKELETON_WIDTH}
+        height={SKELETON_BAR_HEIGHT}
+        tone={SkeletonTone.Sunken}
+        className={SKELETON_BAR_CLASS_NAME}
+      />
+    </SkeletonShimmer>
   ) : (
     <span
       className={mergeClasses(
@@ -170,6 +202,7 @@ export const AnalyticsBar: FC<AnalyticsBarProps> = ({
           ? 'dial-small-text min-w-[5ch] text-primary'
           : 'dial-small-semi-text text-primary',
         valueClassName,
+        contentClassName,
       )}
     >
       {displayValue}
@@ -180,7 +213,9 @@ export const AnalyticsBar: FC<AnalyticsBarProps> = ({
     <div
       role="progressbar"
       aria-valuenow={
-        error || isLoading || typeof value !== 'number' ? undefined : value
+        error || showValueSkeleton || typeof value !== 'number'
+          ? undefined
+          : value
       }
       aria-valuemin={0}
       aria-valuemax={maxValue}

@@ -17,6 +17,12 @@ Versions match the git tags on the `development` branch.
 - **Deprecated colour tokens removed** — `bg-layer-0…4`, `bg-accent-*`, `bg-controls-*`, `border-accent-*`, `border-hover`, `text-accent-*`, `text-controls-*` and the rest of the `*ToRemove` blocks in `theme.scss`. A class on a removed token now emits no CSS. `Analytics` `Bar`, `BarGroup` and `Card` moved to the 2.0 tokens.
   See [migration guide](migration-guides/0.18.0/remove-deprecated-color-tokens.md).
 
+- **`SKELETON_BAR_WIDTHS` — five widths → `40%, 70%, 100%`** — the widths were `70%, 45%, 60%, 85%, 50%`, which did not follow the design's 40% / 70% / 100% rhythm; they are now exactly those three. The tuple is three entries long, so reading a fixed position past `[2]` (`SKELETON_BAR_WIDTHS[3]`, `[4]`) no longer compiles, and every skeleton that cycles the constant, including `SkeletonListRows` and the `Grid` loading skeleton, changes width. The default `SkeletonListRow` `textWidth` stays `70%`.
+  See [migration guide](migration-guides/0.18.0/skeleton-bar-widths-design-rhythm.md).
+
+- **`AnalyticsCard`, `AnalyticsBar`, `AnalyticsBarGroup`, `AnalyticsHistogram` — `isLoading` draws a skeleton instead of a `Spinner`** — the loading state was an 18 px spinner in place of the data, which the design keeps for actions in progress. `isLoading` now draws a skeleton of the data, timed by `useSkeletonTiming`: drawn only when loading outlasts `SKELETON_DELAY_MS`, kept at least `SKELETON_MIN_DURATION_MS`, then the data fades in. Titles, compare titles, the accordion header and the histogram's interval labels stay, and the card keeps its height. The spinner's `role="status"` named "Loading" is gone: the new `loadingLabel` prop (default `'Loading'`, `''` for none) is announced from a live region once the skeleton is drawn. `error` still wins over `isLoading`.
+  See [migration guide](migration-guides/0.18.0/analytics-loading-skeleton.md).
+
 ### Added
 
 - **`AnalyticsBar` — `projectedValue`** — a meter could show only one value, so a forecast, reserved or pending amount on the same scale needed a second bar or the internal markup. `projectedValue` draws a lighter segment that extends the fill from `value` up to `projectedValue`, capped at `maxValue`, in the fill's color (resolved from `value`) at 35% opacity. It follows the text direction, animates like the fill, and is not drawn at or below `value`, when `value` is `null` or at or below `0` (an empty fill has no color), or in the `error` and `isLoading` states. The segment is `aria-hidden` and leaves `aria-valuenow` and the accessible name unchanged, so consumers state the projection in text. Additive.
@@ -30,6 +36,12 @@ Versions match the git tags on the `development` branch.
 - **`SchemaRenderer` (2.0) — `ref` with `focusPath`, `SchemaRendererHandle` exported** — a field inside a collapsed section had no element to focus, so an issue list could not jump to it. The `ref` handle's `focusPath(path)` expands every collapsed section on the way, focuses the field's control (or a custom field's element with its `fieldId`, or else the nearest rendered ancestor), scrolls it into view without animation under `prefers-reduced-motion`, and resolves `true`; with nothing on the path rendered it changes nothing and resolves `false`. The form never moves focus on its own. Additive. Requested in [#1028](https://github.com/epam/ai-dial-ui-kit/issues/1028).
 
 - **`RadioGroup` (2.0) — `ariaDescribedBy` and `invalid`** — an error drawn outside the group could not be linked to it. `ariaDescribedBy` adds ids to the group's description and `invalid` sets `aria-invalid` on it. Additive.
+
+- **`useSkeletonTiming` — `crossfade` option, `SKELETON_REVEAL_DURATION_MS` exported** — the design asks for a crossfade from the skeleton to its content, but the skeleton was removed the moment the content mounted and only the content faded in. With `crossfade: true` a shown skeleton stays mounted for `SKELETON_REVEAL_DURATION_MS` (180 ms), laid over the content with `absolute inset-0`, letting clicks through, and fades out while the content fades in; under reduced motion it is removed at once, and a new load ends the fade-out immediately. The element that holds both the skeleton and the content must be `relative`. `SKELETON_REVEAL_DURATION_MS` replaces copies of the 180 ms in consumers that drop the reveal class from items that remount. Without `crossfade`, nothing changes. Additive.
+
+### Changed
+
+- **`SelectedEntityCard` — the loading skeleton follows the kit's skeleton rules** — the skeleton had its own `bg-control-neutral-active` fill and 12 / 16 px bars, and no shimmer, timing or announcement. It is now a `SkeletonShimmer` with `SkeletonTone` tones, 20 px bars and an icon circle the size of the icon, timed by `useSkeletonTiming`: drawn only when loading outlasts `SKELETON_DELAY_MS`, kept at least `SKELETON_MIN_DURATION_MS`, then the identity fades in. The new `labels.loading` (default `'Loading'`, `''` for none) is announced while it is drawn. Additive.
 
 ### Fixed
 
