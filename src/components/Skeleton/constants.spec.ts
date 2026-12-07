@@ -26,4 +26,16 @@ describe('Dial UI Kit :: Skeleton constants', () => {
     expect(new Set(SKELETON_BAR_WIDTHS).size).toBeGreaterThan(1);
     SKELETON_BAR_WIDTHS.forEach((width) => expect(width).toMatch(/^\d+%$/));
   });
+
+  it('is the design rhythm of 40% / 70% / 100%', () => {
+    expect(SKELETON_BAR_WIDTHS).toEqual(['40%', '70%', '100%']);
+  });
+
+  it('never repeats a width on neighbouring rows, including where the cycle wraps', () => {
+    SKELETON_BAR_WIDTHS.forEach((width, index) => {
+      const next =
+        SKELETON_BAR_WIDTHS[(index + 1) % SKELETON_BAR_WIDTHS.length];
+      expect(next).not.toBe(width);
+    });
+  });
 });

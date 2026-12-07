@@ -1,7 +1,16 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, test } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import {
+  SKELETON_DELAY_MS,
+  SKELETON_MIN_DURATION_MS,
+} from '@/hooks/use-skeleton-timing';
 import { DEFAULT_ANALYTICS_BAR_COLOR_MAP } from '../Bar/utils';
 import { AnalyticsHistogram } from './Histogram';
+
+const advance = (ms: number) =>
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
 
 describe('Dial UI Kit :: AnalyticsHistogram', () => {
   test('renders the title', () => {
@@ -292,15 +301,68 @@ describe('Dial UI Kit :: AnalyticsHistogram', () => {
   });
 
   describe('loading state', () => {
-    test('renders a loader instead of the columns', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test('renders a skeleton instead of the columns and keeps the title and interval labels', () => {
       const { container } = render(
         <AnalyticsHistogram title="Distribution" values={[0.5]} isLoading />,
       );
 
-      expect(screen.getByRole('status')).toBeInTheDocument();
       expect(screen.queryByRole('img', { name: /out of/ })).toBeNull();
       expect(screen.getByText('Distribution')).toBeInTheDocument();
       expect(container.querySelector('[data-histogram-y-axis]')).toBeNull();
+      // the zero bucket plus a band per color-map stop, as in the loaded chart
+      expect(
+        container.querySelectorAll('[data-histogram-x-axis] span'),
+      ).toHaveLength(DEFAULT_ANALYTICS_BAR_COLOR_MAP.length + 1);
+      expect(screen.getByRole('status')).toHaveTextContent('');
+
+      advance(SKELETON_DELAY_MS);
+      expect(screen.getByRole('status')).toHaveTextContent('Loading');
+    });
+
+    test('announces a translated label, or nothing for an empty one', () => {
+      const { rerender } = render(
+        <AnalyticsHistogram
+          title="Distribution"
+          values={[]}
+          isLoading
+          loadingLabel="Loading scores"
+        />,
+      );
+      advance(SKELETON_DELAY_MS);
+      expect(screen.getByRole('status')).toHaveTextContent('Loading scores');
+
+      rerender(
+        <AnalyticsHistogram
+          title="Distribution"
+          values={[]}
+          isLoading
+          loadingLabel=""
+        />,
+      );
+      expect(screen.getByRole('status')).toHaveTextContent('');
+    });
+
+    test('draws the columns once the skeleton has been shown long enough', () => {
+      const { rerender } = render(
+        <AnalyticsHistogram title="Distribution" values={[0.5]} isLoading />,
+      );
+      advance(SKELETON_DELAY_MS);
+      rerender(<AnalyticsHistogram title="Distribution" values={[0.5]} />);
+      expect(screen.queryByRole('img', { name: /out of/ })).toBeNull();
+
+      advance(SKELETON_MIN_DURATION_MS);
+      expect(
+        screen.getByRole('img', { name: '1 out of 1 values' }),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('status')).toBeNull();
     });
   });
 });

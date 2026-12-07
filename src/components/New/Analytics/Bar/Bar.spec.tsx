@@ -1,6 +1,15 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, test } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import {
+  SKELETON_DELAY_MS,
+  SKELETON_MIN_DURATION_MS,
+} from '@/hooks/use-skeleton-timing';
 import { AnalyticsBar } from './Bar';
+
+const advance = (ms: number) =>
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
 
 describe('Dial UI Kit :: AnalyticsBar', () => {
   test('renders title and value labels', () => {
@@ -112,16 +121,57 @@ describe('Dial UI Kit :: AnalyticsBar', () => {
   });
 
   describe('loading state', () => {
-    test('shows a loader instead of the value and an empty track', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test('shows a value skeleton, the title and an empty track', () => {
       render(<AnalyticsBar title="Score" value={0.5} isLoading />);
 
-      expect(screen.getByRole('status')).toBeInTheDocument();
+      expect(screen.getByText('Score')).toBeInTheDocument();
       expect(screen.queryByText('0.5')).toBeNull();
+      expect(screen.getByRole('status')).toHaveTextContent('');
+      advance(SKELETON_DELAY_MS);
+      expect(screen.getByRole('status')).toHaveTextContent('Loading');
 
       const bar = screen.getByRole('progressbar');
       expect(bar).not.toHaveAttribute('aria-valuenow');
       // no colored fill element is rendered inside the track
       expect(bar.querySelector('[style]')).toBeNull();
+    });
+
+    test('announces a translated label, or nothing for an empty one', () => {
+      const { rerender } = render(
+        <AnalyticsBar title="Score" isLoading loadingLabel="Loading score" />,
+      );
+      advance(SKELETON_DELAY_MS);
+      expect(screen.getByRole('status')).toHaveTextContent('Loading score');
+
+      rerender(<AnalyticsBar title="Score" isLoading loadingLabel="" />);
+      expect(screen.getByRole('status')).toHaveTextContent('');
+    });
+
+    test('fills the track and shows the value once the skeleton has been shown long enough', () => {
+      const { rerender } = render(
+        <AnalyticsBar title="Score" value={0.5} isLoading />,
+      );
+      advance(SKELETON_DELAY_MS);
+      rerender(<AnalyticsBar title="Score" value={0.5} />);
+      expect(screen.getByRole('progressbar')).not.toHaveAttribute(
+        'aria-valuenow',
+      );
+
+      advance(SKELETON_MIN_DURATION_MS);
+      expect(screen.getByText('0.5')).toBeInTheDocument();
+      expect(screen.getByRole('progressbar')).toHaveAttribute(
+        'aria-valuenow',
+        '0.5',
+      );
+      expect(screen.queryByRole('status')).toBeNull();
     });
 
     test('prioritizes the error state over the loading state', () => {

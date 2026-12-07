@@ -127,6 +127,7 @@ export type { UseEditableItemOptions } from './hooks/use-editable-item';
 export {
   SKELETON_DELAY_MS,
   SKELETON_MIN_DURATION_MS,
+  SKELETON_REVEAL_DURATION_MS,
   useSkeletonTiming,
 } from './hooks/use-skeleton-timing';
 export type {

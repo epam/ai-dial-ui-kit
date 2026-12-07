@@ -4,9 +4,18 @@ import { DIAL_KIT_CLASS } from '@/constants/public-class-names';
 import { Badge } from '@/components/New/Badge/Badge';
 import { BadgeColor, BadgeVariant } from '@/types/badge';
 import { EllipsisTooltip } from '@/components/New/EllipsisTooltip/EllipsisTooltip';
-import { Spinner } from '@/components/Spinner/Spinner';
+import { Skeleton } from '@/components/Skeleton/Skeleton';
+import { SkeletonShimmer } from '@/components/Skeleton/SkeletonShimmer';
+import {
+  SKELETON_BAR_CLASS_NAME,
+  SKELETON_BAR_HEIGHT,
+  SKELETON_BAR_WIDTHS,
+  SKELETON_SHORT_BAR_WIDTH,
+} from '@/components/Skeleton/constants';
+import { useSkeletonTiming } from '@/hooks/use-skeleton-timing';
 import type { AnalyticsCardCompareItem } from '@/models/analytics';
 import { AnalyticsCardVariant } from '@/types/analytics';
+import { SkeletonTone, SkeletonVariant } from '@/types/skeleton';
 import { mergeClasses } from '@/utils/merge-classes';
 
 export interface AnalyticsCardProps {
@@ -16,8 +25,16 @@ export interface AnalyticsCardProps {
   variant?: AnalyticsCardVariant;
   /** Renders an error tag in place of the value when the value is unavailable. */
   error?: boolean;
-  /** Renders a loader in place of the value while the value is being fetched. */
+  /**
+   * Renders a skeleton in place of the value (each value in compare mode)
+   * while it is being fetched. The title and compare titles stay.
+   */
   isLoading?: boolean;
+  /**
+   * Announced while the skeleton is shown. Defaults to `'Loading'`; pass `''`
+   * when the page announces the load once for all its cards.
+   */
+  loadingLabel?: string;
   /** Additional CSS classes for the outer container. */
   className?: string;
   /**
@@ -53,10 +70,13 @@ const variantStyles: Record<
     title: string;
     value: string;
     /**
-     * Height of the compare divider's cell — the line height of the variant's
-     * value type scale, so the divider is centred on the first line of the values.
+     * The line height of the variant's value type scale. It sizes the compare
+     * divider's cell, so the divider is centred on the first line of the values,
+     * and the value skeleton, so the card keeps its height while loading.
      */
-    compareDividerCell: string;
+    valueLineHeight: string;
+    /** Skeleton tone that shows on the card's own background. */
+    skeletonTone: SkeletonTone;
     showDescription: boolean;
   }
 > = {
@@ -64,17 +84,67 @@ const variantStyles: Record<
     container: 'bg-layer-3',
     title: 'dial-small-text text-secondary',
     value: 'dial-display2-text text-primary',
-    compareDividerCell: 'h-10',
+    valueLineHeight: 'h-10',
+    skeletonTone: SkeletonTone.Base,
     showDescription: true,
   },
   [AnalyticsCardVariant.Compact]: {
     container: 'bg-layer-2',
     title: 'dial-tiny-text text-secondary',
     value: 'dial-body-semi-text text-primary',
-    compareDividerCell: 'h-6',
+    valueLineHeight: 'h-6',
+    skeletonTone: SkeletonTone.Sunken,
     showDescription: false,
   },
 };
+
+const COMPARE_GRID_CLASS_NAME =
+  'grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-x-3';
+
+/** The two compare titles, in the first row of the compare grid. */
+const CompareTitles: FC<{
+  items: [AnalyticsCardCompareItem, AnalyticsCardCompareItem];
+}> = ({ items }) => (
+  <>
+    <EllipsisTooltip
+      text={items[0].title}
+      className="col-start-1 dial-tiny-text text-secondary"
+    />
+    <EllipsisTooltip
+      text={items[1].title}
+      className="col-start-3 dial-tiny-text text-secondary"
+    />
+  </>
+);
+
+/** The compare divider, centred on the first line of the values. */
+const CompareDivider: FC<{ className: string }> = ({ className }) => (
+  <div
+    aria-hidden="true"
+    className={mergeClasses(
+      'col-start-2 flex items-center self-start',
+      className,
+    )}
+  >
+    <div className="h-4 w-px bg-controls-disable-accent" />
+  </div>
+);
+
+/** A value bar, vertically centred in the value's line height. */
+const ValueSkeleton: FC<{ tone: SkeletonTone; className: string }> = ({
+  tone,
+  className,
+}) => (
+  <div className={mergeClasses('flex min-w-0 items-center', className)}>
+    <Skeleton
+      variant={SkeletonVariant.Text}
+      width={SKELETON_SHORT_BAR_WIDTH}
+      height={SKELETON_BAR_HEIGHT}
+      tone={tone}
+      className={mergeClasses(SKELETON_BAR_CLASS_NAME, 'max-w-full')}
+    />
+  </div>
+);
 
 /**
  * A simple analytics summary card that displays a single metric as a title,
@@ -125,8 +195,9 @@ const variantStyles: Record<
  * @param [value] - The primary metric value. Ignored when `compareValues` is set.
  * @param [description] - Optional supporting text. Ignored when `variant` is `Compact`.
  * @param [variant=AnalyticsCardVariant.Default] - Visual style of the card.
- * @param [error] - Renders an error tag in place of the value.
- * @param [isLoading] - Renders a loader in place of the value.
+ * @param [error] - Renders an error tag in place of the value. Wins over `isLoading`.
+ * @param [isLoading] - Renders a skeleton in place of the value, timed by `useSkeletonTiming`.
+ * @param [loadingLabel='Loading'] - Announced while the skeleton is shown; `''` announces nothing.
  * @param [className] - Additional CSS classes for the card container.
  * @param [delta] - Numeric change shown as a badge next to the title. ≥0 = success, <0 = error.
  * @param [deltaPositive] - Overrides sign-based badge colour. Use for lower-is-better metrics.
@@ -140,6 +211,7 @@ export const AnalyticsCard: FC<AnalyticsCardProps> = ({
   variant = AnalyticsCardVariant.Default,
   error,
   isLoading,
+  loadingLabel = 'Loading',
   className,
   delta,
   deltaPositive,
@@ -147,6 +219,53 @@ export const AnalyticsCard: FC<AnalyticsCardProps> = ({
   compareValues,
 }) => {
   const styles = variantStyles[variant];
+  const {
+    showPlaceholder: showValueSkeleton,
+    showSkeleton,
+    placeholderClassName,
+    contentClassName,
+  } = useSkeletonTiming(Boolean(isLoading) && !error);
+  const hasDescription =
+    styles.showDescription && description != null && description !== false;
+
+  // One shimmer over the loading values and the description under them.
+  const skeleton = (
+    <SkeletonShimmer
+      label={showSkeleton ? loadingLabel : undefined}
+      className={mergeClasses(
+        'flex flex-1 flex-col gap-1',
+        placeholderClassName,
+      )}
+    >
+      {compareValues ? (
+        <div className={COMPARE_GRID_CLASS_NAME}>
+          <ValueSkeleton
+            tone={styles.skeletonTone}
+            className={mergeClasses('col-start-1', styles.valueLineHeight)}
+          />
+          <CompareDivider className={styles.valueLineHeight} />
+          <ValueSkeleton
+            tone={styles.skeletonTone}
+            className={mergeClasses('col-start-3', styles.valueLineHeight)}
+          />
+        </div>
+      ) : (
+        <ValueSkeleton
+          tone={styles.skeletonTone}
+          className={styles.valueLineHeight}
+        />
+      )}
+      {hasDescription && (
+        // `h-4` is the line height of the description's `dial-tiny-text`.
+        <Skeleton
+          variant={SkeletonVariant.Text}
+          width={SKELETON_BAR_WIDTHS[1]}
+          tone={styles.skeletonTone}
+          className={mergeClasses(SKELETON_BAR_CLASS_NAME, 'mt-auto h-4')}
+        />
+      )}
+    </SkeletonShimmer>
+  );
   const isDeltaPositive =
     deltaPositive !== undefined ? deltaPositive : (delta ?? 0) >= 0;
   const deltaLabel =
@@ -158,7 +277,7 @@ export const AnalyticsCard: FC<AnalyticsCardProps> = ({
     <div
       className={mergeClasses(
         'flex flex-col rounded-lg border border-secondary p-4',
-        error || isLoading ? 'gap-2' : 'gap-1',
+        error ? 'gap-2' : 'gap-1',
         styles.container,
         className,
         DIAL_KIT_CLASS.analyticsCard,
@@ -190,47 +309,56 @@ export const AnalyticsCard: FC<AnalyticsCardProps> = ({
           textClassName="dial-tiny-semi-text"
           className="self-start"
         />
-      ) : isLoading ? (
-        <Spinner size={18} fullWidth={false} className="self-start" />
+      ) : showValueSkeleton ? (
+        compareValues ? (
+          <div className="flex flex-1 flex-col gap-0.5">
+            <div className={COMPARE_GRID_CLASS_NAME}>
+              <CompareTitles items={compareValues} />
+            </div>
+            {skeleton}
+          </div>
+        ) : (
+          skeleton
+        )
       ) : compareValues ? (
-        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-x-3 gap-y-0.5">
-          <EllipsisTooltip
-            text={compareValues[0].title}
-            className="col-start-1 dial-tiny-text text-secondary"
-          />
-          <EllipsisTooltip
-            text={compareValues[1].title}
-            className="col-start-3 dial-tiny-text text-secondary"
-          />
-          <span className={mergeClasses('col-start-1 min-w-0', styles.value)}>
-            {compareValues[0].value}
-          </span>
-          <div
-            aria-hidden="true"
+        <div className={mergeClasses(COMPARE_GRID_CLASS_NAME, 'gap-y-0.5')}>
+          <CompareTitles items={compareValues} />
+          <span
             className={mergeClasses(
-              'col-start-2 flex items-center self-start',
-              styles.compareDividerCell,
+              'col-start-1 min-w-0',
+              styles.value,
+              contentClassName,
             )}
           >
-            <div className="h-4 w-px bg-controls-disable-accent" />
-          </div>
-          <span className={mergeClasses('col-start-3 min-w-0', styles.value)}>
+            {compareValues[0].value}
+          </span>
+          <CompareDivider className={styles.valueLineHeight} />
+          <span
+            className={mergeClasses(
+              'col-start-3 min-w-0',
+              styles.value,
+              contentClassName,
+            )}
+          >
             {compareValues[1].value}
           </span>
         </div>
       ) : (
-        <span className={styles.value}>{value}</span>
+        <span className={mergeClasses(styles.value, contentClassName)}>
+          {value}
+        </span>
       )}
 
-      {!error &&
-        !isLoading &&
-        styles.showDescription &&
-        description != null &&
-        description !== false && (
-          <span className="mt-auto dial-tiny-text text-secondary">
-            {description}
-          </span>
-        )}
+      {!error && !showValueSkeleton && hasDescription && (
+        <span
+          className={mergeClasses(
+            'mt-auto dial-tiny-text text-secondary',
+            contentClassName,
+          )}
+        >
+          {description}
+        </span>
+      )}
     </div>
   );
 };
