@@ -323,7 +323,7 @@ Use `SKELETON_BAR_HEIGHT` (20 px) and `SKELETON_BAR_CLASS_NAME` (12 px radius) f
 
 ### Rhythm
 
-- Vary bar widths — about **40% / 70% / 100%** — and **alternate dark and light** rows, so the result looks like real text. `SKELETON_BAR_WIDTHS` cycles 70 / 40 / 100 / 70 / 40%, so neighbouring rows never share a width; `SkeletonListRows` applies both the widths and the alternating tones.
+- Vary bar widths — about **40% / 70% / 100%** — and **alternate dark and light** rows, so the result looks like real text. `SKELETON_BAR_WIDTHS` is exactly `40%, 70%, 100%`; cycle it with `index % SKELETON_BAR_WIDTHS.length` and never read a fixed position past `[2]`. `SkeletonListRows` applies both the widths and the alternating tones.
 - Widths are **fixed, not random**. Never use `Math.random()`: it causes hydration mismatches and a different look on every render.
 - Sidebar example (container 224 px): 108, 208, 176, 208, 176, 208, 176, 148, 208, 176, 148, 208, 176, 148 px, alternating dark / light.
 

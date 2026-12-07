@@ -17,6 +17,9 @@ Versions match the git tags on the `development` branch.
 - **Deprecated colour tokens removed** — `bg-layer-0…4`, `bg-accent-*`, `bg-controls-*`, `border-accent-*`, `border-hover`, `text-accent-*`, `text-controls-*` and the rest of the `*ToRemove` blocks in `theme.scss`. A class on a removed token now emits no CSS. `Analytics` `Bar`, `BarGroup` and `Card` moved to the 2.0 tokens.
   See [migration guide](migration-guides/0.18.0/remove-deprecated-color-tokens.md).
 
+- **`SKELETON_BAR_WIDTHS` — five widths → `40%, 70%, 100%`** — the widths were `70%, 45%, 60%, 85%, 50%`, which did not follow the design's 40% / 70% / 100% rhythm; they are now exactly those three. The tuple is three entries long, so reading a fixed position past `[2]` (`SKELETON_BAR_WIDTHS[3]`, `[4]`) no longer compiles, and every skeleton that cycles the constant, including `SkeletonListRows` and the `Grid` loading skeleton, changes width. The default `SkeletonListRow` `textWidth` stays `70%`.
+  See [migration guide](migration-guides/0.18.0/skeleton-bar-widths-design-rhythm.md).
+
 ### Added
 
 - **`AnalyticsBar` — `projectedValue`** — a meter could show only one value, so a forecast, reserved or pending amount on the same scale needed a second bar or the internal markup. `projectedValue` draws a lighter segment that extends the fill from `value` up to `projectedValue`, capped at `maxValue`, in the fill's color (resolved from `value`) at 35% opacity. It follows the text direction, animates like the fill, and is not drawn at or below `value`, when `value` is `null` or at or below `0` (an empty fill has no color), or in the `error` and `isLoading` states. The segment is `aria-hidden` and leaves `aria-valuenow` and the accessible name unchanged, so consumers state the projection in text. Additive.
@@ -32,10 +35,6 @@ Versions match the git tags on the `development` branch.
 - **`RadioGroup` (2.0) — `ariaDescribedBy` and `invalid`** — an error drawn outside the group could not be linked to it. `ariaDescribedBy` adds ids to the group's description and `invalid` sets `aria-invalid` on it. Additive.
 
 - **`useSkeletonTiming` — `crossfade` option, `SKELETON_REVEAL_DURATION_MS` exported** — the design asks for a crossfade from the skeleton to its content, but the skeleton was removed the moment the content mounted and only the content faded in. With `crossfade: true` a shown skeleton stays mounted for `SKELETON_REVEAL_DURATION_MS` (180 ms), laid over the content with `absolute inset-0`, letting clicks through, and fades out while the content fades in; under reduced motion it is removed at once, and a new load ends the fade-out immediately. The element that holds both the skeleton and the content must be `relative`. `SKELETON_REVEAL_DURATION_MS` replaces copies of the 180 ms in consumers that drop the reveal class from items that remount. Without `crossfade`, nothing changes. Additive.
-
-### Changed
-
-- **`SKELETON_BAR_WIDTHS` — the design's 40% / 70% / 100% rhythm** — the widths were `70%, 45%, 60%, 85%, 50%`, which did not follow the design's "about 40% / 70% / 100%". They are now `70%, 40%, 100%, 70%, 40%`: the same five entries, so code that indexes the tuple still compiles, ordered so neighbouring rows never share a width, including where the cycle wraps. The first entry, and with it the default `SkeletonListRow` `textWidth`, stays `70%`. Skeletons that cycle the constant, including `SkeletonListRows` and the `Grid` loading skeleton, change width; nothing else changes. Visual only.
 
 ### Fixed
 

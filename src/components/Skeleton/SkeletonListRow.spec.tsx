@@ -10,7 +10,6 @@ import { SkeletonShimmer } from './SkeletonShimmer';
 import {
   SKELETON_BAR_CLASS_NAME,
   SKELETON_BAR_HEIGHT,
-  SKELETON_BAR_WIDTHS,
   SKELETON_CIRCLE_SIZE_CARD,
   SKELETON_CIRCLE_SIZE_LIST,
   SKELETON_SHORT_BAR_WIDTH,
@@ -41,7 +40,7 @@ describe('Dial UI Kit :: SkeletonListRow', () => {
     });
     expect(bars[0]).toHaveClass('bg-layer-sunken');
     expect(bars[0]).toHaveStyle({
-      width: SKELETON_BAR_WIDTHS[0],
+      width: '70%',
       height: `${SKELETON_BAR_HEIGHT}px`,
     });
     expect(container.querySelector('.animate-pulse')).toBeNull();

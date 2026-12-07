@@ -56,7 +56,7 @@ export interface SkeletonListRowProps {
  */
 export const SkeletonListRow: FC<SkeletonListRowProps> = ({
   iconSize = SKELETON_CIRCLE_SIZE_LIST,
-  textWidth = SKELETON_BAR_WIDTHS[0],
+  textWidth = SKELETON_BAR_WIDTHS[1],
   textTone = SkeletonTone.Sunken,
   showSecondaryLine = false,
   className,

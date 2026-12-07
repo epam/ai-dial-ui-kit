@@ -27,10 +27,8 @@ describe('Dial UI Kit :: Skeleton constants', () => {
     SKELETON_BAR_WIDTHS.forEach((width) => expect(width).toMatch(/^\d+%$/));
   });
 
-  it('follows the design rhythm of about 40% / 70% / 100%', () => {
-    expect(new Set(SKELETON_BAR_WIDTHS)).toEqual(
-      new Set(['40%', '70%', '100%']),
-    );
+  it('is the design rhythm of 40% / 70% / 100%', () => {
+    expect(SKELETON_BAR_WIDTHS).toEqual(['40%', '70%', '100%']);
   });
 
   it('never repeats a width on neighbouring rows, including where the cycle wraps', () => {
