@@ -1,7 +1,19 @@
+import {
+  SKELETON_DELAY_MS,
+  SKELETON_MIN_DURATION_MS,
+} from '@/hooks/use-skeleton-timing';
 import { AnalyticsCardVariant } from '@/types/analytics';
-import { render, screen } from '@testing-library/react';
-import { describe, expect, test } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { AnalyticsCard } from './Card';
+
+const advance = (ms: number) =>
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+
+const getBusyRegion = (container: HTMLElement) =>
+  container.querySelector('[aria-busy="true"]');
 
 describe('Dial UI Kit :: AnalyticsCard', () => {
   test('renders title, value and description', () => {
@@ -380,12 +392,74 @@ describe('Dial UI Kit :: AnalyticsCard', () => {
   });
 
   describe('loading state', () => {
-    test('renders a loader in place of the value', () => {
-      render(<AnalyticsCard title="Total requests" value="12,480" isLoading />);
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test('renders a skeleton in place of the value and announces it once drawn', () => {
+      const { container } = render(
+        <AnalyticsCard title="Total requests" value="12,480" isLoading />,
+      );
 
       expect(screen.getByText('Total requests')).toBeInTheDocument();
-      expect(screen.getByRole('status')).toBeInTheDocument();
       expect(screen.queryByText('12,480')).toBeNull();
+      expect(getBusyRegion(container)).toHaveClass('invisible');
+      expect(screen.getByRole('status')).toHaveTextContent('');
+
+      advance(SKELETON_DELAY_MS);
+      expect(getBusyRegion(container)).not.toHaveClass('invisible');
+      expect(screen.getByRole('status')).toHaveTextContent('Loading');
+    });
+
+    test('announces a translated label, or nothing for an empty one', () => {
+      const { rerender } = render(
+        <AnalyticsCard
+          title="Requests"
+          isLoading
+          loadingLabel="Loading requests"
+        />,
+      );
+      advance(SKELETON_DELAY_MS);
+      expect(screen.getByRole('status')).toHaveTextContent('Loading requests');
+
+      rerender(<AnalyticsCard title="Requests" isLoading loadingLabel="" />);
+      expect(screen.getByRole('status')).toHaveTextContent('');
+    });
+
+    test('keeps the compare titles while the values load', () => {
+      render(
+        <AnalyticsCard
+          title="Response time"
+          isLoading
+          compareValues={[
+            { title: 'This week', value: '248ms' },
+            { title: 'Last week', value: '220ms' },
+          ]}
+        />,
+      );
+      advance(SKELETON_DELAY_MS);
+
+      expect(screen.getByText('This week')).toBeInTheDocument();
+      expect(screen.getByText('Last week')).toBeInTheDocument();
+      expect(screen.queryByText('248ms')).toBeNull();
+      expect(screen.queryByText('220ms')).toBeNull();
+    });
+
+    test('shows the value once the skeleton has been shown long enough', () => {
+      const { rerender } = render(
+        <AnalyticsCard title="Total requests" value="12,480" isLoading />,
+      );
+      advance(SKELETON_DELAY_MS);
+      rerender(<AnalyticsCard title="Total requests" value="12,480" />);
+      expect(screen.queryByText('12,480')).toBeNull();
+
+      advance(SKELETON_MIN_DURATION_MS);
+      expect(screen.getByText('12,480')).toBeInTheDocument();
+      expect(screen.queryByRole('status')).toBeNull();
     });
 
     test('hides the description while loading', () => {

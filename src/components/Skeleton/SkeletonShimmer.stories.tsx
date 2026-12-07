@@ -96,7 +96,17 @@ export const Static: Story = {
   ),
 };
 
-const TimingDemo: FC = () => {
+const CONTENT_ITEMS = ['Search', 'Calculator', 'Weather', 'Translator'];
+
+const ContentList: FC = () => (
+  <ul className="flex flex-col gap-4">
+    {CONTENT_ITEMS.map((item) => (
+      <li key={item}>{item}</li>
+    ))}
+  </ul>
+);
+
+const TimingDemo: FC<{ crossfade?: boolean }> = ({ crossfade = false }) => {
   const [loading, setLoading] = useState(false);
   const {
     showPlaceholder,
@@ -104,7 +114,7 @@ const TimingDemo: FC = () => {
     placeholderClassName,
     showContent,
     contentClassName,
-  } = useSkeletonTiming(loading);
+  } = useSkeletonTiming(loading, { crossfade });
 
   return (
     <div className="flex w-[560px] flex-col gap-4">
@@ -124,7 +134,8 @@ const TimingDemo: FC = () => {
           Finish
         </button>
       </div>
-      <div>
+      {/* `relative`: under `crossfade` the leaving skeleton is laid over this slot. */}
+      <div className="relative">
         {showPlaceholder && (
           <SkeletonShimmer
             label={showSkeleton ? 'Loading items' : undefined}
@@ -135,7 +146,7 @@ const TimingDemo: FC = () => {
         )}
         {showContent && (
           <div className={contentClassName}>
-            {loading ? null : 'Content is ready.'}
+            {loading ? null : <ContentList />}
           </div>
         )}
       </div>
@@ -153,4 +164,16 @@ export const WithTiming: Story = {
     },
   },
   render: () => <TimingDemo />,
+};
+
+export const WithCrossfade: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`useSkeletonTiming(loading, { crossfade: true })`: when the content arrives, the skeleton stays over it for 180 ms and fades out while the content fades in. The slot that holds both is `relative`. Under reduced motion the skeleton is removed at once.',
+      },
+    },
+  },
+  render: () => <TimingDemo crossfade />,
 };

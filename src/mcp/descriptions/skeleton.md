@@ -8,13 +8,14 @@ A skeleton shows the shape of the content while it loads. It replaces **only the
 
 **Use the kit component's built-in skeleton when one exists.** Otherwise reuse a suitable kit recipe or an existing shared skeleton for the same layout; only then compose the kit primitives described below. Do not create a second loading implementation for a component that already owns one.
 
-| Situation                                       | Use                                                                                                                                                                                                           |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Grid on kit 0.17.0 or later                     | `Grid` with `loading`, `loadingAppearance={GridLoadingAppearance.Skeleton}` and a localised `loadingLabel`. Leave the data and selection with the grid; do not swap in placeholder rows.                      |
-| List of icons and labels                        | From kit 0.18.0, `SkeletonListRows` with `rowCount`, caller-owned padding and timing; on earlier versions compose the primitives below.                                                                       |
-| A reusable skeleton already matches the content | Reuse that composition for the loading state and, where appropriate, the `Suspense` fallback.                                                                                                                 |
-| No suitable built-in state or recipe            | Compose `Skeleton` and `SkeletonShimmer`, driven by `useSkeletonTiming`. Extract a shared composition if multiple consumers need the same structure.                                                          |
-| A column or slot needs a different shape        | Use the owning component's customization point and return kit `Skeleton` primitives, or `null` for a column with no loaded content. Do not replace the component's shimmer, timing or accessibility behavior. |
+| Situation                                          | Use                                                                                                                                                                                                                                                                                         |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Grid on kit 0.17.0 or later                        | `Grid` with `loading`, `loadingAppearance={GridLoadingAppearance.Skeleton}` and a localised `loadingLabel`. Leave the data and selection with the grid; do not swap in placeholder rows.                                                                                                    |
+| Analytics components, selected entity, from 0.17.5 | `AnalyticsCard`, `AnalyticsBar`, `AnalyticsBarGroup`, `AnalyticsHistogram` with `isLoading` and a localised `loadingLabel`; `SelectedEntityCard` with `isLoading` and `labels.loading`. They own the skeleton and its timing; pass `''` as the label when the page announces the load once. |
+| List of icons and labels                           | From kit 0.18.0, `SkeletonListRows` with `rowCount`, caller-owned padding and timing; on earlier versions compose the primitives below.                                                                                                                                                     |
+| A reusable skeleton already matches the content    | Reuse that composition for the loading state and, where appropriate, the `Suspense` fallback.                                                                                                                                                                                               |
+| No suitable built-in state or recipe               | Compose `Skeleton` and `SkeletonShimmer`, driven by `useSkeletonTiming`. Extract a shared composition if multiple consumers need the same structure.                                                                                                                                        |
+| A column or slot needs a different shape           | Use the owning component's customization point and return kit `Skeleton` primitives, or `null` for a column with no loaded content. Do not replace the component's shimmer, timing or accessibility behavior.                                                                               |
 
 **Version availability:** `GridLoadingAppearance.Skeleton`, `loadingLabel`, `renderLoadingCell`, `SkeletonTone` and the `SKELETON_*` sizing exports are available from `@epam/ai-dial-ui-kit` 0.17.0. Do not assume they exist in an earlier version.
 
@@ -323,7 +324,7 @@ Use `SKELETON_BAR_HEIGHT` (20 px) and `SKELETON_BAR_CLASS_NAME` (12 px radius) f
 
 ### Rhythm
 
-- Vary bar widths — about **40% / 70% / 100%** — and **alternate dark and light** rows, so the result looks like real text.
+- Vary bar widths — about **40% / 70% / 100%** — and **alternate dark and light** rows, so the result looks like real text. `SKELETON_BAR_WIDTHS` is exactly `40%, 70%, 100%`; cycle it with `index % SKELETON_BAR_WIDTHS.length` and never read a fixed position past `[2]`. `SkeletonListRows` applies both the widths and the alternating tones.
 - Widths are **fixed, not random**. Never use `Math.random()`: it causes hydration mismatches and a different look on every render.
 - Sidebar example (container 224 px): 108, 208, 176, 208, 176, 208, 176, 148, 208, 176, 148, 208, 176, 148 px, alternating dark / light.
 
@@ -347,13 +348,37 @@ One motion source, provided by `SkeletonShimmer`: a single band that crosses the
 
 ## Timing
 
-`useSkeletonTiming(loading, { delay?, minDuration? })` applies the rules. Use it instead of adding component-specific timers, unless the owning kit component already handles timing itself:
+`useSkeletonTiming(loading, { delay?, minDuration?, crossfade? })` applies the rules. Use it instead of adding component-specific timers, unless the owning kit component already handles timing itself:
 
 - Show the skeleton only if loading takes longer than **300–500 ms** (`delay`, default **400**). A fast response never flashes a placeholder.
 - Once shown, keep it for at least **500 ms** (`minDuration`, default **500**).
-- When the content is ready, `contentClassName` adds a **180 ms** reveal (inside the 150–200 ms range) and the shimmer unmounts. The class is empty when no skeleton was shown; its `motion-safe` animation does not run under reduced motion.
+- When the content is ready, `contentClassName` adds a **180 ms** reveal (`SKELETON_REVEAL_DURATION_MS`, inside the 150–200 ms range) and the shimmer stops. The class is empty when no skeleton was shown; its `motion-safe` animation does not run under reduced motion.
+- By default the skeleton unmounts the moment the content mounts. For the design's **crossfade**, pass `crossfade: true`: the skeleton stays mounted for the same 180 ms, laid over the content (`absolute inset-0`, clicks pass through) and fading out while the content fades in. **The element that holds both the skeleton and the content must be `relative`**, or the leaving skeleton is laid over the wrong box. Under reduced motion the skeleton is removed at once.
 
 It returns `showSkeleton` and `showContent`, plus `showPlaceholder` and `placeholderClassName`. During the delay `showSkeleton` and `showContent` are both `false`.
+
+```tsx
+const {
+  showPlaceholder,
+  showSkeleton,
+  placeholderClassName,
+  showContent,
+  contentClassName,
+} = useSkeletonTiming(isLoading, { crossfade: true });
+
+<div className="relative">
+  {showPlaceholder && (
+    <SkeletonListRows
+      rowCount={5}
+      className={`p-3 ${placeholderClassName}`}
+      label={showSkeleton ? 'Loading plugins' : undefined}
+    />
+  )}
+  {showContent && <div className={contentClassName}>{/* items */}</div>}
+</div>;
+```
+
+Do not hand-roll a fade-out of the skeleton or copy the 180 ms into a timer; read `SKELETON_REVEAL_DURATION_MS` when a component needs the reveal's length (for example to drop the reveal class from items that remount).
 
 **Do not render nothing during the delay.** A container whose height depends on its content (popup, dropdown, card) would be empty and **0 high** for those 400 ms — and for the whole load if the skeleton is the only thing holding its height. Mount the skeleton from the start with `showPlaceholder` and pass `placeholderClassName` to `SkeletonShimmer`: it is `invisible` during the delay (the rows hold the space, nothing is drawn) and empty once the skeleton is shown. A fast response then still never flashes a placeholder, and the container never collapses. Use `showSkeleton` only where the space is held by something else.
 

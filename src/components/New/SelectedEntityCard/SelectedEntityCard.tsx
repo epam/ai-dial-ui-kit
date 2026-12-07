@@ -1,7 +1,8 @@
 import type { FC, ReactNode } from 'react';
 
 import { DIAL_KIT_CLASS } from '@/constants/public-class-names';
-import { SkeletonVariant } from '@/types/skeleton';
+import { useSkeletonTiming } from '@/hooks/use-skeleton-timing';
+import { SkeletonTone, SkeletonVariant } from '@/types/skeleton';
 import { mergeClasses } from '@/utils/merge-classes';
 import { ErrorText } from '@/components/New/CaptionText/CaptionText';
 import {
@@ -9,6 +10,13 @@ import {
   type EntityIdentityItem,
 } from '@/components/New/EntityIdentity/EntityIdentity';
 import { Skeleton } from '@/components/Skeleton/Skeleton';
+import { SkeletonShimmer } from '@/components/Skeleton/SkeletonShimmer';
+import {
+  SKELETON_BAR_CLASS_NAME,
+  SKELETON_BAR_HEIGHT,
+  SKELETON_BAR_WIDTHS,
+  SKELETON_SHORT_BAR_WIDTH,
+} from '@/components/Skeleton/constants';
 
 /** User-visible strings of `SelectedEntityCard`. */
 export interface SelectedEntityCardLabels {
@@ -16,6 +24,11 @@ export interface SelectedEntityCardLabels {
   type?: string;
   /** Text shown when nothing is selected. Defaults to `'Not selected'`. */
   placeholder?: string;
+  /**
+   * Announced while the skeleton is shown. Defaults to `'Loading'`; pass `''`
+   * when the page already announces the load.
+   */
+  loading?: string;
 }
 
 /** Props for `SelectedEntityCard`. */
@@ -44,32 +57,39 @@ export interface SelectedEntityCardProps {
   className?: string;
 }
 
-/* The skeleton draws on the raised layer the card sits on; the neutral control fill keeps it visible. */
-const SKELETON_CLASS = 'bg-control-neutral-active';
-
-const CardSkeleton: FC<{ iconSize: number }> = ({ iconSize }) => (
+/*
+ * The identity's shape: an icon circle the size of the real icon, the type as a
+ * short light bar above the name as a dark bar. Two bars 4 px apart are as tall
+ * as the default 44 px icon, so the card keeps its height.
+ */
+const CardSkeleton: FC<{ iconSize: number; showType: boolean }> = ({
+  iconSize,
+  showType,
+}) => (
   <div className="flex items-center gap-2">
-    {/* The icon's own corner radius; Skeleton's variant classes would override one passed to it. */}
-    <div className="shrink-0 overflow-hidden rounded-[14px]">
-      <Skeleton
-        variant={SkeletonVariant.Rectangular}
-        width={iconSize}
-        height={iconSize}
-        className={SKELETON_CLASS}
-      />
-    </div>
-    <div className="flex min-w-0 flex-1 flex-col gap-2">
+    <Skeleton
+      variant={SkeletonVariant.Circular}
+      width={iconSize}
+      height={iconSize}
+      tone={SkeletonTone.Sunken}
+      className="shrink-0"
+    />
+    <div className="flex min-w-0 flex-1 flex-col gap-1">
+      {showType && (
+        <Skeleton
+          variant={SkeletonVariant.Text}
+          width={SKELETON_SHORT_BAR_WIDTH}
+          height={SKELETON_BAR_HEIGHT}
+          tone={SkeletonTone.Base}
+          className={mergeClasses(SKELETON_BAR_CLASS_NAME, 'max-w-full')}
+        />
+      )}
       <Skeleton
         variant={SkeletonVariant.Text}
-        width="30%"
-        height={12}
-        className={SKELETON_CLASS}
-      />
-      <Skeleton
-        variant={SkeletonVariant.Text}
-        width="60%"
-        height={16}
-        className={SKELETON_CLASS}
+        width={SKELETON_BAR_WIDTHS[1]}
+        height={SKELETON_BAR_HEIGHT}
+        tone={SkeletonTone.Sunken}
+        className={SKELETON_BAR_CLASS_NAME}
       />
     </div>
   </div>
@@ -85,6 +105,11 @@ const CardSkeleton: FC<{ iconSize: number }> = ({ iconSize }) => (
  * The control that changes the selection lives next to the card, not in it:
  * the card is not interactive.
  *
+ * While `isLoading` and an entity is selected, the identity is replaced by a
+ * skeleton with the kit's timing: drawn only when loading outlasts
+ * `SKELETON_DELAY_MS`, kept at least `SKELETON_MIN_DURATION_MS`, then the
+ * identity fades in. `labels.loading` is announced while it is drawn.
+ *
  * @example
  * ```tsx
  * <SelectedEntityCard
@@ -97,7 +122,7 @@ const CardSkeleton: FC<{ iconSize: number }> = ({ iconSize }) => (
  *
  * @param entityId - Id of the selected entity, `''` when there is none
  * @param [item] - The selected entity as the catalog lists it
- * @param [isLoading=false] - Whether the catalog is still loading
+ * @param [isLoading=false] - Whether the catalog is still loading; a skeleton replaces a selected entity
  * @param [isDisabled=false] - Dims the card
  * @param [error] - Error text under the card; also turns its border red
  * @param [details] - A line under the name
@@ -120,20 +145,19 @@ export const SelectedEntityCard: FC<SelectedEntityCardProps> = ({
   headingLevel = 4,
   className,
 }) => {
+  const {
+    showPlaceholder,
+    showSkeleton,
+    placeholderClassName,
+    contentClassName,
+  } = useSkeletonTiming(Boolean(entityId) && isLoading);
+
   const detailsLine =
     details != null ? (
       <span className="dial-caption-text text-secondary">{details}</span>
     ) : undefined;
 
-  const renderContent = (): ReactNode => {
-    if (!entityId) {
-      return (
-        <span className="dial-body-semi-text block truncate text-secondary">
-          {labels?.placeholder ?? 'Not selected'}
-        </span>
-      );
-    }
-    if (isLoading) return <CardSkeleton iconSize={iconSize} />;
+  const renderEntity = (): ReactNode => {
     if (item == null) {
       return (
         <div className="flex flex-col gap-1">
@@ -156,6 +180,27 @@ export const SelectedEntityCard: FC<SelectedEntityCardProps> = ({
         footer={detailsLine}
       />
     );
+  };
+
+  const renderContent = (): ReactNode => {
+    if (!entityId) {
+      return (
+        <span className="dial-body-semi-text block truncate text-secondary">
+          {labels?.placeholder ?? 'Not selected'}
+        </span>
+      );
+    }
+    if (showPlaceholder) {
+      return (
+        <SkeletonShimmer
+          label={showSkeleton ? (labels?.loading ?? 'Loading') : undefined}
+          className={placeholderClassName}
+        >
+          <CardSkeleton iconSize={iconSize} showType={showType} />
+        </SkeletonShimmer>
+      );
+    }
+    return <div className={contentClassName}>{renderEntity()}</div>;
   };
 
   return (

@@ -1,6 +1,15 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, test, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import {
+  SKELETON_DELAY_MS,
+  SKELETON_MIN_DURATION_MS,
+} from '@/hooks/use-skeleton-timing';
 import { AnalyticsBarGroup } from './BarGroup';
+
+const advance = (ms: number) =>
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
 
 const data = { accuracy: 0.82, recall: 0.64, precision: 0.91 };
 
@@ -398,12 +407,61 @@ describe('Dial UI Kit :: AnalyticsBarGroup', () => {
   });
 
   describe('loading state', () => {
-    test('renders a loader instead of the bars', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test('renders a skeleton instead of the bars and keeps the header', () => {
       render(<AnalyticsBarGroup title="Relevance" data={data} isLoading />);
 
-      expect(screen.getByRole('status')).toBeInTheDocument();
+      expect(screen.getByText('Relevance')).toBeInTheDocument();
       expect(screen.queryByRole('progressbar')).toBeNull();
       expect(screen.queryByText('accuracy')).toBeNull();
+      expect(screen.getByRole('status')).toHaveTextContent('');
+
+      advance(SKELETON_DELAY_MS);
+      expect(screen.getByRole('status')).toHaveTextContent('Loading');
+    });
+
+    test('announces a translated label, or nothing for an empty one', () => {
+      const { rerender } = render(
+        <AnalyticsBarGroup
+          title="Relevance"
+          data={{}}
+          isLoading
+          loadingLabel="Loading results"
+        />,
+      );
+      advance(SKELETON_DELAY_MS);
+      expect(screen.getByRole('status')).toHaveTextContent('Loading results');
+
+      rerender(
+        <AnalyticsBarGroup
+          title="Relevance"
+          data={{}}
+          isLoading
+          loadingLabel=""
+        />,
+      );
+      expect(screen.getByRole('status')).toHaveTextContent('');
+    });
+
+    test('shows the bars once the skeleton has been shown long enough', () => {
+      const { rerender } = render(
+        <AnalyticsBarGroup title="Relevance" data={data} isLoading />,
+      );
+      advance(SKELETON_DELAY_MS);
+      rerender(<AnalyticsBarGroup title="Relevance" data={data} />);
+      expect(screen.queryByRole('progressbar')).toBeNull();
+
+      advance(SKELETON_MIN_DURATION_MS);
+      expect(screen.getAllByRole('progressbar')).toHaveLength(3);
+      expect(screen.getByText('accuracy')).toBeInTheDocument();
+      expect(screen.queryByRole('status')).toBeNull();
     });
   });
 });

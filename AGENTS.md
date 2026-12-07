@@ -24,6 +24,7 @@ This file is read by Cursor, Codex, and other agent harnesses alongside project 
 - **Styles**: Tailwind + existing tokens/utilities; keep a11y (labels, roles, keyboard) in mind.
 - **Barrel**: Add public exports to `src/index.ts` (and `export type` for types).
 - **Public class**: A generation 2.0 component stamps its `DIAL_KIT_CLASS` entry on the element that draws it (see [Public class names](#public-class-names)).
+- **Loading**: A component that shows data the consumer loads draws a skeleton while it loads, not a spinner (see [Loading states](#loading-states)).
 
 ## When to add or update
 
@@ -185,6 +186,18 @@ Conformance target is **WCAG 2.2 Level AA**, plus **2.5.5 Target Size (Enhanced,
 - Assert the **name**, not just the role: `getByRole('button', { name })` or `toHaveAccessibleName(...)`. A bare `getByRole('button')` passes on a button with no accessible name at all, so it cannot catch the defect it looks like it is testing.
 - A test whose assertion still passes with the feature prop removed is not testing that feature — e.g. asserting a button exists proves nothing about its tooltip. Drive the interaction (`user.hover`) and assert the result.
 - jsdom performs no layout, so target-size tests can only assert that `dial-kit-enhanced-target` is applied (and _not_ applied to small/link variants). Verify the geometry by compiling CSS (`npm run build:css`) and reading `dist/index.css`.
+
+## Loading states
+
+A component that shows data the consumer loads (a value, a list, a chart, a selected entity) draws a **skeleton** while it loads. The full guide is the MCP `skeleton` entry, `src/mcp/descriptions/skeleton.md`: read it before building one. The rules a kit component must meet:
+
+- **Skeleton or spinner.** A skeleton stands in for data. A `Spinner` stays for an action in progress (a confirm button, a file being uploaded, a loading notification). Never run both at full strength for the same load: one is the main indicator, the other stays quiet or static.
+- **Only the data.** Titles, labels, inputs, buttons and footers stay real, outside the skeleton, and keep working. A label the consumer passes (a title, a compare label, a band of a colour map) is not loaded data.
+- **Built from the primitives.** One `SkeletonShimmer` per loading region, never one per row; `Skeleton` with a `SkeletonTone`; the `SKELETON_*` sizes; `SkeletonListRows` / `SkeletonListRow` for icon-and-text rows. No skeleton colour, radius, gradient, keyframes or `animate-pulse` of the component's own, and no colour prop for a skeleton.
+- **Same size as the content.** The skeleton mirrors the structure it replaces and holds its height, so nothing moves when the content arrives. Hold a value's line height with the layout (the slot's line-height class), not with a pixel `height` added for the skeleton.
+- **Timing from `useSkeletonTiming`.** Never a `setTimeout` of the component's own. Mount the skeleton on `showPlaceholder` with `placeholderClassName`, render the content on `showContent` with `contentClassName`, and let an `error` state win over loading.
+- **One announcement, localised.** The loading text is a `loadingLabel` prop (or a `labels.loading` field) with the English default `'Loading'`, passed to `SkeletonShimmer` `label` only while `showSkeleton` is `true`. An empty string turns it off for a consumer that announces the load once for a whole page.
+- **Tests** use fake timers with `SKELETON_DELAY_MS` and `SKELETON_MIN_DURATION_MS`, and assert the busy region, the announcement by role and name, and that the loaded content is absent, not the skeleton's DOM.
 
 ## Development Rules
 

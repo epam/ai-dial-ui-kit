@@ -484,9 +484,15 @@
   --animate-spin-steps: spin 0.75s steps(8, end) infinite;
   --animate-fadeIn: fadeIn 100ms ease-in;
   --animate-slideUp: slideUp 300ms cubic-bezier(0.32, 0.72, 0, 1);
-  /* The `SkeletonShimmer` band, and the fade from a skeleton to its content. */
+  /*
+   * The `SkeletonShimmer` band, the fade from a skeleton to its content, and
+   * the skeleton's own fade-out under `useSkeletonTiming`'s `crossfade`
+   * (`forwards` keeps it transparent until it unmounts). Both fades last
+   * `SKELETON_REVEAL_DURATION_MS`.
+   */
   --animate-skeleton-shimmer: skeleton-shimmer 1.5s linear infinite;
   --animate-skeleton-reveal: fadeIn 180ms ease-out;
+  --animate-skeleton-exit: skeleton-exit 180ms ease-out forwards;
 
   /*
    * The band is half the container wide and starts fully off its left edge;
@@ -507,6 +513,15 @@
     }
     100% {
       opacity: 1;
+    }
+  }
+
+  @keyframes skeleton-exit {
+    0% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
     }
   }
 
