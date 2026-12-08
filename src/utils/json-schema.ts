@@ -398,6 +398,72 @@ export function detectAnyOfVariant(
   return 0;
 }
 
+/** The text of a name that is a plain string or a locale -> text map. */
+export const toDisplayText = (value: unknown): string | undefined => {
+  if (typeof value === 'string') return value || undefined;
+  if (typeof value === 'number' || typeof value === 'boolean') {
+    return String(value);
+  }
+  if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+    const map = value as Record<string, unknown>;
+    const preferred = map.en;
+    if (typeof preferred === 'string' && preferred) return preferred;
+    return Object.values(map).find(
+      (text): text is string => typeof text === 'string' && text !== '',
+    );
+  }
+  return undefined;
+};
+
+const matchesValueType = (
+  schema: JsonSchemaDef,
+  value: unknown,
+  rootSchema: JsonSchema,
+): boolean => {
+  if (schema.oneOf || schema.anyOf) {
+    return (schema.oneOf ?? schema.anyOf ?? []).some((s) =>
+      matchesValueType(resolveRef(s, rootSchema), value, rootSchema),
+    );
+  }
+  const types = Array.isArray(schema.type)
+    ? schema.type
+    : schema.type
+      ? [schema.type]
+      : isObjectType(schema)
+        ? [JsonSchemaType.Object]
+        : [];
+  if (value === null || value === undefined) {
+    return types.includes(JsonSchemaType.Null);
+  }
+  if (Array.isArray(value)) return types.includes(JsonSchemaType.Array);
+  if (typeof value === 'object') {
+    return (
+      types.includes(JsonSchemaType.Object) &&
+      (schema.required ?? []).every((k) => k in (value as object))
+    );
+  }
+  if (typeof value === 'number') {
+    return (
+      types.includes(JsonSchemaType.Number) ||
+      types.includes(JsonSchemaType.Integer)
+    );
+  }
+  if (typeof value === 'boolean') return types.includes(JsonSchemaType.Boolean);
+  return types.includes(JsonSchemaType.String);
+};
+
+/** The index of the `oneOf` variant that fits the value by type and required keys; 0 when none does. */
+export const detectOneOfVariant = (
+  value: unknown,
+  schemas: JsonSchemaDef[],
+  rootSchema: JsonSchema,
+): number => {
+  const index = schemas.findIndex((s) =>
+    matchesValueType(resolveRef(s, rootSchema), value, rootSchema),
+  );
+  return index >= 0 ? index : 0;
+};
+
 export function getItemTitle(
   item: unknown,
   discriminatorProp: string | undefined,
@@ -409,7 +475,10 @@ export function getItemTitle(
   }
   if (typeof item === 'object' && item !== null) {
     const obj = item as Record<string, unknown>;
-    const nameVal = obj.name ?? obj.title ?? obj.id;
+    const nameVal =
+      toDisplayText(obj.name) ??
+      toDisplayText(obj.title) ??
+      toDisplayText(obj.id);
     if (nameVal) return `Item ${index + 1}: ${nameVal}`;
   }
   return `Item ${index + 1}`;

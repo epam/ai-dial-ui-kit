@@ -674,6 +674,52 @@ describe('Dial UI Kit :: SchemaRenderer (2.0)', () => {
     });
   });
 
+  describe('oneOf of a string and a locale map', () => {
+    const schema: JsonSchema = {
+      $defs: {
+        Localized: {
+          oneOf: [
+            { type: 'string' },
+            { type: 'object', additionalProperties: { type: 'string' } },
+          ],
+        },
+      },
+      properties: {
+        routes: {
+          title: 'Routes',
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: { name: { $ref: '#/$defs/Localized' } },
+          },
+        },
+      },
+    };
+
+    test('selects the variant by value type and titles items by text', () => {
+      render(
+        <SchemaRenderer
+          schema={schema}
+          variant={SchemaRendererVariant.Flat}
+          defaultValue={{
+            routes: [
+              { name: { en: 'Count tokens', ru: 'Токены' } },
+              { name: 'Info' },
+            ],
+          }}
+        />,
+      );
+      expect(screen.queryByText(/\[object Object\]/)).not.toBeInTheDocument();
+      expect(screen.getByText('Item 1: Count tokens')).toBeInTheDocument();
+      expect(screen.getByText('Item 2: Info')).toBeInTheDocument();
+      expect(screen.getByDisplayValue('Count tokens')).toBeInTheDocument();
+      expect(screen.getByDisplayValue('Info')).toBeInTheDocument();
+      expect(screen.queryByText('Option 1')).not.toBeInTheDocument();
+      expect(screen.getAllByText('object').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('string').length).toBeGreaterThan(0);
+    });
+  });
+
   describe('oneOf', () => {
     const defs = {
       Openai: {
