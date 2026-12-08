@@ -307,6 +307,14 @@ describe('Dial UI Kit :: Popup', () => {
       expect(onClose).not.toHaveBeenCalled();
     });
 
+    test('mirrors the back chevron under RTL', () => {
+      render(<Popup open header="Title" onBack={vi.fn()} />);
+
+      expect(
+        screen.getByRole('button', { name: 'Back' }).querySelector('svg'),
+      ).toHaveClass('rtl:-scale-x-100');
+    });
+
     test('names the back button from backAriaLabel', () => {
       render(
         <Popup
@@ -508,8 +516,37 @@ describe('Dial UI Kit :: Popup', () => {
 
       expect(additional).not.toBe(main);
       // Only the trailing group is pushed over, so the leading one stays put.
-      expect(additional).not.toHaveClass('ml-auto');
-      expect(main).toHaveClass('ml-auto');
+      expect(additional).not.toHaveClass('ms-auto');
+      expect(main).toHaveClass('ms-auto');
+    });
+
+    test('pushes the trailing group with a logical margin so RTL mirrors it', () => {
+      render(
+        <Popup
+          open
+          header="Title"
+          onBack={vi.fn()}
+          additionalButtonsOnLeft
+          additionalButtons={[{ label: 'Learn more' }]}
+          mainButtons={[{ label: 'Cancel' }, { label: 'Confirm' }]}
+        />,
+      );
+
+      // jsdom does no layout, so the guard is on the classes: a physical
+      // inline margin or padding pins its box to the same side in RTL.
+      const physicalInline = /^-?(m|p)[lr]-/;
+      const dialog = screen.getByRole('dialog');
+      const physical = [dialog, ...dialog.querySelectorAll('*')].flatMap(
+        (element) =>
+          Array.from(element.classList).filter((cls) =>
+            physicalInline.test(cls.split(':').pop() ?? cls),
+          ),
+      );
+
+      expect(physical).toEqual([]);
+      expect(
+        screen.getByRole('button', { name: 'Confirm' }).parentElement,
+      ).toHaveClass('ms-auto');
     });
 
     test('stretches the trailing group and its buttons evenly on mobile', () => {
