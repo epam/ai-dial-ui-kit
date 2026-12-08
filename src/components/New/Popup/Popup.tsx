@@ -301,12 +301,13 @@ export const Popup: FC<PopupProps> = ({
                   // Matches the 24px close button across the header rather than
                   // the 40px default, which would set the header's height.
                   size={ElementSize.Small}
-                  className="mr-2"
+                  className="me-2"
                   onClick={onBack}
                   icon={
                     <IconChevronLeft
                       size={DIAL_ICON_SIZE.SM}
                       stroke={DIAL_KIT_ICON_STROKE}
+                      className="rtl:-scale-x-100"
                       aria-hidden="true"
                     />
                   }
