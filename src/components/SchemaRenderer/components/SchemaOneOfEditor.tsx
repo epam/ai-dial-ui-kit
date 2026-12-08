@@ -6,6 +6,7 @@ import type { JsonSchemaDef } from '@/models/json-schema';
 import { SchemaDisplayMode, SchemaOrientation } from '@/types/json-schema';
 import { RadioGroupOrientation } from '@/types/radio-group';
 import {
+  detectOneOfVariant,
   extractDefaults,
   getOptionLabel,
   resolveRef,
@@ -178,18 +179,7 @@ export const SchemaOneOfEditor: FC<SchemaOneOfEditorProps> = ({
 
   const oneOfSchemas = schema.oneOf ?? [];
 
-  const detectIndex = (): number => {
-    if (typeof value !== 'object' || value === null || Array.isArray(value))
-      return 0;
-    const index = oneOfSchemas.findIndex((s) =>
-      resolveRef(s, rootSchema).required?.every(
-        (k) => k in (value as Record<string, unknown>),
-      ),
-    );
-    return index >= 0 ? index : 0;
-  };
-
-  const currentIndex = detectIndex();
+  const currentIndex = detectOneOfVariant(value, oneOfSchemas, rootSchema);
   const selectedSchema = oneOfSchemas[currentIndex];
 
   const handleIndexChange = (idx: number) => {
@@ -210,7 +200,7 @@ export const SchemaOneOfEditor: FC<SchemaOneOfEditorProps> = ({
         disabled={readonly}
         items={oneOfSchemas.map((s, i) => ({
           value: String(i),
-          label: getOptionLabel(s, rootSchema) ?? `Option ${i + 1}`,
+          label: getOptionLabel(s, rootSchema),
           content: (
             <SchemaFieldContent
               schema={resolveRef(s, rootSchema)}
@@ -232,7 +222,7 @@ export const SchemaOneOfEditor: FC<SchemaOneOfEditorProps> = ({
         ariaLabel={selectorLabel}
         options={oneOfSchemas.map((s, i) => ({
           value: String(i),
-          label: resolveRef(s, rootSchema).title ?? `Option ${i + 1}`,
+          label: getOptionLabel(s, rootSchema),
         }))}
         value={String(currentIndex)}
         disabled={readonly}

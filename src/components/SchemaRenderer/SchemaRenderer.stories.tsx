@@ -184,6 +184,41 @@ const toolsSchema: JsonSchema = {
   },
 };
 
+const localizedRoutesSchema: JsonSchema = {
+  $defs: {
+    LocalizedText: {
+      description:
+        'Either a plain string or a locale -> text map (default locale required).',
+      oneOf: [
+        { type: 'string' },
+        {
+          type: 'object',
+          minProperties: 1,
+          additionalProperties: { type: 'string' },
+        },
+      ],
+    },
+  },
+  properties: {
+    customRoutes: {
+      title: 'Custom routes',
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['name', 'method', 'path'],
+        properties: {
+          name: { $ref: '#/$defs/LocalizedText' },
+          method: {
+            type: 'string',
+            enum: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'WEBSOCKET'],
+          },
+          path: { type: 'string' },
+        },
+      },
+    },
+  },
+};
+
 const mapsSchema: JsonSchema = {
   properties: {
     headers: {
@@ -352,6 +387,30 @@ export const ReorderableArrays: Story = {
       description: {
         story:
           'With `reorderableArrays`, each array item gets "Move up" and "Move down" buttons next to remove. The first item cannot move up and the last cannot move down. Focus stays on the moved item, and the new position is announced to screen readers. Collapse an item and move it: its state moves with it.',
+      },
+    },
+  },
+};
+
+export const LocalizedText: Story = {
+  args: {
+    schema: localizedRoutesSchema,
+    defaultValue: {
+      customRoutes: [
+        {
+          name: { en: 'Count tokens', ru: 'Подсчёт токенов' },
+          method: 'POST',
+          path: '/v1/messages/count_tokens',
+        },
+        { name: 'Model info', method: 'GET', path: '/v1/models' },
+      ],
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A `oneOf` of a string and an object picks the variant that fits the value: a locale map opens the key-value editor, a plain string the text input. Variants are labelled by their type, and an item title shows the `en` text of the map.',
       },
     },
   },
