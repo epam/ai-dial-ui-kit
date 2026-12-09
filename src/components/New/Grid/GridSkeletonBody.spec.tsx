@@ -108,15 +108,20 @@ describe('Grid skeleton body overlay', () => {
       expect(
         container.querySelector('.dial-kit-grid-skeleton-overlay'),
       ).not.toBeInTheDocument();
+      /*
+       * The overlay leaves in the commit that ends the skeleton, but the rows
+       * leave inert in that commit's passive-effect cleanup, which can run a
+       * moment later under load: wait for both.
+       */
+      bodyContainers.forEach((element, index) => {
+        if (index === 2) expect(element).toHaveAttribute('inert');
+        else expect(element).not.toHaveAttribute('inert');
+      });
+      expect(screen.getByRole('region', { name: 'Data grid' })).toHaveAttribute(
+        'aria-busy',
+        'false',
+      );
     }, wait);
-    bodyContainers.forEach((element, index) => {
-      if (index === 2) expect(element).toHaveAttribute('inert');
-      else expect(element).not.toHaveAttribute('inert');
-    });
-    expect(screen.getByRole('region', { name: 'Data grid' })).toHaveAttribute(
-      'aria-busy',
-      'false',
-    );
     expect(screen.getByText('Alice')).toBeInTheDocument();
   });
 
