@@ -127,6 +127,10 @@ export const DIAL_KIT_CLASS = {
    * state.
    */
   menuItemCheck: 'dial-kit-menuitem-check',
+  /** The trigger button of a `UserMenu`: the avatar, and the name unless `compact`. */
+  userMenu: 'dial-kit-user-menu',
+  /** The floating panel of an open `UserMenu`, which holds its header and rows. */
+  userMenuPanel: 'dial-kit-user-menu-panel',
   /** The bubble of a `Tooltip`, rendered by `TooltipContent` into a portal. */
   tooltip: 'dial-kit-tooltip',
   /** The panel of an `InteractiveTooltip` — the one whose content takes focus. */

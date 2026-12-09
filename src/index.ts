@@ -370,6 +370,14 @@ export type {
   LoginScreenProps,
   LoginScreenProvider,
 } from './components/LoginScreen/LoginScreen';
+export { UserMenu } from './components/UserMenu/UserMenu';
+export type {
+  UserMenuAppearance,
+  UserMenuAppearanceOption,
+  UserMenuItem,
+  UserMenuProps,
+  UserMenuSection,
+} from './components/UserMenu/UserMenu';
 export { LiveRegion } from './components/LiveRegion/LiveRegion';
 export type { LiveRegionProps } from './components/LiveRegion/LiveRegion';
 export { LiveRegionElement, LiveRegionPoliteness } from './types/live-region';
