@@ -49,6 +49,8 @@ Versions match the git tags on the `development` branch.
 
 - **`SchemaRenderer` (2.0) — errors reach switches, radio groups and constant inputs** — only text, number and select controls got the field's error as their description, so a switch, a radio group or a `const` input with an error was neither described by it nor marked invalid. All of them now get `aria-describedby` and `aria-invalid`. `Switch` (2.0) also dropped an `aria-describedby` passed to it; it now joins it with its caption's id. Requested in [#1028](https://github.com/epam/ai-dial-ui-kit/issues/1028).
 
+- **`Popup` (2.0) — header and footer mirror under `dir="rtl"`** — the footer pushed `mainButtons` to the trailing edge with `ml-auto`, a physical margin, so under RTL the buttons stayed on the right while the rest of the dialog mirrored; the title and the back button were spaced with `mr-3` and `mr-2`, and the back chevron kept pointing left. They now use `ms-auto`, `me-3` and `me-2`, and the chevron flips with `rtl:-scale-x-100` like the `SideDrawer` one. `SideDrawer` renders the same footer, so its buttons follow too. LTR layout is unchanged. Reported in [epam/ai-dial-chat#10236](https://github.com/epam/ai-dial-chat/issues/10236).
+
 ---
 
 ## [0.17.0]
