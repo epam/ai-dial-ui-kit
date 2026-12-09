@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import { IconCopy } from '@tabler/icons-react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -286,5 +287,86 @@ describe('Dial UI Kit :: MenuItem', () => {
         .getByRole('option', { name: 'English' })
         .querySelector('.dial-kit-menuitem-check'),
     ).toBeInTheDocument();
+  });
+
+  test('renders an href row as a link carrying the given role and states', async () => {
+    const user = userEvent.setup();
+    // jsdom cannot navigate; the test only needs the click to arrive.
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    render(
+      <MenuItem
+        role="menuitem"
+        label="Documentation"
+        icon={icon}
+        description="Docs"
+        href="https://docs.example.com"
+        onClick={onClick}
+      />,
+    );
+
+    const row = screen.getByRole('menuitem', { name: /Documentation/ });
+    expect(row.tagName).toBe('A');
+    expect(row).toHaveAttribute('href', 'https://docs.example.com');
+    expect(row).not.toHaveAttribute('type');
+    expect(row).toHaveClass('dial-kit-menuitem');
+    expect(row).toHaveTextContent('Docs');
+
+    await user.click(row);
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  test('severs the opener of a new-tab link row unless rel is given', () => {
+    const { rerender } = render(
+      <MenuItem
+        role="menuitem"
+        label="Docs"
+        href="https://docs.example.com"
+        target="_blank"
+      />,
+    );
+
+    expect(screen.getByRole('menuitem', { name: 'Docs' })).toHaveAttribute(
+      'rel',
+      'noopener noreferrer',
+    );
+
+    rerender(
+      <MenuItem
+        role="menuitem"
+        label="Docs"
+        href="https://docs.example.com"
+        target="_blank"
+        rel="noopener"
+      />,
+    );
+
+    expect(screen.getByRole('menuitem', { name: 'Docs' })).toHaveAttribute(
+      'rel',
+      'noopener',
+    );
+  });
+
+  test('drops the URL, the click and the Tab stop of a disabled link row', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <MenuItem
+        role="menuitem"
+        label="Docs"
+        href="https://docs.example.com"
+        disabled
+        onClick={onClick}
+      />,
+    );
+
+    const row = screen.getByRole('menuitem', { name: 'Docs' });
+    expect(row).not.toHaveAttribute('href');
+    expect(row).toHaveAttribute('aria-disabled', 'true');
+    expect(row).toHaveAttribute('tabindex', '-1');
+
+    await user.click(row);
+
+    expect(onClick).not.toHaveBeenCalled();
   });
 });

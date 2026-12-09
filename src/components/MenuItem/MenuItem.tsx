@@ -1,4 +1,11 @@
-import type { ButtonHTMLAttributes, FC, ReactNode, Ref } from 'react';
+import type {
+  AnchorHTMLAttributes,
+  ButtonHTMLAttributes,
+  FC,
+  HTMLAttributeAnchorTarget,
+  ReactNode,
+  Ref,
+} from 'react';
 
 import { DialIcon } from '@/components/Icon/Icon';
 import { CheckboxBox } from '@/components/Checkbox/CheckboxBox';
@@ -51,6 +58,18 @@ export interface MenuItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   labelClassName?: string;
   /** Replaces the icon + label content while keeping the row and `trailing`. */
   children?: ReactNode;
+  /**
+   * Renders the row as a link to this URL instead of a button — a menu that
+   * navigates, to another application or a help page, keeps the browser's own
+   * link behaviour (open in a new tab, copy the address). A disabled link row
+   * drops the URL and leaves the Tab order. Not for a submenu trigger, whose
+   * panel anchors to a button.
+   */
+  href?: string;
+  /** Link target, only meaningful alongside `href`. */
+  target?: HTMLAttributeAnchorTarget;
+  /** Link `rel`. Defaults to `noopener noreferrer` when `target="_blank"`. */
+  rel?: string;
 }
 
 /**
@@ -72,6 +91,9 @@ export interface MenuItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
  *
  * // Current item of a navigation menu
  * <MenuItem role="menuitem" aria-current label="Settings" mark={MenuItemMark.Highlight} selected />
+ *
+ * // A row that navigates: an `<a>` carrying the same role and states
+ * <MenuItem role="menuitem" label="Documentation" href="https://docs.example.com" target="_blank" />
  * ```
  *
  * @param [label] - The row's text
@@ -87,6 +109,9 @@ export interface MenuItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
  * @param [labelClassName] - Additional classes for the label element
  * @param [children] - Replaces the icon + label content
  * @param [className] - Additional classes for the row
+ * @param [href] - Renders the row as a link to this URL instead of a button
+ * @param [target] - Link target, only meaningful alongside `href`
+ * @param [rel] - Link `rel`; defaults to `noopener noreferrer` when `target="_blank"`
  */
 export const MenuItem: FC<MenuItemProps> = ({
   label,
@@ -104,6 +129,9 @@ export const MenuItem: FC<MenuItemProps> = ({
   className,
   disabled = false,
   type = 'button',
+  href,
+  target,
+  rel,
   ...props
 }) => {
   const isHighlighted = selected && mark === MenuItemMark.Highlight;
@@ -133,23 +161,18 @@ export const MenuItem: FC<MenuItemProps> = ({
     DIAL_KIT_CLASS.menuItem,
   );
 
-  const row = (
-    <button
-      type={type}
-      disabled={disabled}
-      /*
-        Beside a control of its own the row is only the left part of the
-        rectangle, and the ring belongs around the whole of it — the wrapper
-        draws it instead, off this button being the thing that is focused.
-      */
-      data-menu-item-row={rightControl ? '' : undefined}
-      className={
-        rightControl
-          ? 'flex h-full min-w-0 flex-1 items-center gap-2 truncate text-start focus-visible:outline-hidden'
-          : rowClassName
-      }
-      {...props}
-    >
+  /*
+    Beside a control of its own the row is only the left part of the
+    rectangle, and the ring belongs around the whole of it — the wrapper
+    draws it instead, off this row being the thing that is focused.
+  */
+  const rowDataAttribute = rightControl ? '' : undefined;
+  const rowElementClassName = rightControl
+    ? 'flex h-full min-w-0 flex-1 items-center gap-2 truncate text-start focus-visible:outline-hidden'
+    : rowClassName;
+
+  const content = (
+    <>
       {children ?? (
         <>
           {mark === MenuItemMark.Checkbox && (
@@ -199,8 +222,47 @@ export const MenuItem: FC<MenuItemProps> = ({
           {trailing}
         </span>
       )}
-    </button>
+    </>
   );
+
+  // `MenuItemProps` is typed against `<button>`, so the link branch re-points
+  // the shared prop bag — role, aria state, handlers, `ref` — at `<a>`.
+  const anchorProps =
+    props as unknown as AnchorHTMLAttributes<HTMLAnchorElement>;
+
+  /*
+    An anchor has no disabled state, so a disabled link row drops its `href`
+    (nothing to follow), its click handler and its Tab stop, and is marked
+    `aria-disabled` — which the overlay's arrow keys already skip.
+  */
+  const row =
+    href !== undefined ? (
+      <a
+        {...anchorProps}
+        href={disabled ? undefined : href}
+        target={target}
+        // A `_blank` target hands the opened page a reference back to this
+        // one until the opener is severed.
+        rel={rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined)}
+        aria-disabled={disabled || undefined}
+        tabIndex={disabled ? -1 : anchorProps.tabIndex}
+        onClick={disabled ? undefined : anchorProps.onClick}
+        data-menu-item-row={rowDataAttribute}
+        className={rowElementClassName}
+      >
+        {content}
+      </a>
+    ) : (
+      <button
+        type={type}
+        disabled={disabled}
+        data-menu-item-row={rowDataAttribute}
+        className={rowElementClassName}
+        {...props}
+      >
+        {content}
+      </button>
+    );
 
   if (!rightControl) return row;
 

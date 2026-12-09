@@ -1,7 +1,7 @@
 import type { DropdownItemType } from '@/types/dropdown';
 import type { MenuItemMark } from '@/types/menu-item';
 import type { TooltipPlacement } from '@/types/tooltip';
-import type { ReactNode, MouseEvent } from 'react';
+import type { HTMLAttributeAnchorTarget, ReactNode, MouseEvent } from 'react';
 
 export interface DropdownSubMenuHoverOptions {
   /** Delay (ms) before the submenu opens/closes on hover. Defaults to `{ open: 80, close: 80 }`. */
@@ -33,6 +33,21 @@ export interface DropdownItem {
   icon?: ReactNode;
   /** Decorative trailing content for a leaf row. Submenu rows retain their caret. */
   iconAfter?: ReactNode;
+  /**
+   * Secondary text after the label, at the row's trailing edge — the current
+   * value a submenu row leads to (`Appearance · Light`), or a shortcut.
+   */
+  description?: ReactNode;
+  /**
+   * Makes a leaf row a link to this URL, so a navigation menu keeps the
+   * browser's link behaviour (open in a new tab, copy the address). `onClick`
+   * still fires and the menu still closes. Ignored on a submenu row.
+   */
+  href?: string;
+  /** Link target of an `href` row, e.g. `_blank` for a new tab. */
+  target?: HTMLAttributeAnchorTarget;
+  /** Link `rel` of an `href` row; defaults to `noopener noreferrer` with `target="_blank"`. */
+  rel?: string;
   disabled?: boolean;
   danger?: boolean;
   /**
