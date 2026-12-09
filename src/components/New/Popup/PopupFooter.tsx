@@ -80,8 +80,9 @@ export const PopupFooter: FC<PopupFooterProps> = ({
       {additionalButtonsOnLeft && additional.length > 0 && (
         <div className={popupActionsGroupClassName}>{additional}</div>
       )}
-      {/* `ml-auto` rather than `justify-end`: it pins the main group to the
-          trailing edge whether or not a leading group precedes it. */}
+      {/* `ms-auto` rather than `justify-end`: it pins the main group to the
+          trailing edge whether or not a leading group precedes it. Logical,
+          not `ml-auto`, so the trailing edge is the left one in RTL. */}
       <div
         className={mergeClasses(
           popupActionsGroupClassName,
