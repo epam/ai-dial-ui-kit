@@ -9,10 +9,10 @@ import {
   type Ref,
 } from 'react';
 
-import { Avatar } from '@/components/Avatar/Avatar';
-import { GhostButton } from '@/components/Button/ButtonWrappers';
-import { DIAL_KIT_ICON_STROKE } from '@/components/constants/icon';
-import { Dropdown } from '@/components/Dropdown/Dropdown';
+import { Avatar } from '@/components/New/Avatar/Avatar';
+import { GhostButton } from '@/components/New/Button/ButtonWrappers';
+import { DIAL_KIT_ICON_STROKE } from '@/components/New/constants/icon';
+import { Dropdown } from '@/components/New/Dropdown/Dropdown';
 import { DIAL_ICON_SIZE } from '@/constants/icon';
 import { DIAL_KIT_CLASS } from '@/constants/public-class-names';
 import type { DropdownItem } from '@/models/dropdown';

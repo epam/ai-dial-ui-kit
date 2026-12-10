@@ -7,7 +7,7 @@ import {
 } from '@tabler/icons-react';
 import { useState } from 'react';
 
-import { DIAL_KIT_ICON_STROKE } from '@/components/constants/icon';
+import { DIAL_KIT_ICON_STROKE } from '@/components/New/constants/icon';
 import { DIAL_ICON_SIZE } from '@/constants/icon';
 import { AvatarColor } from '@/types/avatar';
 import { AVATAR_PALETTE } from '@/utils/avatar';
