@@ -1320,6 +1320,30 @@
     "kind": "type"
   },
   {
+    "name": "UserMenu",
+    "kind": "value"
+  },
+  {
+    "name": "UserMenuAppearance",
+    "kind": "type"
+  },
+  {
+    "name": "UserMenuAppearanceOption",
+    "kind": "type"
+  },
+  {
+    "name": "UserMenuItem",
+    "kind": "type"
+  },
+  {
+    "name": "UserMenuProps",
+    "kind": "type"
+  },
+  {
+    "name": "UserMenuSection",
+    "kind": "type"
+  },
+  {
     "name": "useThemeScope",
     "kind": "value"
   },

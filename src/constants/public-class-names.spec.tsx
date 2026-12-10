@@ -27,6 +27,7 @@ import { CloseButton } from '@/components/New/CloseButton/CloseButton';
 import { CollapsibleSidebar } from '@/components/New/CollapsibleSidebar/CollapsibleSidebar';
 import { ConfirmationPopup } from '@/components/New/ConfirmationPopup/ConfirmationPopup';
 import { Dropdown } from '@/components/New/Dropdown/Dropdown';
+import { UserMenu } from '@/components/New/UserMenu/UserMenu';
 import { EllipsisTooltip } from '@/components/New/EllipsisTooltip/EllipsisTooltip';
 import { FileDropzone } from '@/components/New/FileDropzone/FileDropzone';
 import { FileIcon } from '@/components/New/FileIcon/FileIcon';
@@ -235,6 +236,8 @@ const cases: Array<[keyof typeof DIAL_KIT_CLASS, () => ReactNode]> = [
       </Dropdown>
     ),
   ],
+  ['userMenu', () => <UserMenu name="Ada Lovelace" />],
+  ['userMenuPanel', () => <UserMenu name="Ada Lovelace" defaultOpen />],
   ['ellipsisTooltip', () => <EllipsisTooltip text="Long text" />],
 
   ['search', () => <Search value="" onChange={noop} />],

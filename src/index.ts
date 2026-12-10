@@ -443,6 +443,14 @@ export type {
   LoginScreenProps,
   LoginScreenProvider,
 } from './components/New/LoginScreen/LoginScreen';
+export { UserMenu } from './components/New/UserMenu/UserMenu';
+export type {
+  UserMenuAppearance,
+  UserMenuAppearanceOption,
+  UserMenuItem,
+  UserMenuProps,
+  UserMenuSection,
+} from './components/New/UserMenu/UserMenu';
 export { LiveRegion } from './components/New/LiveRegion/LiveRegion';
 export type { LiveRegionProps } from './components/New/LiveRegion/LiveRegion';
 export { LiveRegionElement, LiveRegionPoliteness } from './types/live-region';

@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -2856,5 +2856,108 @@ describe('Dial UI Kit :: Dropdown — nested in another Dropdown trigger', () =>
       'aria-haspopup',
       'menu',
     );
+  });
+});
+
+describe('Dial UI Kit :: Dropdown — link rows and descriptions', () => {
+  test('renders an href item as a link that fires onClick and closes the menu', async () => {
+    const user = userEvent.setup();
+    // jsdom cannot navigate; the test only needs the click to arrive.
+    const onDocs = vi.fn(({ domEvent }: { domEvent: MouseEvent }) =>
+      domEvent.preventDefault(),
+    );
+    const onItemClick = vi.fn();
+    render(
+      <Dropdown
+        onItemClick={onItemClick}
+        items={[
+          {
+            key: 'docs',
+            label: 'Documentation',
+            href: 'https://docs.example.com',
+            target: '_blank',
+            onClick: onDocs,
+          },
+        ]}
+      >
+        <button type="button">Open</button>
+      </Dropdown>,
+    );
+    openByClick();
+
+    const row = screen.getByRole('menuitem', { name: 'Documentation' });
+    expect(row.tagName).toBe('A');
+    expect(row).toHaveAttribute('href', 'https://docs.example.com');
+    expect(row).toHaveAttribute('target', '_blank');
+    expect(row).toHaveAttribute('rel', 'noopener noreferrer');
+
+    await user.click(row);
+
+    expect(onDocs).toHaveBeenCalledWith(
+      expect.objectContaining({ key: 'docs' }),
+    );
+    expect(onItemClick).toHaveBeenCalledWith(
+      expect.objectContaining({ key: 'docs' }),
+    );
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  test('renders an href child of a submenu as a link', async () => {
+    const user = userEvent.setup();
+    render(
+      <Dropdown
+        items={[
+          {
+            key: 'apps',
+            label: 'Apps',
+            children: [
+              { key: 'chat', label: 'Chat', href: 'https://chat.example.com' },
+            ],
+          },
+        ]}
+      >
+        <button type="button">Open</button>
+      </Dropdown>,
+    );
+    openByClick();
+    await user.hover(screen.getByRole('menuitem', { name: 'Apps' }));
+
+    const child = await screen.findByRole('menuitem', { name: 'Chat' });
+    expect(child.tagName).toBe('A');
+    expect(child).toHaveAttribute('href', 'https://chat.example.com');
+  });
+
+  test('shows an item description on a leaf row and on a submenu row', async () => {
+    const user = userEvent.setup();
+    render(
+      <Dropdown
+        items={[
+          { key: 'copy', label: 'Copy', description: 'Ctrl+C' },
+          {
+            key: 'theme',
+            label: 'Appearance',
+            description: 'Light',
+            children: [
+              { key: 'light', label: 'Light', description: 'Default' },
+            ],
+          },
+        ]}
+      >
+        <button type="button">Open</button>
+      </Dropdown>,
+    );
+    openByClick();
+
+    expect(screen.getByRole('menuitem', { name: /Copy/ })).toHaveTextContent(
+      'CopyCtrl+C',
+    );
+    const theme = screen.getByRole('menuitem', { name: /Appearance/ });
+    expect(theme).toHaveTextContent('AppearanceLight');
+
+    await user.hover(theme);
+
+    expect(
+      await screen.findByRole('menuitem', { name: /Default/ }),
+    ).toHaveTextContent('LightDefault');
   });
 });
