@@ -340,7 +340,7 @@ One motion source, provided by `SkeletonShimmer`: a single band that crosses the
 
 - **One** wave over the whole list container — **not one per row**. Never put a `SkeletonShimmer` per row.
 - Left → right, **1.5 s**, `linear`, `infinite`, animated with `transform: translateX` (not `background-position`).
-- Band: white gradient peaking at **70% opacity**, about **50%** of the container width, starting fully off the left edge and ending fully off the right edge. The peak colour is the `--skeleton-shimmer-color` CSS variable (default `rgb(255 255 255 / 0.7)`); a host can override it, for example to tone the band down in a dark theme.
+- Band: a Grey/50 (`#fcfcfc`) gradient peaking at **70% opacity** under a light `color-scheme` and **10%** under a dark one (CSS `light-dark()`), about **50%** of the container width, starting fully off the left edge and ending fully off the right edge. A host that sets `color-scheme: dark` on the page gets the dark band with no other change. The peak colour is the `--skeleton-shimmer-color` CSS variable, which overrides both values.
 - `prefers-reduced-motion: reduce` → no animation; the static skeleton stays. `SkeletonShimmer` handles this itself.
 - Only the loading area animates. Header, input and footer stay static and **interactive**, so the popup never looks frozen.
 - **One primary indicator.** Do not run a spinner and a shimmer at full strength together — keep one primary and make the other quiet or static (e.g. a small spinner in the input beside a "Scanning…" caption while the list shimmers).
