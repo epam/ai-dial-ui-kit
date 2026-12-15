@@ -55,6 +55,14 @@ describe('Dial UI Kit :: SkeletonShimmer', () => {
     expect(band).not.toHaveClass('animate-skeleton-shimmer');
   });
 
+  it('colours the band from the colour scheme unless the host overrides it', () => {
+    const { container } = render(<SkeletonShimmer />);
+    const band = container.querySelector('.pointer-events-none');
+    expect(band).toHaveClass(
+      'via-(--skeleton-shimmer-color,light-dark(color-mix(in_srgb,var(--text-control-permanent,#fcfcfc)_70%,transparent),color-mix(in_srgb,var(--text-control-permanent,#fcfcfc)_10%,transparent)))',
+    );
+  });
+
   it('renders no band when inactive', () => {
     const { container } = render(<SkeletonShimmer active={false} />);
     expect(container.querySelector('.pointer-events-none')).toBeNull();

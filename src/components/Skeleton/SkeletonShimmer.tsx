@@ -40,10 +40,14 @@ export interface SkeletonShimmerProps extends HTMLAttributes<HTMLDivElement> {
  *   `aria-hidden` and `inert`, so placeholders are neither read nor focusable.
  *   `label` is announced from a live region rendered next to the container
  *   (always mounted, so the text is announced reliably when it arrives),
- *   because an `aria-busy` region does not announce its own changes. The band
- *   colour is the `--skeleton-shimmer-color` CSS variable (default: white at
- *   70%), so a host can tone it down in a dark theme. `aria-busy` is always
- *   set after your props are spread, so a caller cannot override it.
+ *   because an `aria-busy` region does not announce its own changes.
+ *   `aria-busy` is always set after your props are spread, so a caller cannot
+ *   override it.
+ * - **Colour.** The band peaks at the theme's `--text-control-permanent`
+ *   colour (Grey/50, `#fcfcfc`, when the theme leaves it unset), 70% under a light
+ *   `color-scheme` and 10% under a dark one (CSS `light-dark()`), so a host
+ *   that sets `color-scheme: dark` on the page gets the dark band. The
+ *   `--skeleton-shimmer-color` CSS variable overrides both.
  *
  * Do not give the container a fixed height. Render it in the same slot as the
  * real content, with placeholders in normal flow that have their own width and
@@ -105,7 +109,7 @@ export const SkeletonShimmer: FC<SkeletonShimmerProps> = ({
       {active && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-[-50%] w-1/2 bg-linear-to-r from-transparent via-(--skeleton-shimmer-color,rgb(255_255_255/0.7)) to-transparent motion-safe:animate-skeleton-shimmer"
+          className="pointer-events-none absolute inset-y-0 left-[-50%] w-1/2 bg-linear-to-r from-transparent via-(--skeleton-shimmer-color,light-dark(color-mix(in_srgb,var(--text-control-permanent,#fcfcfc)_70%,transparent),color-mix(in_srgb,var(--text-control-permanent,#fcfcfc)_10%,transparent))) to-transparent motion-safe:animate-skeleton-shimmer"
         />
       )}
     </div>
