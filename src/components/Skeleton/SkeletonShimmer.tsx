@@ -43,7 +43,8 @@ export interface SkeletonShimmerProps extends HTMLAttributes<HTMLDivElement> {
  *   because an `aria-busy` region does not announce its own changes.
  *   `aria-busy` is always set after your props are spread, so a caller cannot
  *   override it.
- * - **Colour.** The band peaks at Grey/50 (`#fcfcfc`), 70% under a light
+ * - **Colour.** The band peaks at the theme's `--text-control-permanent`
+ *   colour (Grey/50, `#fcfcfc`, when the theme leaves it unset), 70% under a light
  *   `color-scheme` and 10% under a dark one (CSS `light-dark()`), so a host
  *   that sets `color-scheme: dark` on the page gets the dark band. The
  *   `--skeleton-shimmer-color` CSS variable overrides both.
@@ -108,7 +109,7 @@ export const SkeletonShimmer: FC<SkeletonShimmerProps> = ({
       {active && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-[-50%] w-1/2 bg-linear-to-r from-transparent via-(--skeleton-shimmer-color,light-dark(rgb(252_252_252/0.7),rgb(252_252_252/0.1))) to-transparent motion-safe:animate-skeleton-shimmer"
+          className="pointer-events-none absolute inset-y-0 left-[-50%] w-1/2 bg-linear-to-r from-transparent via-(--skeleton-shimmer-color,light-dark(color-mix(in_srgb,var(--text-control-permanent,#fcfcfc)_70%,transparent),color-mix(in_srgb,var(--text-control-permanent,#fcfcfc)_10%,transparent))) to-transparent motion-safe:animate-skeleton-shimmer"
         />
       )}
     </div>

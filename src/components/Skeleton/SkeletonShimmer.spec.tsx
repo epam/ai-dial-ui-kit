@@ -59,7 +59,7 @@ describe('Dial UI Kit :: SkeletonShimmer', () => {
     const { container } = render(<SkeletonShimmer />);
     const band = container.querySelector('.pointer-events-none');
     expect(band).toHaveClass(
-      'via-(--skeleton-shimmer-color,light-dark(rgb(252_252_252/0.7),rgb(252_252_252/0.1)))',
+      'via-(--skeleton-shimmer-color,light-dark(color-mix(in_srgb,var(--text-control-permanent,#fcfcfc)_70%,transparent),color-mix(in_srgb,var(--text-control-permanent,#fcfcfc)_10%,transparent)))',
     );
   });
 
