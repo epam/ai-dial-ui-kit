@@ -36,10 +36,16 @@ export interface SearchProps extends Omit<
   withoutBorder?: boolean;
   /** Accessible name of the clear button. */
   clearLabel?: string;
+  /**
+   * Shows the clear button while the field holds a value. Turn it off when the
+   * field sits next to its own close button, which already clears the query,
+   * so the row shows one × instead of two.
+   */
+  isClearable?: boolean;
 }
 
 /**
- * A search field with a leading magnifier and a clear button, built on {@link Input}.
+ * A search field with a leading magnifier and an optional clear button, built on {@link Input}.
  * aliases: SearchField|QueryInput|SearchBox
  * Design system 2.0
  *
@@ -47,6 +53,8 @@ export interface SearchProps extends Omit<
  * edit through `onChange`, which receives `undefined` for an empty field. The
  * clear button appears only while there is something to clear, and returns focus
  * to the input once pressed so keyboard users are not dropped to the page body.
+ * `isClearable={false}` drops it, for a field that already has a close button
+ * of its own.
  *
  * `type` and both icon slots are owned by this component; every other
  * {@link Input} prop is passed through.
@@ -65,6 +73,7 @@ export interface SearchProps extends Omit<
  * @param [placeholder="Search..."] - Placeholder shown while the field is empty
  * @param [withoutBorder=false] - Renders the field without its border and background
  * @param [clearLabel="Clear search"] - Accessible name of the clear button
+ * @param [isClearable=true] - Shows the clear button while the field holds a value
  * @param [disabled=false] - Disables the field and hides the clear button
  */
 export const Search: FC<SearchProps> = ({
@@ -72,6 +81,7 @@ export const Search: FC<SearchProps> = ({
   placeholder = 'Search...',
   withoutBorder = false,
   clearLabel = 'Clear search',
+  isClearable = true,
   disabled,
   value,
   onChange,
@@ -83,7 +93,7 @@ export const Search: FC<SearchProps> = ({
   const ref = useMergeRefs([inputRef, innerRef]);
 
   // Nothing to clear on an empty field, and a disabled one cannot be cleared.
-  const showClear = !!value && !disabled;
+  const showClear = isClearable && !!value && !disabled;
 
   const onClear = useCallback(() => {
     onChange?.(undefined);

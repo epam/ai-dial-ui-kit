@@ -115,6 +115,30 @@ describe('Dial UI Kit :: Search', () => {
       expect(screen.getByPlaceholderText('Search')).toHaveFocus();
     });
 
+    test('is absent with isClearable off while the field holds a value', () => {
+      render(
+        <Search
+          id="search"
+          placeholder="Search"
+          value="a"
+          isClearable={false}
+        />,
+      );
+
+      expect(
+        screen.queryByRole('button', { name: 'Clear search' }),
+      ).not.toBeInTheDocument();
+      expect(screen.getByPlaceholderText('Search')).toHaveValue('a');
+    });
+
+    test('shows while the field holds a value by default', () => {
+      render(<Search id="search" placeholder="Search" value="a" />);
+
+      expect(
+        screen.getByRole('button', { name: 'Clear search' }),
+      ).toBeInTheDocument();
+    });
+
     test('takes its accessible name from clearLabel', () => {
       render(
         <Search

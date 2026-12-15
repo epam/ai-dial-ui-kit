@@ -18,7 +18,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A search field from the 2.0 design system, built on `Input`. Controlled: it renders the `value` it is given and reports edits through `onChange`, which receives `undefined` for an empty field. The clear button shows only while there is something to clear and hands focus back to the input.',
+          'A search field from the 2.0 design system, built on `Input`. Controlled: it renders the `value` it is given and reports edits through `onChange`, which receives `undefined` for an empty field. The clear button shows only while there is something to clear and hands focus back to the input; `isClearable={false}` drops it.',
       },
     },
   },
@@ -43,6 +43,12 @@ const meta = {
     clearLabel: {
       control: 'text',
       description: 'Accessible name of the clear button',
+    },
+    isClearable: {
+      control: 'boolean',
+      description:
+        'Shows the clear button while the field holds a value. Turn it off when the field has its own close button',
+      table: { defaultValue: { summary: 'true' } },
     },
     disabled: { control: 'boolean', description: 'Disables the field' },
     invalid: { control: 'boolean', description: 'Applies error styling' },
@@ -105,6 +111,24 @@ export const WithoutBorder: Story = {
       description: {
         story:
           'Sits flush in a toolbar or panel header. The border stays at full width and turns transparent, so toggling it never shifts the layout.',
+      },
+    },
+  },
+};
+
+export const WithoutClearButton: Story = {
+  render: InteractiveSearch,
+  args: {
+    id: 'search-not-clearable',
+    placeholder: 'Search',
+    isClearable: false,
+    value: 'Conversations',
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'For a search that sits next to its own close button: that button already clears the query, so the field drops its clear button and the row shows one ×.',
       },
     },
   },
