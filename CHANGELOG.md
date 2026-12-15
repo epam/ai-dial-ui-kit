@@ -57,6 +57,8 @@ Versions match the git tags on the `development` branch.
 
 - **`Popup` (2.0) — header and footer mirror under `dir="rtl"`** — the footer pushed `mainButtons` to the trailing edge with `ml-auto`, a physical margin, so under RTL the buttons stayed on the right while the rest of the dialog mirrored; the title and the back button were spaced with `mr-3` and `mr-2`, and the back chevron kept pointing left. They now use `ms-auto`, `me-3` and `me-2`, and the chevron flips with `rtl:-scale-x-100` like the `SideDrawer` one. `SideDrawer` renders the same footer, so its buttons follow too. LTR layout is unchanged. Reported in [epam/ai-dial-chat#10236](https://github.com/epam/ai-dial-chat/issues/10236).
 
+- **`SkeletonShimmer` — the band follows the dark colour scheme** — the band peaked at white 70% in every theme, so on dark cards it was a bright, sharp sweep. Its default now follows the design's Skeleton "Shimmer" token through `light-dark()`: the theme's `--text-control-permanent` colour (Grey/50, `#fcfcfc`, when unset) at 70% under a light `color-scheme`, at 10% under a dark one, so a theme that retunes its palette retunes the band too. A host that sets `color-scheme: dark` on the page (or any ancestor) gets the dark band with no change; a host that never sets `color-scheme` keeps the light band. `--skeleton-shimmer-color` still overrides both. Reported in [epam/ai-dial-chat#10303](https://github.com/epam/ai-dial-chat/issues/10303).
+
 ---
 
 ## [0.17.0]

@@ -96,6 +96,21 @@ export const Static: Story = {
   ),
 };
 
+/*
+ * The band reads `color-scheme`, so a dark scheme on an ancestor tones it down
+ * to 10% on its own. The dark layer colours stand in for a host's dark theme.
+ */
+export const DarkScheme: Story = {
+  args: { active: true, label: 'Loading' },
+  render: (args) => (
+    <div className="bg-layer-raised p-4 scheme-dark [--bg-layer-base:#10151e] [--bg-layer-raised:#1b212d] [--bg-layer-sunken:#242a38]">
+      <SkeletonShimmer {...args} className="w-[560px] bg-layer-raised">
+        <ListSkeleton />
+      </SkeletonShimmer>
+    </div>
+  ),
+};
+
 const CONTENT_ITEMS = ['Search', 'Calculator', 'Weather', 'Translator'];
 
 const ContentList: FC = () => (
