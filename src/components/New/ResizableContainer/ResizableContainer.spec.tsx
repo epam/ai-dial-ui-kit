@@ -280,4 +280,47 @@ describe('Dial UI Kit :: ResizableContainer', () => {
     expect(handle).toContainElement(screen.getByText('Grip'));
     expect(handle.querySelector('svg.tabler-icon-chevron-right')).toBeNull();
   });
+
+  describe('disabled', () => {
+    test('removes the handle and fills the parent width', () => {
+      render(
+        <ResizableContainer {...BOUNDS} width={260} disabled>
+          <div>Panel content</div>
+        </ResizableContainer>,
+      );
+
+      expect(screen.getByText('Panel content')).toBeInTheDocument();
+      expect(screen.queryByRole('separator')).not.toBeInTheDocument();
+      // eslint-disable-next-line testing-library/no-node-access -- the sized box has no role; its inline width is the contract
+      const sizedBox = screen.getByText('Panel content').parentElement
+        ?.parentElement as HTMLElement;
+      expect(sizedBox.style.width).toBe('100%');
+    });
+
+    test('keeps the children mounted and restores the width when re-enabled', () => {
+      const { rerender } = render(
+        <ResizableContainer {...BOUNDS} width={260}>
+          <div>Panel content</div>
+        </ResizableContainer>,
+      );
+      const content = screen.getByText('Panel content');
+
+      rerender(
+        <ResizableContainer {...BOUNDS} width={260} disabled>
+          <div>Panel content</div>
+        </ResizableContainer>,
+      );
+      expect(screen.getByText('Panel content')).toBe(content);
+
+      rerender(
+        <ResizableContainer {...BOUNDS} width={260}>
+          <div>Panel content</div>
+        </ResizableContainer>,
+      );
+      expect(screen.getByText('Panel content')).toBe(content);
+      expect(
+        screen.getByRole('separator', { name: 'Resize panel' }),
+      ).toHaveAttribute('aria-valuenow', '260');
+    });
+  });
 });

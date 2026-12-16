@@ -5,9 +5,18 @@ import {
   type ResizableContainerProps,
 } from './ResizableContainer';
 
-export interface ConditionalResizableContainerProps extends ResizableContainerProps {
+export interface ConditionalResizableContainerProps extends Omit<
+  ResizableContainerProps,
+  'disabled'
+> {
   /** Whether resizing is enabled. Defaults to `true`. */
   enabled?: boolean;
+  /**
+   * While `enabled` is false, keep the container mounted with resizing off
+   * instead of dropping it, so the children keep their state; it then fills
+   * its parent's width. Defaults to `false`.
+   */
+  keepMounted?: boolean;
 }
 
 /**
@@ -20,6 +29,11 @@ export interface ConditionalResizableContainerProps extends ResizableContainerPr
  * resizable while it is expanded. Every other prop is passed straight through;
  * see {@link ResizableContainer} for controlled and uncontrolled sizing, sides
  * and callbacks.
+ *
+ * Dropping the wrapper remounts the children each time `enabled` changes. Pass
+ * `keepMounted` when they must survive the switch — a panel that toggles
+ * between a resizable and a full-width layout while showing an iframe — and the
+ * disabled container stays in the tree, without a handle, filling its parent.
  *
  * @example
  * ```tsx
@@ -34,15 +48,20 @@ export interface ConditionalResizableContainerProps extends ResizableContainerPr
  * ```
  *
  * @param [enabled=true] - Whether resizing is enabled.
+ * @param [keepMounted=false] - Keep the container, without a handle, while disabled.
  * @param children - Content to render inside the container.
  * @see ResizableContainer
  */
 export const ConditionalResizableContainer: FC<
   ConditionalResizableContainerProps
-> = ({ enabled = true, children, ...rest }) => {
-  if (!enabled) {
+> = ({ enabled = true, keepMounted = false, children, ...rest }) => {
+  if (!enabled && !keepMounted) {
     return children;
   }
 
-  return <ResizableContainer {...rest}>{children}</ResizableContainer>;
+  return (
+    <ResizableContainer {...rest} disabled={!enabled}>
+      {children}
+    </ResizableContainer>
+  );
 };
