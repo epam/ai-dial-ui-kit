@@ -33,6 +33,21 @@
     --bg-entity-icon,
     var(--bg-layer-sunken, #eef1f7)
   ); /* grey-150 */
+  /*
+   * The design's Skeleton "Muted" fill, for secondary skeleton bars
+   * (`SkeletonTone.Base`): Grey/100 at 90% under a light `color-scheme`
+   * (the theme's base layer, which is Grey/100 in the DIAL light theme) and
+   * Grey/900 at 55% under a dark one. No theme variable carries Grey/900, so
+   * the dark value is the palette colour; a theme sets `--bg-skeleton-muted`
+   * to replace both.
+   */
+  --background-color-skeleton-muted: var(
+    --bg-skeleton-muted,
+    light-dark(
+      color-mix(in srgb, var(--bg-layer-base, #f5f7fa) 90%, transparent),
+      color-mix(in srgb, #222936 55%, transparent)
+    )
+  ); /* grey-100 alpha-90 / grey-900 alpha-55 */
   --background-color-error: var(--bg-error, #f3d6d8); /* red-100 */
   --background-color-warning: var(--bg-warning, #faf0cf); /* yellow-100 */
   --background-color-info: var(--bg-info, #e1eaf9); /* blue-100 */

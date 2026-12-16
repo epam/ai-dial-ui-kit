@@ -29,7 +29,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const BAR = 'rounded-xl bg-layer-sunken';
-const BAR_LIGHT = 'rounded-xl bg-layer-base';
+const BAR_LIGHT = 'rounded-xl bg-skeleton-muted';
 
 const ListItem: FC = () => (
   <div className="flex gap-3">
@@ -97,8 +97,10 @@ export const Static: Story = {
 };
 
 /*
- * The band reads `color-scheme`, so a dark scheme on an ancestor tones it down
- * to 10% on its own. The dark layer colours stand in for a host's dark theme.
+ * The band and the muted bars read `color-scheme`, so a dark scheme on an
+ * ancestor switches them to their dark values (band at 10%, muted bars at
+ * Grey/900 55%) on its own.
+ * The dark layer colours stand in for a host's dark theme.
  */
 export const DarkScheme: Story = {
   args: { active: true, label: 'Loading' },
