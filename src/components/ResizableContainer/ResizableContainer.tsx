@@ -44,6 +44,13 @@ export interface ResizableContainerProps {
   resizeHandlerClassName?: string;
   /** Custom node rendered inside the handle, in place of the default chevron. */
   resizeHandler?: ReactNode;
+  /**
+   * Turns resizing off without unmounting the children: the handle is removed
+   * and the container fills its parent's width, ignoring `minWidth`,
+   * `maxWidth` and `width`. Turning it back on restores the previous width.
+   * Defaults to `false`.
+   */
+  disabled?: boolean;
 }
 
 /**
@@ -61,6 +68,10 @@ export interface ResizableContainerProps {
  * `onResize` and `onResizeStop`. Unlike the 1.0 container this one draws no
  * dividers between its children; pass `divide-y divide-tertiary` through
  * `className` if you want them.
+ *
+ * `disabled` removes the handle and lets the container fill its parent's
+ * width while keeping the same element tree, so the children keep their state
+ * (an iframe does not reload); re-enabling it restores the previous width.
  *
  * @example
  * ```tsx
@@ -91,6 +102,7 @@ export interface ResizableContainerProps {
  * @param [className] - Additional CSS classes for the inner content wrapper.
  * @param [resizeHandlerClassName] - Additional CSS classes for the resize handle.
  * @param [resizeHandler] - Custom node rendered inside the handle, replacing the default chevron.
+ * @param [disabled=false] - Turns resizing off and fills the parent's width without unmounting the children.
  */
 export const ResizableContainer: FC<ResizableContainerProps> = ({
   children,
@@ -106,6 +118,7 @@ export const ResizableContainer: FC<ResizableContainerProps> = ({
   className,
   resizeHandlerClassName,
   resizeHandler,
+  disabled = false,
 }) => {
   const [isResizing, setIsResizing] = useState(false);
   const [internalWidth, setInternalWidth] = useState(defaultWidth ?? minWidth);
@@ -159,6 +172,18 @@ export const ResizableContainer: FC<ResizableContainerProps> = ({
   const resizeSettings: ResizableProps = useMemo(() => {
     const isLeft = side === ResizableContainerSide.Left;
 
+    /* The same `Resizable` stays mounted with its handles off, so turning
+       resizing off never remounts the children. A controlled 100% width
+       overrides an uncontrolled container's own width only while disabled:
+       re-resizable keeps that width in its state and uses it again once
+       `size` is dropped. */
+    if (disabled) {
+      return {
+        size: { width: '100%', height: '100%' },
+        enable: false,
+      };
+    }
+
     const handleComponent = (
       <ResizeHandle
         side={side}
@@ -206,6 +231,7 @@ export const ResizableContainer: FC<ResizableContainerProps> = ({
       onResizeStop: resizeStopHandler,
     };
   }, [
+    disabled,
     side,
     isControlled,
     effectiveWidth,

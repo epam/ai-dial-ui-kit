@@ -17,7 +17,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Renders its children inside a `ResizableContainer` only while `enabled`. When disabled the children are rendered on their own, with no wrapper element and no resize behaviour.',
+          'Renders its children inside a `ResizableContainer` only while `enabled`. When disabled the children are rendered on their own, with no wrapper element and no resize behaviour. With `keepMounted` the disabled container stays in the tree without a handle and fills its parent, so the children keep their state across the switch.',
       },
     },
   },
@@ -25,6 +25,11 @@ const meta = {
     enabled: {
       control: { type: 'boolean' },
       description: 'Whether resizing is enabled',
+    },
+    keepMounted: {
+      control: { type: 'boolean' },
+      description:
+        'Keep the container, without a handle and at full width, while disabled',
     },
     children: { control: false },
     onResize: { control: false },
@@ -88,4 +93,40 @@ const ToggleStory = (args: ConditionalResizableContainerProps) => {
 
 export const Toggleable: Story = {
   render: ToggleStory,
+};
+
+const KeepMountedStory = (args: ConditionalResizableContainerProps) => {
+  const [isFullWidth, setIsFullWidth] = useState(false);
+
+  return (
+    <div className="flex h-[240px] bg-layer-base">
+      <ConditionalResizableContainer
+        {...args}
+        keepMounted
+        enabled={!isFullWidth}
+      >
+        <div className="flex flex-col items-start gap-2 p-4">
+          <Button
+            variant={ButtonVariant.Neutral}
+            appearance={ButtonAppearance.Outlined}
+            label={isFullWidth ? 'Exit full width' : 'Expand to full width'}
+            onClick={() => setIsFullWidth((value) => !value)}
+          />
+          <label className="dial-small-text flex flex-col gap-1 text-secondary">
+            Type here, then switch the width — the text stays
+            <input className="border border-primary p-1 text-primary" />
+          </label>
+        </div>
+      </ConditionalResizableContainer>
+      {!isFullWidth && (
+        <div className="flex flex-1 items-center justify-center">
+          <p className="dial-small-text text-secondary">Main content area</p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export const KeepMounted: Story = {
+  render: KeepMountedStory,
 };
