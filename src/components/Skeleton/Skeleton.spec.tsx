@@ -138,7 +138,7 @@ describe('Dial UI Kit :: Skeleton', () => {
 
   it.each([
     [SkeletonTone.Sunken, 'bg-layer-sunken'],
-    [SkeletonTone.Base, 'bg-layer-base'],
+    [SkeletonTone.Base, 'bg-skeleton-muted'],
   ])('applies %s tone to every default placeholder', (tone, background) => {
     const { container } = render(
       <Skeleton tone={tone} avatar paragraph={{ rows: 2 }} />,
@@ -156,11 +156,11 @@ describe('Dial UI Kit :: Skeleton', () => {
 
   it.each([
     [SkeletonVariant.Text, SkeletonTone.Sunken, 'bg-layer-sunken'],
-    [SkeletonVariant.Text, SkeletonTone.Base, 'bg-layer-base'],
+    [SkeletonVariant.Text, SkeletonTone.Base, 'bg-skeleton-muted'],
     [SkeletonVariant.Circular, SkeletonTone.Sunken, 'bg-layer-sunken'],
-    [SkeletonVariant.Circular, SkeletonTone.Base, 'bg-layer-base'],
+    [SkeletonVariant.Circular, SkeletonTone.Base, 'bg-skeleton-muted'],
     [SkeletonVariant.Rectangular, SkeletonTone.Sunken, 'bg-layer-sunken'],
-    [SkeletonVariant.Rectangular, SkeletonTone.Base, 'bg-layer-base'],
+    [SkeletonVariant.Rectangular, SkeletonTone.Base, 'bg-skeleton-muted'],
   ])(
     'applies %s / %s tone without forwarding it to the DOM',
     (variant, tone, background) => {
@@ -197,6 +197,18 @@ describe('Dial UI Kit :: Skeleton', () => {
     },
   );
 
+  it('lets className replace the muted tone', () => {
+    const { container } = render(
+      <Skeleton
+        variant={SkeletonVariant.Text}
+        tone={SkeletonTone.Base}
+        className="bg-layer-sunken"
+      />,
+    );
+    expect(container.firstChild).toHaveClass('bg-layer-sunken');
+    expect(container.firstChild).not.toHaveClass('bg-skeleton-muted');
+  });
+
   it.each([SkeletonVariant.Default, SkeletonVariant.Text])(
     'lets color override the tone on %s placeholders',
     (variant) => {
@@ -217,7 +229,7 @@ describe('Dial UI Kit :: Skeleton', () => {
         variant === SkeletonVariant.Default ? 4 : 1,
       );
       placeholders.forEach((element) => {
-        expect(element).toHaveClass('bg-layer-base');
+        expect(element).toHaveClass('bg-skeleton-muted');
         expect(element).toHaveStyle({ backgroundColor: 'rgb(1, 2, 3)' });
       });
     },
