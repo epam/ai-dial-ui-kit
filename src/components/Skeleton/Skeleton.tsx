@@ -88,7 +88,7 @@ export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
  * @param [loading=true] - Display the skeleton when true
  * @param [children] - Content to be displayed when loading is false
  * @param [variant=SkeletonVariant.Default] - Skeleton variant
- * @param [tone] - Dark (sunken) or light (base) token background; defaults to raised. `className` and `color` can override it.
+ * @param [tone] - Dark (`Sunken`: `bg-layer-sunken`) or light (`Base`: `bg-skeleton-muted`, the design's "Muted" fill, which follows `color-scheme`) token background; defaults to raised. `className` and `color` can override it.
  * @param [width] - Width of the skeleton
  * @param [height] - Height of the skeleton
  * @param [className] - Additional CSS classes
@@ -119,7 +119,7 @@ export const Skeleton: FC<SkeletonProps> = ({
     tone === SkeletonTone.Sunken
       ? 'bg-layer-sunken'
       : tone === SkeletonTone.Base
-        ? 'bg-layer-base'
+        ? 'bg-skeleton-muted'
         : 'bg-layer-raised';
 
   const baseClass = mergeClasses(

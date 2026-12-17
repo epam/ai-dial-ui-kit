@@ -298,14 +298,15 @@ A skeleton collapses to 0 when nothing in it has height of its own. The shimmer 
 
 Two tones, both from **kit tokens**. From 0.17.0, set `tone` rather than repeating a background class.
 
-| Tone   | Prop                         | Token             | Use for                                          |
-| ------ | ---------------------------- | ----------------- | ------------------------------------------------ |
-| Sunken | `tone={SkeletonTone.Sunken}` | `bg-layer-sunken` | Primary lines: titles, list-item names, circles. |
-| Base   | `tone={SkeletonTone.Base}`   | `bg-layer-base`   | Secondary lines: subtitles, descriptions.        |
+| Tone   | Prop                         | Token               | Use for                                          |
+| ------ | ---------------------------- | ------------------- | ------------------------------------------------ |
+| Sunken | `tone={SkeletonTone.Sunken}` | `bg-layer-sunken`   | Primary lines: titles, list-item names, circles. |
+| Base   | `tone={SkeletonTone.Base}`   | `bg-skeleton-muted` | Secondary lines: subtitles, descriptions.        |
 
+- **Muted follows the colour scheme.** `bg-skeleton-muted` is the design's Skeleton "Muted" fill: the theme's base layer (Grey/100 in the DIAL light theme) at **90%** under a light `color-scheme`, Grey/900 (`#222936`) at **55%** under a dark one (CSS `light-dark()`). A host that sets `color-scheme: dark` on the page gets the dark fill; a theme sets `--bg-skeleton-muted` to replace both. Earlier versions drew `bg-layer-base` for `SkeletonTone.Base`.
 - **Prefer the kit API.** Do not use the `color` prop, hex values, app-specific CSS variables or background overrides for skeleton colour. The kit's tones follow the host's theme.
 - With no `tone`, `Skeleton` retains its existing `bg-layer-raised` background, which can be nearly invisible on a raised surface. Choose the appropriate tone explicitly.
-- Before 0.17.0 (no `SkeletonTone`), use the token classes from the table above directly, and switch to the tone prop after upgrading.
+- Before 0.17.0 (no `SkeletonTone`), use `bg-layer-sunken` and `bg-layer-base` directly, and switch to the tone prop after upgrading.
 
 Use `SKELETON_BAR_HEIGHT` (20 px) and `SKELETON_BAR_CLASS_NAME` (12 px radius) for bars, and `SKELETON_CIRCLE_SIZE_LIST` / `SKELETON_CIRCLE_SIZE_CARD` (24 / 48 px) for circles. `SKELETON_SHORT_BAR_WIDTH` supplies a short bar width, and `SKELETON_BAR_WIDTHS` supplies deterministic widths to cycle through. Circles are fully round. These constants are available from 0.17.0.
 
