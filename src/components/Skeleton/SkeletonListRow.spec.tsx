@@ -51,7 +51,7 @@ describe('Dial UI Kit :: SkeletonListRow', () => {
 
   it.each([
     [SkeletonTone.Sunken, 'bg-layer-sunken'],
-    [SkeletonTone.Base, 'bg-layer-base'],
+    [SkeletonTone.Base, 'bg-skeleton-muted'],
   ])(
     'renders two text bars with %s primary tone and a short base secondary line',
     (textTone, primaryClass) => {
@@ -78,7 +78,7 @@ describe('Dial UI Kit :: SkeletonListRow', () => {
         width: '100%',
         height: `${SKELETON_BAR_HEIGHT}px`,
       });
-      expect(secondary).toHaveClass('bg-layer-base');
+      expect(secondary).toHaveClass('bg-skeleton-muted');
       expect(secondary).toHaveStyle({
         width: `${SKELETON_SHORT_BAR_WIDTH}px`,
         height: `${SKELETON_BAR_HEIGHT}px`,
@@ -134,7 +134,7 @@ describe('Dial UI Kit :: SkeletonListRow', () => {
     );
     const bar = getBars(container)[0];
     expect(getCircle(container)).toHaveClass('bg-layer-sunken');
-    expect(bar).toHaveClass('bg-layer-base');
+    expect(bar).toHaveClass('bg-skeleton-muted');
     expect(bar).not.toHaveClass('bg-layer-sunken');
     expect(bar).toHaveStyle({ width: '45%' });
   });

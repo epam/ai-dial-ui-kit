@@ -60,6 +60,10 @@ Versions match the git tags on the `development` branch.
 
 - **`theme.scss` — two stale light-theme fallbacks** — `--text-control-accent-active` fell back to `#6785fb` and `--text-control-disable-secondary` to `#dce0e8`; the design and the themes config use `#6e8af7` and `#848e9c`. Only visible without a loaded theme: the pressed primary link button is a shade different, and `text-control-disable-secondary` had no users before `Link`.
 
+- **`SkeletonShimmer` — the band follows the dark colour scheme** — the band peaked at white 70% in every theme, so on dark cards it was a bright, sharp sweep. Its default now follows the design's Skeleton "Shimmer" token through `light-dark()`: the theme's `--text-control-permanent` colour (Grey/50, `#fcfcfc`, when unset) at 70% under a light `color-scheme`, at 10% under a dark one, so a theme that retunes its palette retunes the band too. A host that sets `color-scheme: dark` on the page (or any ancestor) gets the dark band with no change; a host that never sets `color-scheme` keeps the light band. `--skeleton-shimmer-color` still overrides both. Reported in [epam/ai-dial-chat#10303](https://github.com/epam/ai-dial-chat/issues/10303).
+
+- **`Skeleton` — `SkeletonTone.Base` follows the dark colour scheme** — the secondary (light) bars drew `bg-layer-base`, the page background in a dark theme, instead of the design's Skeleton "Muted" fill. `SkeletonTone.Base` now draws the new `bg-skeleton-muted` token: the theme's base layer (Grey/100 in the DIAL light theme) at 90% under a light `color-scheme` and Grey/900 (`#222936`) at 55% under a dark one, through `light-dark()`. A host that sets `color-scheme: dark` on the page (or any ancestor) gets the dark fill with no change; a host that never sets `color-scheme` keeps its base layer at 90%. A theme sets `--bg-skeleton-muted` to replace both. `SkeletonListRow`, `SkeletonListRows` and the `Grid` skeleton use this tone for their secondary bars. Reported in [epam/ai-dial-chat#10303](https://github.com/epam/ai-dial-chat/issues/10303).
+
 ## [0.16.0]
 
 ### Breaking Changes

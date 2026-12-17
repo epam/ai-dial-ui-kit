@@ -39,7 +39,7 @@ describe('Dial UI Kit :: SkeletonListRows', () => {
         );
         expect(bars).toHaveLength(1);
         expect(bars[0]).toHaveClass(
-          index % 2 === 0 ? 'bg-layer-sunken' : 'bg-layer-base',
+          index % 2 === 0 ? 'bg-layer-sunken' : 'bg-skeleton-muted',
         );
         expect(bars[0].style.width).toBe(
           SKELETON_BAR_WIDTHS[index % SKELETON_BAR_WIDTHS.length],

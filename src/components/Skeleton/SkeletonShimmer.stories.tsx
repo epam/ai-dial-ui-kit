@@ -29,7 +29,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const BAR = 'rounded-xl bg-layer-sunken';
-const BAR_LIGHT = 'rounded-xl bg-layer-base';
+const BAR_LIGHT = 'rounded-xl bg-skeleton-muted';
 
 const ListItem: FC = () => (
   <div className="flex gap-3">
@@ -93,6 +93,23 @@ export const Static: Story = {
     <SkeletonShimmer {...args} className="w-[560px] bg-layer-raised">
       <ListSkeleton />
     </SkeletonShimmer>
+  ),
+};
+
+/*
+ * The band and the muted bars read `color-scheme`, so a dark scheme on an
+ * ancestor switches them to their dark values (band at 10%, muted bars at
+ * Grey/900 55%) on its own.
+ * The dark layer colours stand in for a host's dark theme.
+ */
+export const DarkScheme: Story = {
+  args: { active: true, label: 'Loading' },
+  render: (args) => (
+    <div className="bg-layer-raised p-4 scheme-dark [--bg-layer-base:#10151e] [--bg-layer-raised:#1b212d] [--bg-layer-sunken:#242a38]">
+      <SkeletonShimmer {...args} className="w-[560px] bg-layer-raised">
+        <ListSkeleton />
+      </SkeletonShimmer>
+    </div>
   ),
 };
 
