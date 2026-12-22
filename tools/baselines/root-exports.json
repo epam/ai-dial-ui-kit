@@ -532,6 +532,10 @@
     "kind": "value"
   },
   {
+    "name": "getSchemaEnumOptions",
+    "kind": "value"
+  },
+  {
     "name": "getTimezoneLabel",
     "kind": "value"
   },
@@ -653,6 +657,10 @@
   },
   {
     "name": "InteractiveTooltipTrigger",
+    "kind": "value"
+  },
+  {
+    "name": "isLabelledEnumSchema",
     "kind": "value"
   },
   {
@@ -930,6 +938,10 @@
   {
     "name": "SchemaDisplayMode",
     "kind": "value"
+  },
+  {
+    "name": "SchemaEnumOption",
+    "kind": "type"
   },
   {
     "name": "SchemaFieldControl",
