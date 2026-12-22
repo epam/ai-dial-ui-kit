@@ -10,9 +10,11 @@ import {
 } from '@/utils/json-schema';
 import { isPathTouched, useSchemaContext } from '../context';
 import type { SchemaFieldContentProps } from '../types';
+import { getUniqueEnumArrayOptions } from '../utils/enum-array';
 import { isLabelledEnumSchema } from '../utils/enum-options';
 import { SchemaAnyOfEditor } from './SchemaAnyOfEditor';
 import { SchemaArrayEditor } from './SchemaArrayEditor';
+import { SchemaEnumArrayField } from './SchemaEnumArrayField';
 import { SchemaJsonEditor } from './SchemaJsonEditor';
 import { SchemaKeyValueEditor } from './SchemaKeyValueEditor';
 import { SchemaObjectEditor } from './SchemaObjectEditor';
@@ -23,6 +25,10 @@ import { SchemaPrimitiveField } from './SchemaPrimitiveField';
  * Routes a resolved schema to the editor that renders it.
  * aliases: SchemaEditorRouter|SchemaContentDispatcher
  * Design system 2.0
+ *
+ * An array with `uniqueItems: true` whose items are an enum is one
+ * {@link SchemaEnumArrayField}, not a list of items; like a primitive, it
+ * shows its required error under the control and links it to it.
  *
  * @example
  * ```tsx
@@ -81,6 +87,7 @@ export const SchemaFieldContent: FC<SchemaFieldContentProps> = ({
   let defaultElement: ReactElement;
   // a oneOf / anyOf of labelled constants is an enum, not a choice of variants
   const isLabelledEnum = isLabelledEnumSchema(resolved);
+  const enumArrayOptions = getUniqueEnumArrayOptions(resolved, rootSchema);
 
   if (resolved.oneOf && !isLabelledEnum) {
     defaultElement = (
@@ -115,9 +122,10 @@ export const SchemaFieldContent: FC<SchemaFieldContentProps> = ({
     } else {
       defaultElement = <SchemaObjectEditor {...editorProps} />;
     }
-  } else if (resolved.type === JsonSchemaType.Array) {
+  } else if (resolved.type === JsonSchemaType.Array && !enumArrayOptions) {
     defaultElement = <SchemaArrayEditor {...editorProps} />;
   } else {
+    // a primitive, or an enum array: one control with its error under it
     const isPrimitiveInvalid =
       isPathTouched(pathStr, touchedPaths, skipUntouched) &&
       Boolean(required) &&
@@ -129,17 +137,32 @@ export const SchemaFieldContent: FC<SchemaFieldContentProps> = ({
 
     defaultElement = (
       <div className="flex flex-col gap-1">
-        <SchemaPrimitiveField
-          schema={resolved}
-          value={value}
-          onChange={handleChange}
-          invalid={isPrimitiveInvalid}
-          id={fieldId}
-          ariaLabel={ariaLabel}
-          ariaDescribedBy={
-            primitiveErrorMessage ? inlineErrorId : ariaDescribedBy
-          }
-        />
+        {enumArrayOptions ? (
+          <SchemaEnumArrayField
+            schema={resolved}
+            options={enumArrayOptions}
+            value={value}
+            onChange={handleChange}
+            invalid={isPrimitiveInvalid}
+            id={fieldId}
+            ariaLabel={ariaLabel}
+            ariaDescribedBy={
+              primitiveErrorMessage ? inlineErrorId : ariaDescribedBy
+            }
+          />
+        ) : (
+          <SchemaPrimitiveField
+            schema={resolved}
+            value={value}
+            onChange={handleChange}
+            invalid={isPrimitiveInvalid}
+            id={fieldId}
+            ariaLabel={ariaLabel}
+            ariaDescribedBy={
+              primitiveErrorMessage ? inlineErrorId : ariaDescribedBy
+            }
+          />
+        )}
         <ErrorText id={inlineErrorId} text={primitiveErrorMessage} />
       </div>
     );

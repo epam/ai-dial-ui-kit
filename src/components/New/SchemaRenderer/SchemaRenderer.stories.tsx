@@ -697,3 +697,145 @@ export const LabelledEnumsReadOnly: Story = {
     readonly: true,
   },
 };
+
+const deploymentRegions = [
+  'eu-west',
+  'eu-central',
+  'eu-north',
+  'us-east',
+  'us-west',
+  'ca-central',
+  'ap-south',
+  'ap-southeast',
+  'ap-northeast',
+  'sa-east',
+];
+
+const enumArraysSchema: JsonSchema = {
+  properties: {
+    'fileManager.availableTabs': {
+      title: 'Available tabs',
+      description:
+        'Tabs shown in the file manager. The order does not matter: Chat sorts them.',
+      type: 'array',
+      minItems: 1,
+      maxItems: 4,
+      uniqueItems: true,
+      items: { type: 'string', oneOf: fileManagerTabOptions },
+    },
+    regions: {
+      title: 'Deployment regions',
+      type: 'array',
+      maxItems: 3,
+      uniqueItems: true,
+      items: { type: 'string', enum: deploymentRegions },
+    },
+    'accountMenu.order': {
+      title: 'Account menu order',
+      description: 'The entries show in the order chosen here.',
+      type: 'array',
+      minItems: 2,
+      uniqueItems: true,
+      items: {
+        type: 'string',
+        oneOf: [
+          { const: 'profile', title: 'Profile' },
+          { const: 'settings', title: 'Settings' },
+          { const: 'help', title: 'Help' },
+          { const: 'logout', title: 'Log out' },
+        ],
+      },
+      'dial:meta': { 'dial:ordered': true },
+    },
+  },
+};
+
+const enumArraysValue = {
+  'fileManager.availableTabs': ['all', 'my_files'],
+  regions: ['eu-west', 'us-east'],
+  'accountMenu.order': ['settings', 'profile', 'logout'],
+};
+
+export const UniqueEnumArrays: Story = {
+  args: {
+    schema: enumArraysSchema,
+    variant: SchemaRendererVariant.Flat,
+    defaultValue: enumArraysValue,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'An array with `uniqueItems: true` whose `items` is an enum (or labelled `const` options) is one control that cannot pick a value twice: checkboxes for up to 8 options, a searchable multi-select for more. `minItems` / `maxItems` show as a caption (`texts.selectionCount*`); once the array is full the other choices are disabled, and below `minItems` the field turns invalid without blocking the edit. The value follows the order of the options, unless the array sets `"dial:meta": { "dial:ordered": true }`: then it keeps the order the values were chosen in, shown in a list with "Move up" and "Move down" buttons. The first schema mirrors DIAL Chat `fileManager.availableTabs`.',
+      },
+    },
+  },
+};
+
+export const UniqueEnumArraysLimits: Story = {
+  args: {
+    schema: enumArraysSchema,
+    variant: SchemaRendererVariant.Flat,
+    defaultValue: {
+      'fileManager.availableTabs': [],
+      regions: ['eu-west', 'us-east', 'ap-south'],
+      'accountMenu.order': ['help'],
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Available tabs is below `minItems` and the account menu has fewer entries than its minimum: both captions turn into errors. The regions are full at `maxItems`, so the other regions are disabled until one is removed.',
+      },
+    },
+  },
+};
+
+export const UniqueEnumArraysReadOnly: Story = {
+  args: {
+    schema: enumArraysSchema,
+    variant: SchemaRendererVariant.Flat,
+    defaultValue: enumArraysValue,
+    readonly: true,
+  },
+};
+
+export const UniqueEnumArraysRightToLeft: Story = {
+  args: {
+    schema: {
+      properties: {
+        tabs: {
+          title: 'לשוניות זמינות',
+          type: 'array',
+          minItems: 1,
+          maxItems: 4,
+          uniqueItems: true,
+          items: {
+            type: 'string',
+            oneOf: [
+              { const: 'all', title: 'הכול' },
+              { const: 'my_files', title: 'הקבצים שלי' },
+              { const: 'shared', title: 'משותף' },
+              { const: 'organization', title: 'ארגון' },
+            ],
+          },
+          'dial:meta': { 'dial:ordered': true },
+        },
+      },
+    },
+    variant: SchemaRendererVariant.Flat,
+    defaultValue: { tabs: ['shared', 'all'] },
+    texts: {
+      selectionCountRange: 'בחרו {min} עד {max}',
+      selectionOrderLabel: 'סדר',
+      moveItemUpAriaLabel: 'העברה למעלה',
+      moveItemDownAriaLabel: 'העברה למטה',
+    },
+  },
+  render: (args) => (
+    <div dir="rtl">
+      <LiveSchemaRenderer {...args} />
+    </div>
+  ),
+};

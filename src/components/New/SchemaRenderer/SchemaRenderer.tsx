@@ -28,9 +28,13 @@ const flatHeadingClassName = 'dial-small-semi-text text-primary';
  * Design system 2.0
  *
  * Built only from 2.0 controls: `Input`, `Textarea`, `NumberInput`,
- * `PasswordInput`, `Select`, `Switch` and `RadioGroup`. A string whose schema
- * sets `"dial:meta": { "dial:widget": "textarea" }` is a multiline
- * `Textarea`, and one with `maxLength` shows a `used / maxLength` counter.
+ * `PasswordInput`, `Select`, `Switch`, `RadioGroup` and `Checkbox`. A string
+ * whose schema sets `"dial:meta": { "dial:widget": "textarea" }` is a
+ * multiline `Textarea`, and one with `maxLength` shows a `used / maxLength`
+ * counter.
+ * An array with `uniqueItems: true` whose items are an enum is one control,
+ * `Checkbox`es or a multi-select `Select`, that cannot pick a value twice and
+ * shows its `minItems` / `maxItems`.
  * A value the schema does not describe — a key absent from `properties`, or an
  * object with no fixed properties — is edited as raw JSON in a monospace
  * `Textarea`.
