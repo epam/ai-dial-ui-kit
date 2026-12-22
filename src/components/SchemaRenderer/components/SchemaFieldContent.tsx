@@ -22,10 +22,12 @@ import {
   useSchemaContext,
 } from '../context';
 import type { SchemaFieldContentProps, SchemaFieldControl } from '../types';
+import { getUniqueEnumArrayOptions } from '../utils/enum-array';
 import { isLabelledEnumSchema } from '../utils/enum-options';
 import { toPointer } from '../utils/schema-path';
 import { SchemaAnyOfEditor } from './SchemaAnyOfEditor';
 import { SchemaArrayEditor } from './SchemaArrayEditor';
+import { SchemaEnumArrayField } from './SchemaEnumArrayField';
 import { SchemaErrorList, toErrorIds } from './SchemaErrorList';
 import { SchemaJsonEditor } from './SchemaJsonEditor';
 import { SchemaKeyValueEditor } from './SchemaKeyValueEditor';
@@ -34,20 +36,25 @@ import { SchemaOneOfEditor } from './SchemaOneOfEditor';
 import { SchemaPrimitiveField } from './SchemaPrimitiveField';
 
 /**
- * The control with `id`, or for a radio group, which names its radios after
- * its id, the checked radio or else the first one.
+ * The control with `id`, or for a radio or checkbox group, which names its
+ * inputs after its id, the first checked input or else the first one.
  */
 const findControl = (id: string): HTMLElement | null => {
   const element = document.getElementById(id);
   if (element) return element;
-  const radios = [...document.getElementsByName(id)] as HTMLInputElement[];
-  return radios.find((radio) => radio.checked) ?? radios[0] ?? null;
+  const inputs = [...document.getElementsByName(id)] as HTMLInputElement[];
+  return inputs.find((input) => input.checked) ?? inputs[0] ?? null;
 };
 
 /**
  * Routes a resolved schema to the editor that renders it.
  * aliases: SchemaEditorRouter|SchemaContentDispatcher
  * Design system 2.0
+ *
+ * An array with `uniqueItems: true` whose items are an enum is one
+ * {@link SchemaEnumArrayField}, not a list of items; like a primitive, it
+ * shows its errors under the control, including those of its items
+ * (`/tabs/2`), and links them to it.
  *
  * @example
  * ```tsx
@@ -136,6 +143,7 @@ export const SchemaFieldContent: FC<SchemaFieldContentProps> = ({
   let isPrimitive = false;
   // a oneOf / anyOf of labelled constants is an enum, not a choice of variants
   const isLabelledEnum = isLabelledEnumSchema(resolved);
+  const enumArrayOptions = getUniqueEnumArrayOptions(resolved, rootSchema);
 
   if (resolved.oneOf && !isLabelledEnum) {
     defaultElement = (
@@ -170,9 +178,10 @@ export const SchemaFieldContent: FC<SchemaFieldContentProps> = ({
     } else {
       defaultElement = <SchemaObjectEditor {...editorProps} />;
     }
-  } else if (resolved.type === JsonSchemaType.Array) {
+  } else if (resolved.type === JsonSchemaType.Array && !enumArrayOptions) {
     defaultElement = <SchemaArrayEditor {...editorProps} />;
   } else {
+    // a primitive, or an enum array: one control with its errors under it
     isPrimitive = true;
     const primitiveErrorMessage =
       !suppressInlineError && isRequiredInvalid
@@ -190,15 +199,28 @@ export const SchemaFieldContent: FC<SchemaFieldContentProps> = ({
 
     defaultElement = (
       <div className="flex flex-col gap-1">
-        <SchemaPrimitiveField
-          schema={resolved}
-          value={value}
-          onChange={handleChange}
-          invalid={isRequiredInvalid || displayedErrors.length > 0}
-          id={controlId}
-          ariaLabel={ariaLabel}
-          ariaDescribedBy={inlineDescribedBy || ariaDescribedBy}
-        />
+        {enumArrayOptions ? (
+          <SchemaEnumArrayField
+            schema={resolved}
+            options={enumArrayOptions}
+            value={value}
+            onChange={handleChange}
+            invalid={isRequiredInvalid || displayedErrors.length > 0}
+            id={controlId}
+            ariaLabel={ariaLabel}
+            ariaDescribedBy={inlineDescribedBy || ariaDescribedBy}
+          />
+        ) : (
+          <SchemaPrimitiveField
+            schema={resolved}
+            value={value}
+            onChange={handleChange}
+            invalid={isRequiredInvalid || displayedErrors.length > 0}
+            id={controlId}
+            ariaLabel={ariaLabel}
+            ariaDescribedBy={inlineDescribedBy || ariaDescribedBy}
+          />
+        )}
         <ErrorText id={inlineErrorId} text={primitiveErrorMessage} />
         <SchemaErrorList
           messages={inlineExternalErrors}

@@ -11,6 +11,13 @@ export interface DialMeta {
    * multiline `Textarea`; without it a string is a single-line `Input`.
    */
   'dial:widget'?: SchemaWidget;
+  /**
+   * On an array of unique enum values: the order of the values matters. The
+   * values keep the order they were chosen in, and the field shows them in a
+   * list with "Move up" and "Move down" buttons. Without it the value follows
+   * the order of the options.
+   */
+  'dial:ordered'?: boolean;
   [key: string]: unknown;
 }
 
@@ -36,6 +43,16 @@ export interface JsonSchemaDef {
   properties?: Record<string, JsonSchemaDef>;
   required?: string[];
   items?: JsonSchemaDef;
+  /**
+   * The array holds each value once. With `items` an enum, the field is one
+   * control (checkboxes, or a multi-select for many options) that cannot pick
+   * a value twice.
+   */
+  uniqueItems?: boolean;
+  /** The fewest items the array accepts; a field with fewer shows as invalid. */
+  minItems?: number;
+  /** The most items the array accepts; an enum array disables the other choices once it is full. */
+  maxItems?: number;
   oneOf?: JsonSchemaDef[];
   anyOf?: JsonSchemaDef[];
   allOf?: JsonSchemaDef[];
@@ -116,4 +133,18 @@ export interface SchemaRendererTexts {
    * string turns the counter off.
    */
   characterCount: string;
+  /**
+   * Caption under an array of unique enum values with both `minItems` and
+   * `maxItems`. `{min}` and `{max}` are replaced with the limits. An empty
+   * string turns it off, as for the next three keys.
+   */
+  selectionCountRange: string;
+  /** Caption for an enum array with only `minItems` (`{min}`). */
+  selectionCountMin: string;
+  /** Caption for an enum array with only `maxItems` (`{max}`). */
+  selectionCountMax: string;
+  /** Caption for an enum array whose `minItems` equals its `maxItems` (`{count}`). */
+  selectionCountExact: string;
+  /** Visible name of the list that orders the values of a `dial:ordered` enum array. */
+  selectionOrderLabel: string;
 }
