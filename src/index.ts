@@ -188,8 +188,13 @@ export type {
   JsonSchemaDef,
   ValidationError,
   SchemaRendererTexts,
+  SchemaEnumOption,
 } from './models/json-schema';
 export { SchemaRenderer } from './components/New/SchemaRenderer/SchemaRenderer';
+export {
+  getSchemaEnumOptions,
+  isLabelledEnumSchema,
+} from './components/New/SchemaRenderer/utils/enum-options';
 export type {
   SchemaRendererProps,
   SchemaRenderField,

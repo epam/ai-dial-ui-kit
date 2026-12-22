@@ -8,7 +8,7 @@ import { RadioGroup } from '@/components/New/RadioGroup/RadioGroup';
 import { Select } from '@/components/New/Select/Select';
 import { Switch } from '@/components/New/Switch/Switch';
 import { Textarea, TextareaResize } from '@/components/New/Textarea/Textarea';
-import type { JsonSchemaDef } from '@/models/json-schema';
+import type { JsonSchemaDef, SchemaEnumOption } from '@/models/json-schema';
 import { CaptionType } from '@/types/caption';
 import {
   JsonSchemaType,
@@ -18,6 +18,7 @@ import {
 import { RadioGroupOrientation } from '@/types/radio-group';
 import { mergeClasses } from '@/utils/merge-classes';
 import { useSchemaContext } from '../context';
+import { getSchemaEnumOptions } from '../utils/enum-options';
 import {
   countCharacters,
   formatCharacterCount,
@@ -43,6 +44,31 @@ const toInputValue = (value: unknown): string =>
 
 const toNumber = (next?: number | string): number | undefined =>
   next !== undefined ? Number(next) : undefined;
+
+/** The key a `Select` or `RadioGroup` knows an enum option by. */
+const toOptionKey = (option: SchemaEnumOption): string => String(option.value);
+
+/**
+ * The key of the option the value picks: the option equal to it, so a `null`
+ * const can be selected, or else its text, as an enum compared it before.
+ */
+const toSelectedKey = (
+  options: SchemaEnumOption[],
+  value: unknown,
+): string | undefined => {
+  const option = options.find((candidate) => candidate.value === value);
+  if (option) return toOptionKey(option);
+  return value != null ? String(value) : undefined;
+};
+
+/** The option's own value, so a number or a boolean keeps its type. */
+const toOptionValue = (
+  options: SchemaEnumOption[],
+  key: string | undefined,
+): unknown =>
+  key === undefined
+    ? undefined
+    : (options.find((option) => toOptionKey(option) === key)?.value ?? key);
 
 /*
  * `.dial-kit-input` and `.dial-kit-textarea` are unlayered, so only an
@@ -147,6 +173,9 @@ const SchemaStringControl: FC<SchemaPrimitiveFieldProps> = ({
  * - `isProtected: true` → masked password input
  * - `enum` + `enumDisplay: 'radio'` → radio group (`enumOrientation: 'row'` lays it out horizontally)
  * - `enum` without `enumDisplay` → select
+ * - a `oneOf` / `anyOf` of `const` branches (see `isLabelledEnumSchema`) →
+ *   the same select or radio group, labelled with each branch's `title`
+ * - an enum option keeps its JSON type: picking `2` writes the number `2`
  * - `const` → disabled read-only input
  * - `"dial:meta": { "dial:widget": "textarea" }`, or `maxLength` at least the
  *   renderer's `multilineMinLength` → multiline `Textarea`, read-only rather than disabled
@@ -165,7 +194,7 @@ const SchemaStringControl: FC<SchemaPrimitiveFieldProps> = ({
  * />
  * ```
  *
- * @param schema - The resolved JSON Schema definition; supports `isProtected`, `enumDisplay`, `enumOrientation`, `maxLength` and `dial:meta` `dial:widget`
+ * @param schema - The resolved JSON Schema definition; supports `isProtected`, `enumDisplay`, `enumOrientation`, labelled `const` branches, `maxLength` and `dial:meta` `dial:widget`
  * @param value - Current field value
  * @param onChange - Called with the new value when the field changes
  * @param [invalid] - Whether the field has a validation error (applies error styling)
@@ -189,8 +218,9 @@ export const SchemaPrimitiveField: FC<SchemaPrimitiveFieldProps> = ({
     acceptableResourceTypes,
   } = useSchemaContext();
   const isConst = schema.const !== undefined;
-  const enumValues = Array.isArray(schema.enum) ? schema.enum : [];
-  const hasEnum = enumValues.length > 0;
+  const enumOptions = getSchemaEnumOptions(schema);
+  const hasEnum = enumOptions.length > 0;
+  const selectedKey = toSelectedKey(enumOptions, value);
 
   const isResourceField =
     schema['dial:resource'] === true &&
@@ -246,15 +276,19 @@ export const SchemaPrimitiveField: FC<SchemaPrimitiveFieldProps> = ({
       <RadioGroup
         id={id}
         ariaLabel={ariaLabel}
-        items={enumValues.map((v) => ({ value: String(v), label: String(v) }))}
-        value={value != null ? String(value) : undefined}
+        items={enumOptions.map((option) => ({
+          value: toOptionKey(option),
+          label: option.label,
+          caption: option.description,
+        }))}
+        value={selectedKey}
         orientation={
           schema.enumOrientation === SchemaOrientation.Row
             ? RadioGroupOrientation.Row
             : RadioGroupOrientation.Column
         }
         disabled={readonly}
-        onChange={(selected) => onChange(selected)}
+        onChange={(selected) => onChange(toOptionValue(enumOptions, selected))}
       />
     );
   }
@@ -265,14 +299,17 @@ export const SchemaPrimitiveField: FC<SchemaPrimitiveFieldProps> = ({
         id={id}
         ariaLabel={ariaLabel}
         ariaDescribedBy={ariaDescribedBy}
-        options={enumValues.map((v) => ({
-          value: String(v),
-          label: String(v),
+        options={enumOptions.map((option) => ({
+          value: toOptionKey(option),
+          label: option.label,
+          description: option.description,
         }))}
-        value={value != null ? String(value) : undefined}
+        value={selectedKey}
         invalid={invalid}
         disabled={readonly}
-        onChange={(next) => onChange(toSingleValue(next))}
+        onChange={(next) =>
+          onChange(toOptionValue(enumOptions, toSingleValue(next)))
+        }
         placeholder={texts.enumSelectPlaceholder}
         className={inputClassName}
       />

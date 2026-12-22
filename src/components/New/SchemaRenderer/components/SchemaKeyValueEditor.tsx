@@ -24,6 +24,7 @@ import {
   validateRequired,
 } from '@/utils/json-schema';
 import { isPathTouched, useSchemaContext } from '../context';
+import { isLabelledEnumSchema } from '../utils/enum-options';
 import { SchemaFieldContent } from './SchemaFieldContent';
 import { SchemaJsonEditor } from './SchemaJsonEditor';
 import { SchemaPrimitiveField } from './SchemaPrimitiveField';
@@ -43,8 +44,7 @@ const createPair = (key: string, value: unknown): KeyValuePair => ({
 
 const isComplexValueSchema = (schema: JsonSchemaDef): boolean =>
   Boolean(
-    schema.oneOf ||
-    schema.anyOf ||
+    ((schema.oneOf || schema.anyOf) && !isLabelledEnumSchema(schema)) ||
     schema.type === JsonSchemaType.Array ||
     isObjectType(schema),
   );

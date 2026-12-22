@@ -10,6 +10,7 @@ import {
 } from '@/utils/json-schema';
 import { isPathTouched, useSchemaContext } from '../context';
 import type { SchemaFieldContentProps } from '../types';
+import { isLabelledEnumSchema } from '../utils/enum-options';
 import { SchemaAnyOfEditor } from './SchemaAnyOfEditor';
 import { SchemaArrayEditor } from './SchemaArrayEditor';
 import { SchemaJsonEditor } from './SchemaJsonEditor';
@@ -78,12 +79,18 @@ export const SchemaFieldContent: FC<SchemaFieldContentProps> = ({
   };
 
   let defaultElement: ReactElement;
+  // a oneOf / anyOf of labelled constants is an enum, not a choice of variants
+  const isLabelledEnum = isLabelledEnumSchema(resolved);
 
-  if (resolved.oneOf) {
+  if (resolved.oneOf && !isLabelledEnum) {
     defaultElement = (
       <SchemaOneOfEditor {...editorProps} ariaLabel={ariaLabel} />
     );
-  } else if (resolved.anyOf && resolved.type !== JsonSchemaType.Object) {
+  } else if (
+    resolved.anyOf &&
+    !isLabelledEnum &&
+    resolved.type !== JsonSchemaType.Object
+  ) {
     defaultElement = (
       <SchemaAnyOfEditor {...editorProps} ariaLabel={ariaLabel} />
     );

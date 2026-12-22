@@ -53,6 +53,19 @@ export interface JsonSchema extends JsonSchemaDef {
   $defs?: Record<string, JsonSchemaDef>;
 }
 
+/**
+ * One option of an enum field: an `enum` entry, or one `const` branch of a
+ * `oneOf` / `anyOf` of labelled constants.
+ */
+export interface SchemaEnumOption {
+  /** The value written to the form, with its JSON type: the `enum` entry or the branch's `const`. */
+  value: unknown;
+  /** The branch's `title` (the `en` text of a language map), or else the value as text. */
+  label: string;
+  /** The branch's `description`, shown under the option. */
+  description?: string;
+}
+
 export interface ValidationError {
   path: string;
   message: string;

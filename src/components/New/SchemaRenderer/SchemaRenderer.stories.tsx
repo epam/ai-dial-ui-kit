@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
-import type { JsonSchema } from '@/models/json-schema';
+import type { JsonSchema, JsonSchemaDef } from '@/models/json-schema';
 import {
   SchemaDisplayMode,
   SchemaOrientation,
@@ -601,5 +601,99 @@ export const MultilineRightToLeft: Story = {
           'Under `dir="rtl"` the text area follows the text direction and the counter sits at the inline end, on the left.',
       },
     },
+  },
+};
+
+/**
+ * A language map where `JsonSchemaDef` types `title` as a string: exported
+ * schemas carry either, and the renderer shows the `en` text of a map.
+ */
+const localizedTitle = (texts: Record<string, string>): string =>
+  texts as unknown as string;
+
+const fileManagerTabOptions: JsonSchemaDef[] = [
+  { const: 'all', title: 'All' },
+  { const: 'my_files', title: 'My files' },
+  { const: 'shared', title: 'Shared' },
+  {
+    const: 'organization',
+    title: localizedTitle({ en: 'Organization', de: 'Organisation' }),
+  },
+];
+
+const labelledEnumsSchema: JsonSchema = {
+  properties: {
+    defaultTab: {
+      title: 'Default tab',
+      type: 'string',
+      oneOf: fileManagerTabOptions,
+    },
+    availableTabs: {
+      title: 'Available tabs',
+      type: 'array',
+      items: { type: 'string', oneOf: fileManagerTabOptions },
+    },
+    period: {
+      title: 'Spending period',
+      type: 'string',
+      enumDisplay: SchemaDisplayMode.Radio,
+      enumOrientation: SchemaOrientation.Row,
+      oneOf: [
+        { const: 'daily', title: 'Daily' },
+        { const: 'weekly', title: 'Weekly' },
+        { const: 'monthly', title: 'Monthly' },
+      ],
+    },
+    priority: {
+      title: 'Priority',
+      type: 'integer',
+      enumDisplay: SchemaDisplayMode.Radio,
+      anyOf: [
+        { const: 1, title: 'Low', description: 'Runs when the queue is idle.' },
+        { const: 2, title: 'Normal' },
+        { const: 3, title: 'High', description: 'Runs before other jobs.' },
+      ],
+    },
+    tourTarget: {
+      title: 'Tour target',
+      type: 'string',
+      oneOf: [
+        { const: 'chat-input', title: 'Chat input' },
+        { const: 'model-selector' },
+      ],
+    },
+  },
+};
+
+const labelledEnumsValue = {
+  defaultTab: 'organization',
+  availableTabs: ['all', 'my_files', 'shared'],
+  period: 'monthly',
+  priority: 2,
+  tourTarget: 'model-selector',
+};
+
+export const LabelledEnums: Story = {
+  args: {
+    schema: labelledEnumsSchema,
+    variant: SchemaRendererVariant.Flat,
+    defaultValue: labelledEnumsValue,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A `oneOf` or `anyOf` whose branches are all `const` values is an enum with labels: it renders as the enum `Select`, or a radio group with `enumDisplay: "radio"`, and each option shows its branch `title`. The value stays the `const` with its type, so picking "High" writes the number `3`. A language-map title shows its `en` text ("Organization"), a branch `description` shows under its option, and a branch without a title shows its value ("model-selector"). Array items with such a schema get the same labelled select.',
+      },
+    },
+  },
+};
+
+export const LabelledEnumsReadOnly: Story = {
+  args: {
+    schema: labelledEnumsSchema,
+    variant: SchemaRendererVariant.Flat,
+    defaultValue: labelledEnumsValue,
+    readonly: true,
   },
 };
