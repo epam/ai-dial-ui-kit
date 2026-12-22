@@ -1,19 +1,29 @@
-import type { FC } from 'react';
+import { useId, type FC } from 'react';
 
+import { CaptionText } from '@/components/CaptionText/CaptionText';
 import { Input } from '@/components/Input/Input';
 import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { PasswordInput } from '@/components/PasswordInput/PasswordInput';
 import { RadioGroup } from '@/components/RadioGroup/RadioGroup';
 import { Select } from '@/components/Select/Select';
 import { Switch } from '@/components/Switch/Switch';
+import { Textarea, TextareaResize } from '@/components/Textarea/Textarea';
 import type { JsonSchemaDef } from '@/models/json-schema';
+import { CaptionType } from '@/types/caption';
 import {
   JsonSchemaType,
   SchemaDisplayMode,
   SchemaOrientation,
 } from '@/types/json-schema';
 import { RadioGroupOrientation } from '@/types/radio-group';
+import { mergeClasses } from '@/utils/merge-classes';
 import { useSchemaContext } from '../context';
+import {
+  countCharacters,
+  formatCharacterCount,
+  getMaxLength,
+  isMultilineString,
+} from '../utils/string-field';
 
 export interface SchemaPrimitiveFieldProps {
   schema: JsonSchemaDef;
@@ -34,6 +44,103 @@ const toInputValue = (value: unknown): string =>
 const toNumber = (next?: number | string): number | undefined =>
   next !== undefined ? Number(next) : undefined;
 
+/*
+ * `.dial-kit-input` and `.dial-kit-textarea` are unlayered, so only an
+ * `!important` utility beats them: `h-auto` lifts their fixed 40px height so
+ * `field-sizing: content` can grow the area with its text up to `max-h-80`,
+ * where it scrolls, and `whitespace-pre-wrap` restores the line breaks their
+ * `white-space: normal` would collapse. Without `field-sizing` support the area
+ * keeps the 120px minimum height, scrolls, and can be resized vertically.
+ */
+const multilineClassName =
+  '!h-auto field-sizing-content max-h-80 !whitespace-pre-wrap';
+
+/*
+ * A read-only text area stays focusable, so long text can be scrolled, selected
+ * and copied, and keeps full-contrast text; the sunken background matches the
+ * disabled controls around it.
+ */
+const readonlyMultilineClassName = '!bg-layer-sunken';
+
+/**
+ * A plain string: a single-line `Input`, or a `Textarea` when the schema asks
+ * for one, with a `used / maxLength` counter under it when the schema sets
+ * `maxLength` and `texts.characterCount` is not empty. Typing past the limit
+ * is allowed; the field turns invalid.
+ */
+const SchemaStringControl: FC<SchemaPrimitiveFieldProps> = ({
+  schema,
+  value,
+  onChange,
+  invalid,
+  id,
+  ariaLabel,
+  ariaDescribedBy,
+}) => {
+  const {
+    texts,
+    readonly = false,
+    inputClassName,
+    multilineMinLength,
+  } = useSchemaContext();
+  const counterId = useId();
+  const text = toInputValue(value);
+  const maxLength = getMaxLength(schema);
+  const used = countCharacters(text);
+  const isOverLimit = maxLength !== undefined && used > maxLength;
+  // an empty `texts.characterCount` turns the counter off
+  const showsCounter = maxLength !== undefined && texts.characterCount !== '';
+  const describedBy =
+    [ariaDescribedBy, showsCounter ? counterId : undefined]
+      .filter(Boolean)
+      .join(' ') || undefined;
+
+  const control = isMultilineString(schema, multilineMinLength) ? (
+    <Textarea
+      id={id}
+      aria-label={ariaLabel}
+      aria-describedby={describedBy}
+      value={text}
+      invalid={invalid || isOverLimit}
+      readOnly={readonly}
+      onChange={(v) => onChange(v || undefined)}
+      placeholder={texts.stringInputPlaceholder}
+      resize={TextareaResize.Vertical}
+      containerClassName={inputClassName}
+      className={mergeClasses(
+        multilineClassName,
+        readonly && readonlyMultilineClassName,
+      )}
+    />
+  ) : (
+    <Input
+      id={id}
+      aria-label={ariaLabel}
+      aria-describedby={describedBy}
+      value={text}
+      invalid={invalid || isOverLimit}
+      disabled={readonly}
+      onChange={(v) => onChange(v ?? undefined)}
+      placeholder={texts.stringInputPlaceholder}
+      containerClassName={inputClassName}
+    />
+  );
+
+  if (!showsCounter) return control;
+
+  return (
+    <div className="flex flex-col gap-1">
+      {control}
+      <CaptionText
+        id={counterId}
+        text={formatCharacterCount(texts.characterCount, used, maxLength)}
+        variant={isOverLimit ? CaptionType.Error : CaptionType.Description}
+        className="self-end tabular-nums"
+      />
+    </div>
+  );
+};
+
 /**
  * Renders a single primitive schema field: string, integer, number, boolean, enum, or const.
  * - `dial:resource` with `acceptableResourceTypes` → select over the live resource options
@@ -41,6 +148,10 @@ const toNumber = (next?: number | string): number | undefined =>
  * - `enum` + `enumDisplay: 'radio'` → radio group (`enumOrientation: 'row'` lays it out horizontally)
  * - `enum` without `enumDisplay` → select
  * - `const` → disabled read-only input
+ * - `"dial:meta": { "dial:widget": "textarea" }`, or `maxLength` at least the
+ *   renderer's `multilineMinLength` → multiline `Textarea`, read-only rather than disabled
+ * - `maxLength` on a plain string → `used / maxLength` counter under the field,
+ *   invalid past the limit without blocking typing
  * aliases: SchemaInputField|PrimitiveSchemaField
  * Design system 2.0
  *
@@ -54,7 +165,7 @@ const toNumber = (next?: number | string): number | undefined =>
  * />
  * ```
  *
- * @param schema - The resolved JSON Schema definition; supports `isProtected`, `enumDisplay`, `enumOrientation`
+ * @param schema - The resolved JSON Schema definition; supports `isProtected`, `enumDisplay`, `enumOrientation`, `maxLength` and `dial:meta` `dial:widget`
  * @param value - Current field value
  * @param onChange - Called with the new value when the field changes
  * @param [invalid] - Whether the field has a validation error (applies error styling)
@@ -222,16 +333,14 @@ export const SchemaPrimitiveField: FC<SchemaPrimitiveFieldProps> = ({
         );
       }
       return (
-        <Input
-          id={id}
-          aria-label={ariaLabel}
-          aria-describedby={ariaDescribedBy}
-          value={toInputValue(value)}
+        <SchemaStringControl
+          schema={schema}
+          value={value}
+          onChange={onChange}
           invalid={invalid}
-          disabled={readonly}
-          onChange={(v) => onChange(v ?? undefined)}
-          placeholder={texts.stringInputPlaceholder}
-          containerClassName={inputClassName}
+          id={id}
+          ariaLabel={ariaLabel}
+          ariaDescribedBy={ariaDescribedBy}
         />
       );
   }

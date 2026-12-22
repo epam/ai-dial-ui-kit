@@ -111,6 +111,7 @@ export {
   SchemaRendererVariant,
   SchemaDisplayMode,
   SchemaOrientation,
+  SchemaWidget,
   JsonSchemaType,
 } from './types/json-schema';
 export type {

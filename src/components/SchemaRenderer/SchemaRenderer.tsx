@@ -42,10 +42,13 @@ const flatHeadingClassName = 'dial-small-semi-text text-primary';
  * aliases: SchemaRenderer|JsonSchemaForm|SchemaForm
  * Design system 2.0
  *
- * Built only from 2.0 controls: `Input`, `NumberInput`, `PasswordInput`,
- * `Select`, `Switch` and `RadioGroup`. A value the schema does not describe —
- * a key absent from `properties`, or an object with no fixed properties — is
- * edited as raw JSON in a monospace `Textarea`.
+ * Built only from 2.0 controls: `Input`, `Textarea`, `NumberInput`,
+ * `PasswordInput`, `Select`, `Switch` and `RadioGroup`. A string whose schema
+ * sets `"dial:meta": { "dial:widget": "textarea" }` is a multiline
+ * `Textarea`, and one with `maxLength` shows a `used / maxLength` counter.
+ * A value the schema does not describe — a key absent from `properties`, or an
+ * object with no fixed properties — is edited as raw JSON in a monospace
+ * `Textarea`.
  *
  * @example
  * ```tsx
@@ -68,6 +71,7 @@ const flatHeadingClassName = 'dial-small-semi-text text-primary';
  * @param [skipUntouched=false] - When true, required-field errors appear only after the user has interacted with a field
  * @param [reorderableArrays=false] - When true, array items get "Move up" and "Move down" buttons; not shown when readonly
  * @param [acceptableResourceTypes] - Live options for properties flagged with `dial:resource: true`, keyed by resource type
+ * @param [multilineMinLength] - A string whose `maxLength` reaches this is a multiline `Textarea` without the `dial:widget` annotation; off by default
  * @param [renderField] - Override the rendered control for any field by path; return `defaultElement` to fall back to built-in rendering
  * @param [onChange] - Called with the full form value on every change
  * @param [onPropertyChange] - Called with `(path, value)` for each individual top-level property change
@@ -92,6 +96,7 @@ export const SchemaRenderer: FC<SchemaRendererProps> = ({
   skipUntouched = false,
   reorderableArrays = false,
   acceptableResourceTypes,
+  multilineMinLength,
   errors: externalErrors,
   ref,
 }) => {
@@ -174,6 +179,7 @@ export const SchemaRenderer: FC<SchemaRendererProps> = ({
         defaultExpanded,
         inputClassName,
         acceptableResourceTypes,
+        multilineMinLength,
         renderField,
         touchedPaths,
         markTouched,
