@@ -33,4 +33,9 @@ export const DEFAULT_SCHEMA_TEXTS: SchemaRendererTexts = {
   booleanFalseOption: 'False',
   invalidJsonError: 'Invalid JSON',
   characterCount: '{count} / {max}',
+  selectionCountRange: 'Select {min} to {max}',
+  selectionCountMin: 'Select at least {min}',
+  selectionCountMax: 'Select up to {max}',
+  selectionCountExact: 'Select {count}',
+  selectionOrderLabel: 'Order',
 };
