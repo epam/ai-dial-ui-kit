@@ -1,7 +1,16 @@
-import type { SchemaDisplayMode, SchemaOrientation } from '@/types/json-schema';
+import type {
+  SchemaDisplayMode,
+  SchemaOrientation,
+  SchemaWidget,
+} from '@/types/json-schema';
 
 export interface DialMeta {
   'dial:propertyOrder'?: number;
+  /**
+   * The control a string property is edited with. `textarea` draws a
+   * multiline `Textarea`; without it a string is a single-line `Input`.
+   */
+  'dial:widget'?: SchemaWidget;
   [key: string]: unknown;
 }
 
@@ -19,6 +28,11 @@ export interface JsonSchemaDef {
   default?: unknown;
   const?: unknown;
   enum?: unknown[];
+  /**
+   * The longest string the schema accepts, in characters (Unicode code
+   * points). A string field shows a `used / maxLength` counter under it.
+   */
+  maxLength?: number;
   properties?: Record<string, JsonSchemaDef>;
   required?: string[];
   items?: JsonSchemaDef;
@@ -83,4 +97,10 @@ export interface SchemaRendererTexts {
   booleanTrueOption: string;
   booleanFalseOption: string;
   invalidJsonError: string;
+  /**
+   * Counter under a string field whose schema sets `maxLength`. `{count}` is
+   * replaced with the characters used, `{max}` with `maxLength`. An empty
+   * string turns the counter off.
+   */
+  characterCount: string;
 }

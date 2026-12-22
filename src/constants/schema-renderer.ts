@@ -32,4 +32,5 @@ export const DEFAULT_SCHEMA_TEXTS: SchemaRendererTexts = {
   booleanTrueOption: 'True',
   booleanFalseOption: 'False',
   invalidJsonError: 'Invalid JSON',
+  characterCount: '{count} / {max}',
 };

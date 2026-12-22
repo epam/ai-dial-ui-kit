@@ -9,6 +9,15 @@ export enum SchemaDisplayMode {
   Radio = 'radio',
 }
 
+/**
+ * The control a string property asks for under `dial:meta`, with
+ * `"dial:widget": "textarea"`.
+ */
+export enum SchemaWidget {
+  /** A multiline text area that grows with its content, then scrolls. */
+  Textarea = 'textarea',
+}
+
 export enum SchemaOrientation {
   Row = 'row',
   Column = 'column',
