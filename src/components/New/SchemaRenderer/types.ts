@@ -47,6 +47,13 @@ export interface SchemaRendererProps {
    * array for string-typed properties).
    */
   acceptableResourceTypes?: Record<string, unknown>;
+  /**
+   * A string whose `maxLength` is at least this many characters is edited in
+   * a multiline `Textarea`, as if its schema set
+   * `"dial:meta": { "dial:widget": "textarea" }`. Off by default: only that
+   * annotation selects the text area.
+   */
+  multilineMinLength?: number;
   onChange?: (value: Record<string, unknown>) => void;
   onPropertyChange?: (path: string, value: unknown) => void;
   onDefaultValues?: (value: Record<string, unknown>) => void;
@@ -94,6 +101,7 @@ export interface SchemaRendererContextValue {
   defaultExpanded?: boolean;
   inputClassName?: string;
   acceptableResourceTypes?: Record<string, unknown>;
+  multilineMinLength?: number;
   renderField?: SchemaRenderField;
   touchedPaths?: ReadonlySet<string>;
   markTouched?: (path: string) => void;

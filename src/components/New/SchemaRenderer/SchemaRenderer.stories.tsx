@@ -6,6 +6,7 @@ import {
   SchemaDisplayMode,
   SchemaOrientation,
   SchemaRendererVariant,
+  SchemaWidget,
 } from '@/types/json-schema';
 import { SchemaRenderer } from './SchemaRenderer';
 import type { SchemaRendererProps } from './types';
@@ -233,6 +234,71 @@ const quickLinksSchema: JsonSchema = {
   },
 };
 
+const multilineMeta = { 'dial:widget': SchemaWidget.Textarea };
+
+const announcementSchema: JsonSchema = {
+  properties: {
+    announcement: {
+      title: 'Announcement',
+      type: 'object',
+      properties: {
+        title: { title: 'Title', type: 'string', maxLength: 100 },
+        description: {
+          title: 'Description',
+          type: 'string',
+          description: 'Limited HTML: links, bold and italic text.',
+          maxLength: 2000,
+          'dial:meta': multilineMeta,
+        },
+        items: {
+          title: 'Items',
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              description: {
+                title: 'Description',
+                type: 'string',
+                maxLength: 2000,
+                'dial:meta': multilineMeta,
+              },
+            },
+          },
+        },
+      },
+    },
+    welcomeScreen: {
+      title: 'Welcome screen',
+      type: 'object',
+      properties: {
+        description: {
+          title: 'Description',
+          type: 'string',
+          maxLength: 1000,
+          'dial:meta': multilineMeta,
+        },
+      },
+    },
+  },
+};
+
+const longAnnouncement = [
+  'Planned maintenance on Saturday from 22:00 to 02:00 UTC.',
+  '',
+  'During this window conversations stay available read-only, but new messages, file uploads and application runs are paused. Scheduled exports start again once the maintenance ends.',
+  '',
+  'See <a href="https://example.com/status">the status page</a> for <b>live updates</b>. Contact your administrator if a deadline falls inside the window: they can move it or extend it.',
+].join('\n');
+
+const announcementValue = {
+  announcement: {
+    title: 'Planned maintenance',
+    description: longAnnouncement,
+    items: [{ description: 'Exports resume automatically.' }],
+  },
+  welcomeScreen: { description: 'Ask anything about your workspace.' },
+};
+
 const LiveSchemaRenderer = (args: SchemaRendererProps) => {
   const [value, setValue] = useState<Record<string, unknown>>({});
 
@@ -262,7 +328,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Renders a JSON Schema as a form, built only from 2.0 controls. Objects and arrays become collapsible section cards; primitives become `Input`, `NumberInput`, `PasswordInput`, `Select`, `Switch` or `RadioGroup`; values the schema does not describe are edited as JSON in a monospace `Textarea`. The panel under each story shows the live form value.',
+          'Renders a JSON Schema as a form, built only from 2.0 controls. Objects and arrays become collapsible section cards; primitives become `Input`, `Textarea` (a string annotated `"dial:widget": "textarea"`), `NumberInput`, `PasswordInput`, `Select`, `Switch` or `RadioGroup`; values the schema does not describe are edited as JSON in a monospace `Textarea`. The panel under each story shows the live form value.',
       },
     },
   },
@@ -288,6 +354,11 @@ const meta = {
     },
     defaultValue: { control: 'object', description: 'Initial form value' },
     texts: { control: 'object', description: 'Overrides for visible strings' },
+    multilineMinLength: {
+      control: 'number',
+      description:
+        'A string whose maxLength reaches this is multiline without the annotation',
+    },
   },
   args: {
     schema: primitivesSchema,
@@ -410,5 +481,125 @@ export const CustomRenderField: Story = {
       ) : (
         defaultElement
       ),
+  },
+};
+
+export const MultilineStrings: Story = {
+  args: {
+    schema: announcementSchema,
+    variant: SchemaRendererVariant.Flat,
+    defaultValue: announcementValue,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A string whose schema sets `"dial:meta": { "dial:widget": "textarea" }` is a `Textarea` that grows with its text up to 320px, then scrolls; line breaks are kept. A string with `maxLength` shows a `used / maxLength` counter under it, single-line or not; the text comes from `texts.characterCount`. The schema mirrors the DIAL Chat announcement and welcome screen.',
+      },
+    },
+  },
+};
+
+export const MultilineByMaxLength: Story = {
+  args: {
+    schema: {
+      properties: {
+        welcome: {
+          title: 'Welcome message',
+          type: 'string',
+          maxLength: 1000,
+        },
+        subtitle: { title: 'Subtitle', type: 'string', maxLength: 120 },
+      },
+    },
+    variant: SchemaRendererVariant.Flat,
+    multilineMinLength: 500,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With `multilineMinLength`, a string whose `maxLength` reaches it is multiline without the annotation: here 1000 does, 120 does not. Off by default.',
+      },
+    },
+  },
+};
+
+export const CharacterLimit: Story = {
+  args: {
+    schema: {
+      properties: {
+        code: { title: 'Short code', type: 'string', maxLength: 8 },
+        note: {
+          title: 'Release note',
+          type: 'string',
+          maxLength: 60,
+          'dial:meta': multilineMeta,
+        },
+      },
+    },
+    variant: SchemaRendererVariant.Flat,
+    defaultValue: {
+      code: 'RELEASE1',
+      note: 'This release note is longer than the sixty characters allowed.',
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The short code is exactly at its limit; the release note is past it. Typing is never blocked: past the limit the field and its counter turn invalid, and the counter describes the control, so a screen reader reads it on focus. Characters are Unicode code points, as JSON Schema counts them.',
+      },
+    },
+  },
+};
+
+export const MultilineReadOnly: Story = {
+  args: {
+    schema: announcementSchema,
+    variant: SchemaRendererVariant.Flat,
+    defaultValue: announcementValue,
+    readonly: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A read-only text area is `readonly`, not `disabled`: it stays in the Tab order, so long text can be scrolled with the keyboard, selected and copied, at full text contrast.',
+      },
+    },
+  },
+};
+
+export const MultilineRightToLeft: Story = {
+  args: {
+    schema: {
+      properties: {
+        description: {
+          title: 'תיאור',
+          type: 'string',
+          maxLength: 1000,
+          'dial:meta': multilineMeta,
+        },
+      },
+    },
+    variant: SchemaRendererVariant.Flat,
+    defaultValue: {
+      description:
+        'תחזוקה מתוכננת ביום שבת.\nהשיחות יישארו זמינות לקריאה בלבד.',
+    },
+  },
+  render: (args) => (
+    <div dir="rtl">
+      <LiveSchemaRenderer {...args} />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Under `dir="rtl"` the text area follows the text direction and the counter sits at the inline end, on the left.',
+      },
+    },
   },
 };

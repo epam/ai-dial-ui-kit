@@ -1012,6 +1012,10 @@
     "kind": "type"
   },
   {
+    "name": "SchemaWidget",
+    "kind": "value"
+  },
+  {
     "name": "ScreenResolution",
     "kind": "value"
   },
