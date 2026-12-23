@@ -75,7 +75,7 @@ const flatHeadingClassName = 'dial-small-semi-text text-primary';
  * @param [skipUntouched=false] - When true, required-field errors appear only after the user has interacted with a field
  * @param [reorderableArrays=false] - When true, array items get "Move up" and "Move down" buttons; not shown when readonly
  * @param [acceptableResourceTypes] - Live options for properties flagged with `dial:resource: true`, keyed by resource type
- * @param [multilineMinLength] - A string whose `maxLength` reaches this is a multiline `Textarea` without the `dial:widget` annotation; off by default
+ * @param [multilineMinLength] - A string whose `maxLength` reaches this is a multiline `Textarea` without the `dial:widget` annotation, unless a standard `format` or a `^…$` `pattern` that cannot match a line break rules one out; off by default
  * @param [renderField] - Override the rendered control for any field by path; return `defaultElement` to fall back to built-in rendering
  * @param [onChange] - Called with the full form value on every change
  * @param [onPropertyChange] - Called with `(path, value)` for each individual top-level property change

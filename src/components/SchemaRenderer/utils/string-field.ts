@@ -1,5 +1,6 @@
 import type { JsonSchemaDef } from '@/models/json-schema';
 import { SchemaWidget } from '@/types/json-schema';
+import { patternExcludesLineBreaks } from './single-line-pattern';
 
 /** The schema's `maxLength` when it is a usable limit: a non-negative integer. */
 export const getMaxLength = (schema: JsonSchemaDef): number | undefined => {
@@ -12,9 +13,50 @@ export const getMaxLength = (schema: JsonSchemaDef): number | undefined => {
 };
 
 /**
+ * The formats JSON Schema 2020-12 defines. Each names a single-line value;
+ * a format outside this list may mean anything, so it does not count.
+ */
+const SINGLE_LINE_FORMATS: ReadonlySet<string> = new Set([
+  'date-time',
+  'date',
+  'time',
+  'duration',
+  'email',
+  'idn-email',
+  'hostname',
+  'idn-hostname',
+  'ipv4',
+  'ipv6',
+  'uri',
+  'uri-reference',
+  'iri',
+  'iri-reference',
+  'uuid',
+  'uri-template',
+  'json-pointer',
+  'relative-json-pointer',
+  'regex',
+]);
+
+/**
+ * Whether the schema itself rules out a line break: it sets a standard
+ * JSON Schema `format`, or a `pattern` anchored as `^…$` that cannot match
+ * `\n` or `\r` (`^https?://\S+$`). A pattern such as `\S`, which only asks
+ * for one non-space character somewhere, does not.
+ */
+export const isSingleLineString = (schema: JsonSchemaDef): boolean => {
+  const { format, pattern } = schema;
+  if (typeof format === 'string' && SINGLE_LINE_FORMATS.has(format)) {
+    return true;
+  }
+  return typeof pattern === 'string' && patternExcludesLineBreaks(pattern);
+};
+
+/**
  * Whether a string field is edited in a multiline text area: its schema asks
  * for one with `"dial:meta": { "dial:widget": "textarea" }`, or its
- * `maxLength` reaches `multilineMinLength`.
+ * `maxLength` reaches `multilineMinLength` and the schema does not rule out a
+ * line break (see `isSingleLineString`). The annotation always wins.
  */
 export const isMultilineString = (
   schema: JsonSchemaDef,
@@ -27,7 +69,8 @@ export const isMultilineString = (
   return (
     multilineMinLength !== undefined &&
     maxLength !== undefined &&
-    maxLength >= multilineMinLength
+    maxLength >= multilineMinLength &&
+    !isSingleLineString(schema)
   );
 };
 

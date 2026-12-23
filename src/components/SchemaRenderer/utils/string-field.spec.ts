@@ -7,6 +7,7 @@ import {
   formatCharacterCount,
   getMaxLength,
   isMultilineString,
+  isSingleLineString,
 } from './string-field';
 
 describe('Dial UI Kit :: SchemaRenderer string-field utils', () => {
@@ -42,6 +43,91 @@ describe('Dial UI Kit :: SchemaRenderer string-field utils', () => {
     expect(isMultilineString({ maxLength: 999 }, 1000)).toBe(false);
     expect(isMultilineString({}, 1000)).toBe(false);
     expect(isMultilineString({ maxLength: 0 }, 0)).toBe(true);
+  });
+
+  describe('isMultilineString with the threshold, on DIAL Chat 1.4.1 strings', () => {
+    const threshold = 1000;
+
+    test('announcement description (pattern \\S) is multiline', () => {
+      expect(
+        isMultilineString(
+          { type: 'string', minLength: 1, maxLength: 2000, pattern: '\\S' },
+          threshold,
+        ),
+      ).toBe(true);
+    });
+
+    test('announcement item description (no pattern) is multiline', () => {
+      expect(
+        isMultilineString({ type: 'string', maxLength: 2000 }, threshold),
+      ).toBe(true);
+    });
+
+    test('announcement link address (anchored URL pattern) is single-line', () => {
+      expect(
+        isMultilineString(
+          { type: 'string', maxLength: 2048, pattern: '^https?://\\S+$' },
+          threshold,
+        ),
+      ).toBe(false);
+    });
+
+    test('welcome screen description (pattern \\S) is multiline', () => {
+      expect(
+        isMultilineString(
+          { type: 'string', minLength: 1, maxLength: 1000, pattern: '\\S' },
+          threshold,
+        ),
+      ).toBe(true);
+    });
+  });
+
+  test('isMultilineString keeps a string with a standard format single-line', () => {
+    expect(
+      isMultilineString(
+        { type: 'string', format: 'uri', maxLength: 2048 },
+        1000,
+      ),
+    ).toBe(false);
+    expect(
+      isMultilineString(
+        { type: 'string', format: 'email', maxLength: 1000 },
+        1000,
+      ),
+    ).toBe(false);
+    // a format JSON Schema does not define says nothing about line breaks
+    expect(
+      isMultilineString(
+        { type: 'string', format: 'markdown', maxLength: 4000 },
+        1000,
+      ),
+    ).toBe(true);
+  });
+
+  test('isMultilineString lets the annotation win over format and pattern', () => {
+    const textarea = { 'dial:widget': SchemaWidget.Textarea };
+    expect(
+      isMultilineString({ format: 'uri', 'dial:meta': textarea }, 1000),
+    ).toBe(true);
+    expect(
+      isMultilineString({ pattern: '^\\S+$', 'dial:meta': textarea }),
+    ).toBe(true);
+  });
+
+  test('isMultilineString ignores a malformed format or pattern', () => {
+    const malformed = {
+      maxLength: 2000,
+      format: 1,
+      pattern: ['^\\S+$'],
+    } as unknown as JsonSchemaDef;
+    expect(isMultilineString(malformed, 1000)).toBe(true);
+  });
+
+  test('isSingleLineString reads format and pattern', () => {
+    expect(isSingleLineString({ format: 'date-time' })).toBe(true);
+    expect(isSingleLineString({ pattern: '^https?://\\S+$' })).toBe(true);
+    expect(isSingleLineString({ pattern: '\\S' })).toBe(false);
+    expect(isSingleLineString({})).toBe(false);
   });
 
   test('countCharacters counts code points, not UTF-16 units', () => {

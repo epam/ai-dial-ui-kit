@@ -40,6 +40,17 @@ export interface JsonSchemaDef {
    * points). A string field shows a `used / maxLength` counter under it.
    */
   maxLength?: number;
+  /**
+   * A JSON Schema format (`uri`, `email`, `date-time`, …). A string with a
+   * standard format stays a single-line `Input` under `multilineMinLength`.
+   */
+  format?: string;
+  /**
+   * An ECMA-262 regular expression the string matches. One anchored as
+   * `^…$` that cannot match a line break keeps the field a single-line
+   * `Input` under `multilineMinLength`.
+   */
+  pattern?: string;
   properties?: Record<string, JsonSchemaDef>;
   required?: string[];
   items?: JsonSchemaDef;

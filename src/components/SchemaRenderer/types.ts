@@ -95,6 +95,13 @@ export interface SchemaRendererProps {
    * a multiline `Textarea`, as if its schema set
    * `"dial:meta": { "dial:widget": "textarea" }`. Off by default: only that
    * annotation selects the text area.
+   *
+   * A string whose schema rules out a line break stays a single-line `Input`
+   * however long its `maxLength`: one with a standard JSON Schema `format`
+   * (`uri`, `email`, `date-time`, …), or with a `pattern` anchored as `^…$`
+   * that cannot match `\n` or `\r`, such as `^https?://\S+$`. A pattern like
+   * `\S`, which asks only for one non-space character, does not count. The
+   * annotation still wins.
    */
   multilineMinLength?: number;
   onChange?: (value: Record<string, unknown>) => void;

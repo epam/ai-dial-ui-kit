@@ -738,8 +738,21 @@ export const MultilineByMaxLength: Story = {
           title: 'Welcome message',
           type: 'string',
           maxLength: 1000,
+          pattern: '\\S',
         },
         subtitle: { title: 'Subtitle', type: 'string', maxLength: 120 },
+        link: {
+          title: 'Link address',
+          type: 'string',
+          maxLength: 2048,
+          pattern: '^https?://\\S+$',
+        },
+        homepage: {
+          title: 'Homepage',
+          type: 'string',
+          format: 'uri',
+          maxLength: 2048,
+        },
       },
     },
     variant: SchemaRendererVariant.Flat,
@@ -749,7 +762,7 @@ export const MultilineByMaxLength: Story = {
     docs: {
       description: {
         story:
-          'With `multilineMinLength`, a string whose `maxLength` reaches it is multiline without the annotation: here 1000 does, 120 does not. Off by default.',
+          'With `multilineMinLength`, a string whose `maxLength` reaches it is multiline without the annotation: here 1000 does, 120 does not. Off by default. A string whose schema rules out a line break stays single-line however long it may be: the link address has a `pattern` anchored as `^…$` that cannot match a line break (`^https?://\\S+$`), and the homepage has a standard `format`. The welcome message has the pattern `\\S`, which asks only for one non-space character, so it stays multiline. `"dial:widget": "textarea"` still wins.',
       },
     },
   },
