@@ -42,9 +42,11 @@ const SINGLE_LINE_FORMATS: ReadonlySet<string> = new Set([
  * Whether the schema itself rules out a line break: it sets a standard
  * JSON Schema `format`, or a `pattern` anchored as `^…$` that cannot match
  * `\n` or `\r` (`^https?://\S+$`). A pattern such as `\S`, which only asks
- * for one non-space character somewhere, does not.
+ * for one non-space character somewhere, does not. This alone does not pick
+ * the control: `isMultilineString` also weighs the annotation and the
+ * threshold.
  */
-export const isSingleLineString = (schema: JsonSchemaDef): boolean => {
+export const schemaExcludesLineBreaks = (schema: JsonSchemaDef): boolean => {
   const { format, pattern } = schema;
   if (typeof format === 'string' && SINGLE_LINE_FORMATS.has(format)) {
     return true;
@@ -56,7 +58,7 @@ export const isSingleLineString = (schema: JsonSchemaDef): boolean => {
  * Whether a string field is edited in a multiline text area: its schema asks
  * for one with `"dial:meta": { "dial:widget": "textarea" }`, or its
  * `maxLength` reaches `multilineMinLength` and the schema does not rule out a
- * line break (see `isSingleLineString`). The annotation always wins.
+ * line break (see `schemaExcludesLineBreaks`). The annotation always wins.
  */
 export const isMultilineString = (
   schema: JsonSchemaDef,
@@ -70,7 +72,7 @@ export const isMultilineString = (
     multilineMinLength !== undefined &&
     maxLength !== undefined &&
     maxLength >= multilineMinLength &&
-    !isSingleLineString(schema)
+    !schemaExcludesLineBreaks(schema)
   );
 };
 

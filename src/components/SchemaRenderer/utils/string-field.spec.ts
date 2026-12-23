@@ -7,7 +7,7 @@ import {
   formatCharacterCount,
   getMaxLength,
   isMultilineString,
-  isSingleLineString,
+  schemaExcludesLineBreaks,
 } from './string-field';
 
 describe('Dial UI Kit :: SchemaRenderer string-field utils', () => {
@@ -123,11 +123,11 @@ describe('Dial UI Kit :: SchemaRenderer string-field utils', () => {
     expect(isMultilineString(malformed, 1000)).toBe(true);
   });
 
-  test('isSingleLineString reads format and pattern', () => {
-    expect(isSingleLineString({ format: 'date-time' })).toBe(true);
-    expect(isSingleLineString({ pattern: '^https?://\\S+$' })).toBe(true);
-    expect(isSingleLineString({ pattern: '\\S' })).toBe(false);
-    expect(isSingleLineString({})).toBe(false);
+  test('schemaExcludesLineBreaks reads format and pattern', () => {
+    expect(schemaExcludesLineBreaks({ format: 'date-time' })).toBe(true);
+    expect(schemaExcludesLineBreaks({ pattern: '^https?://\\S+$' })).toBe(true);
+    expect(schemaExcludesLineBreaks({ pattern: '\\S' })).toBe(false);
+    expect(schemaExcludesLineBreaks({})).toBe(false);
   });
 
   test('countCharacters counts code points, not UTF-16 units', () => {
