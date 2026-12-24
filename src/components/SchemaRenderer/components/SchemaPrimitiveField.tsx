@@ -178,7 +178,9 @@ const SchemaStringControl: FC<SchemaPrimitiveFieldProps> = ({
  * - an enum option keeps its JSON type: picking `2` writes the number `2`
  * - `const` → disabled read-only input
  * - `"dial:meta": { "dial:widget": "textarea" }`, or `maxLength` at least the
- *   renderer's `multilineMinLength` → multiline `Textarea`, read-only rather than disabled
+ *   renderer's `multilineMinLength` → multiline `Textarea`, read-only rather than disabled;
+ *   the threshold skips a string with a standard `format` or a `^…$` `pattern`
+ *   that cannot match a line break
  * - `maxLength` on a plain string → `used / maxLength` counter under the field,
  *   invalid past the limit without blocking typing
  * aliases: SchemaInputField|PrimitiveSchemaField

@@ -98,6 +98,59 @@ describe('Dial UI Kit :: SchemaRenderer (2.0) multiline strings', () => {
       );
     });
 
+    test('multilineMinLength skips strings whose format or anchored pattern rules out a line break', () => {
+      render(
+        <SchemaRenderer
+          multilineMinLength={1000}
+          variant={SchemaRendererVariant.Flat}
+          schema={{
+            properties: {
+              description: {
+                title: 'Description',
+                type: 'string',
+                minLength: 1,
+                maxLength: 2000,
+                pattern: '\\S',
+              },
+              href: {
+                title: 'Address',
+                type: 'string',
+                maxLength: 2048,
+                pattern: '^https?://\\S+$',
+              },
+              homepage: {
+                title: 'Homepage',
+                type: 'string',
+                format: 'uri',
+                maxLength: 2048,
+              },
+              level: {
+                title: 'Level',
+                type: 'string',
+                enum: ['info', 'warning'],
+                maxLength: 2000,
+              },
+            },
+          }}
+        />,
+      );
+
+      expect(
+        isTextarea(screen.getByRole('textbox', { name: /^Description/ })),
+      ).toBe(true);
+      expect(
+        isTextarea(screen.getByRole('textbox', { name: /^Address/ })),
+      ).toBe(false);
+      expect(
+        isTextarea(screen.getByRole('textbox', { name: /^Homepage/ })),
+      ).toBe(false);
+      // an enum stays a select, whatever its maxLength
+      expect(
+        screen.queryByRole('textbox', { name: /^Level/ }),
+      ).not.toBeInTheDocument();
+      expect(document.querySelectorAll('textarea')).toHaveLength(1);
+    });
+
     test('a protected or enum string ignores the annotation', () => {
       render(
         <SchemaRenderer
