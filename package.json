@@ -84,6 +84,9 @@
     "glob": "^14.0.7",
     "@tailwindcss/cli": {
       "@parcel/watcher": "2.6.0"
+    },
+    "jsdom": {
+      "parse5": "^8.1.1"
     }
   },
   "dependencies": {
